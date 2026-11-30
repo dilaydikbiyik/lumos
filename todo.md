@@ -3988,3 +3988,9 @@ Full findings: `docs/ui-audit.md` (inventory, 6 batches, Rules). Copy drafts: `d
 - [x] **5.4** Try again on the Explore area table; error text per area kind.
 - [x] **5.6** realReturn, workingAge, rent-or-buy rates through `percent`/`signedPercent`, 1 dp.
 - `scripts/check.sh` green (1347 backend, 242 frontend). Not checked live (sign-in needed).
+- [x] **4.8** WhatIf question `aria-label`, "Risk" via `t()`, `role="alert"` on five error
+  lines, WhatIf result in an `aria-live` region.
+- [x] **4.10** "What you hold": RecommendPage fetches the facts, counts what loaded, hides the
+  section when none did. `ReferenceFacts` now takes `data`.
+- [x] **4.13** FutureScenarios row wraps; asset select on its own line.
+- `scripts/check.sh` green again. Not checked live (sign-in needed).

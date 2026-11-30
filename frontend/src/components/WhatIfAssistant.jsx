@@ -48,6 +48,7 @@ export default function WhatIfAssistant({ riskScore, budget }) {
         <input
           className="input"
           style={{ flex: 1 }}
+          aria-label={t('whatIf.questionLabel')}
           placeholder={t('whatIf.placeholder', { unit })}
           value={question}
           onChange={e => setQuestion(e.target.value)}
@@ -68,33 +69,35 @@ export default function WhatIfAssistant({ riskScore, budget }) {
         </div>
       )}
 
-      {error && <p style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
 
-      {result && !result.understood && (
-        <p style={{ fontSize: 13, opacity: 0.8 }}>
-          {t('whatIf.notUnderstood', { unit })}
-        </p>
-      )}
-
-      {result?.understood && (
-        <>
-          <p style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 10 }}>{result.answer}</p>
-          {result.diff.allocation_changes.length > 0 && (
-            <div style={{ fontSize: 12, opacity: 0.8 }}>
-              {result.diff.allocation_changes.slice(0, 4).map(c => (
-                <div key={c.ticker} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                  <span>{c.ticker}</span>
-                  <span>{percent(c.before_pct)} → {percent(c.after_pct)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-          <p style={{ fontSize: 11, opacity: 0.55, marginTop: 8 }}>
-            {money(result.diff.before_budget)} → {money(result.diff.after_budget)} ·
-            Risk {result.diff.before_risk_score} → {result.diff.after_risk_score}
+      <div aria-live="polite">
+        {result && !result.understood && (
+          <p style={{ fontSize: 13, opacity: 0.8 }}>
+            {t('whatIf.notUnderstood', { unit })}
           </p>
-        </>
-      )}
+        )}
+
+        {result?.understood && (
+          <>
+            <p style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 10 }}>{result.answer}</p>
+            {result.diff.allocation_changes.length > 0 && (
+              <div style={{ fontSize: 12, opacity: 0.8 }}>
+                {result.diff.allocation_changes.slice(0, 4).map(c => (
+                  <div key={c.ticker} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
+                    <span>{c.ticker}</span>
+                    <span>{percent(c.before_pct)} → {percent(c.after_pct)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <p style={{ fontSize: 11, opacity: 0.55, marginTop: 8 }}>
+              {money(result.diff.before_budget)} → {money(result.diff.after_budget)} ·
+              {t('whatIf.risk')} {result.diff.before_risk_score} → {result.diff.after_risk_score}
+            </p>
+          </>
+        )}
+      </div>
     </div>
   )
 }

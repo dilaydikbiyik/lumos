@@ -78,8 +78,8 @@ export default function FutureScenarios({ allocations, budget }) {
                components={[<IsikTut key="a" term="volatilite" />]} />
       </p>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-        <select className="input" style={{ flex: 2 }} value={ticker}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+        <select className="input" style={{ flex: '1 1 100%' }} value={ticker}
                 aria-label={t('scenarios.selectAsset')}
                 onChange={e => { setTicker(e.target.value); setResult(null) }}>
           <option value={PORTFOLIO_OPTION}>{t('scenarios.wholePortfolio')}</option>
@@ -97,7 +97,7 @@ export default function FutureScenarios({ allocations, budget }) {
         </button>
       </div>
 
-      {error && <p style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
 
       {result && !result.available && (
         <p style={{ fontSize: 13, opacity: 0.8 }}>{result.reason}</p>

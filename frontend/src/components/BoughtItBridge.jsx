@@ -142,7 +142,7 @@ export default function BoughtItBridge({ allocations, budget }) {
           ? <span className="spinner" style={{ width: 18, height: 18 }} />
           : t('bridge.recordCta', { amount: money(budget) })}
       </button>
-      {error && <p style={{ color: 'var(--red)', fontSize: 13, marginTop: 10 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13, marginTop: 10 }}>{error}</p>}
     </div>
   )
 }

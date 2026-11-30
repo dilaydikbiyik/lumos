@@ -348,6 +348,8 @@
     "title": "What would happen?",
     "subtitle": "Ask \"what if\" questions about your portfolio — the answer comes from a real calculation, not a guess.",
     "placeholder": "e.g. what if I added 20,000 {{unit}} more?",
+    "questionLabel": "Your question",
+    "risk": "Risk",
     "ask": "Ask",
     "error": "Couldn't answer right now",
     "sug1": "What changes if I add 10,000 {{unit}} more?",

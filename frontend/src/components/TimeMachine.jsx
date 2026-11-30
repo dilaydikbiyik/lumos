@@ -62,7 +62,7 @@ export default function TimeMachine({ allocations, budget }) {
           <span className="spinner" style={{ width: 26, height: 26 }} />
         </div>
       )}
-      {error && <p style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
 
       {result && !loading && (
         <>

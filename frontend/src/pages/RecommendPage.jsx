@@ -19,10 +19,18 @@ import BoughtItBridge from '../components/BoughtItBridge'
 import BeginnerGuide from '../components/BeginnerGuide'
 import Glossary from '../components/Glossary'
 import RealEstatePathNotice from '../components/RealEstatePathNotice'
-import { getMe } from '../utils/api'
+import api, { getMe } from '../utils/api'
 import usePortfolio from '../hooks/usePortfolio'
 import useMarket from '../hooks/useMarket'
 
+/* The "What you hold" cards. The crypto one is about something this page
+   never recommends; it belongs here anyway, since the question a reader
+   arrives with is usually why their friend's coin is not on the list. */
+const REFERENCE_FACTS = [
+  { endpoint: '/planning/fund-facts', icon: '🏛️', titleKey: 'fundFacts.title', subtitleKey: 'fundFacts.subtitle' },
+  { endpoint: '/planning/gold-facts', icon: '🪙', titleKey: 'goldFacts.title', subtitleKey: 'goldFacts.subtitle' },
+  { endpoint: '/planning/crypto-facts', icon: '₿', titleKey: 'cryptoFacts.title', subtitleKey: 'cryptoFacts.subtitle' },
+]
 
 /** One stage of the portfolio journey. Collapsed by default so the page opens
     as "here is your portfolio and why", not as a wall of thirteen cards. */
@@ -108,6 +116,25 @@ export default function RecommendPage() {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, [profileState?.risk_score, profileState?.answers?.budget])
+
+  // Fetched here, not in each card: the section is collapsed and only mounts
+  // its cards when opened, so this is the only place that can count what
+  // actually loaded before the reader taps (ui-audit 4.10).
+  const [facts, setFacts] = useState({})
+  useEffect(() => {
+    let cancelled = false
+    REFERENCE_FACTS.forEach(({ endpoint }) => {
+      api.get(endpoint)
+        .then(res => {
+          if (!cancelled && res.data?.available && res.data.facts?.length) {
+            setFacts(f => ({ ...f, [endpoint]: res.data }))
+          }
+        })
+        .catch(() => { /* reference material; its absence is not an error */ })
+    })
+    return () => { cancelled = true }
+  }, [])
+  const loadedFacts = REFERENCE_FACTS.filter(r => facts[r.endpoint])
 
   if (realEstateOnly && !overrode) return (
     <div className="page">
@@ -240,29 +267,22 @@ export default function RecommendPage() {
 
             Collapsed by default: this is reference you consult while
             deciding, not something to meet while reading a price. */}
-        <Section
-          title={t('section.whatYouHold')}
-          subtitle={t('section.whatYouHoldSub')}
-          collapsible
-          defaultOpen={false}
-          count={3}
-        >
-          <ReferenceFacts
-            endpoint="/planning/fund-facts" icon="🏛️"
-            titleKey="fundFacts.title" subtitleKey="fundFacts.subtitle"
-          />
-          <ReferenceFacts
-            endpoint="/planning/gold-facts" icon="🪙"
-            titleKey="goldFacts.title" subtitleKey="goldFacts.subtitle"
-          />
-          {/* The only one about something this page never recommends. It
-              belongs here anyway: the question a reader arrives with is
-              usually why their friend's coin is not on the list. */}
-          <ReferenceFacts
-            endpoint="/planning/crypto-facts" icon="₿"
-            titleKey="cryptoFacts.title" subtitleKey="cryptoFacts.subtitle"
-          />
-        </Section>
+        {loadedFacts.length > 0 && (
+          <Section
+            title={t('section.whatYouHold')}
+            subtitle={t('section.whatYouHoldSub')}
+            collapsible
+            defaultOpen={false}
+            count={loadedFacts.length}
+          >
+            {loadedFacts.map(({ endpoint, icon, titleKey, subtitleKey }) => (
+              <ReferenceFacts
+                key={endpoint} data={facts[endpoint]} icon={icon}
+                titleKey={titleKey} subtitleKey={subtitleKey}
+              />
+            ))}
+          </Section>
+        )}
 
         {/* ── Layer 2: SINA — test it against reality before risking money ── */}
         <Layer

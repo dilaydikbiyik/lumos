@@ -766,6 +766,8 @@
     "title": "Was würde passieren?",
     "subtitle": "Stell „Was wäre wenn\"-Fragen zu deinem Portfolio — die Antwort kommt aus einer echten Rechnung, nicht aus einer Vermutung.",
     "placeholder": "z. B. was wäre, wenn ich 20.000 {{unit}} mehr einzahle?",
+    "questionLabel": "Deine Frage",
+    "risk": "Risiko",
     "ask": "Fragen",
     "error": "Konnte gerade nicht beantwortet werden",
     "sug1": "Was ändert sich, wenn ich 10.000 {{unit}} mehr einzahle?",

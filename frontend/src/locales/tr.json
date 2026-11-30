@@ -348,6 +348,8 @@
     "title": "Ne olurdu?",
     "subtitle": "Portföyünle ilgili \"ya şöyle olsaydı\" sorularını sor — cevap gerçek hesaplamadan gelir, tahmin değil.",
     "placeholder": "örn: 20.000 {{unit}} daha eklesem?",
+    "questionLabel": "Sorun",
+    "risk": "Risk",
     "ask": "Sor",
     "error": "Şu an cevaplanamadı",
     "sug1": "10.000 {{unit}} daha eklesem ne değişir?",

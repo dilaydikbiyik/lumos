@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import api from '../utils/api'
 
 /**
  * One card of structural reference about a kind of holding.
@@ -19,18 +17,12 @@ import api from '../utils/api'
  * had already begun to disagree: one had a different docstring, one a
  * different emoji size, and a fourth copy is where they would have drifted
  * apart for real.
+ *
+ * The parent fetches `data` so it can count and hide cards that failed
+ * to load before the collapsed section is ever opened.
  */
-export default function ReferenceFacts({ endpoint, icon, titleKey, subtitleKey }) {
+export default function ReferenceFacts({ data, icon, titleKey, subtitleKey }) {
   const { t } = useTranslation()
-  const [data, setData] = useState(null)
-
-  useEffect(() => {
-    let cancelled = false
-    api.get(endpoint)
-      .then(res => { if (!cancelled) setData(res.data) })
-      .catch(() => { /* reference material; its absence is not an error */ })
-    return () => { cancelled = true }
-  }, [endpoint])
 
   if (!data?.available || !data.facts?.length) return null
 
