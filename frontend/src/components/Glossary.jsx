@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import useMarket from '../hooks/useMarket'
+import { inflationExample, realReturnExample } from '../utils/inflationExample'
 
 /**
  * The whole glossary, in one place, searchable.
@@ -26,6 +28,7 @@ export default function Glossary({ onClose }) {
   // mutated in place, so depending on the object alone would keep a memo
   // computed in the previous language after the reader switches.
   const lang = i18n.language
+  const { pack, unit } = useMarket()
 
   const entries = useMemo(() => {
     // `t(..., returnObjects)` rather than `getResourceBundle`: the latter
@@ -35,11 +38,19 @@ export default function Glossary({ onClose }) {
     // one language still renders something the reader can use.
     const all = t('glossary', { returnObjects: true, defaultValue: {} })
     if (!all || typeof all !== 'object') return []
+    // Some entries teach with numbers ({{rate}}, {{unit}}…); the object read
+    // above leaves them raw, so each text is rendered again with the same
+    // values IsikTut passes (ui-audit 4.1).
+    const values = { unit, ...inflationExample(pack), ...realReturnExample(pack) }
     return Object.entries(all)
-      .map(([id, entry]) => ({ id, label: entry.label || id, text: entry.text || '' }))
+      .map(([id, entry]) => ({
+        id,
+        label: entry.label || id,
+        text: entry.text ? t(`glossary.${id}.text`, values) : '',
+      }))
       .filter(e => e.text)
       .sort((a, b) => a.label.localeCompare(b.label, lang))
-  }, [t, lang])
+  }, [t, lang, pack, unit])
 
   const shown = useMemo(() => {
     const q = query.trim().toLocaleLowerCase(lang)

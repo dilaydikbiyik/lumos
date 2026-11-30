@@ -1,8 +1,9 @@
 import { Trans, useTranslation } from 'react-i18next'
 import Icon from './Icon'
 
-export default function ReitCard({ explanation }) {
+export default function ReitCard({ explanation, allocations = [] }) {
   const { t } = useTranslation()
+  const reits = allocations.filter(a => a.category === 'reit')
   return (
     <div className="card" style={{
       borderColor: 'rgba(91,142,240,0.3)',
@@ -16,14 +17,19 @@ export default function ReitCard({ explanation }) {
         <div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
             <h3 style={{ fontSize: 15 }}>{t('reit.title')}</h3>
-            <span className="badge badge-accent" style={{ fontSize: 11 }}>Dahil</span>
+            <span className="badge badge-accent" style={{ fontSize: 11 }}>{t('reit.included')}</span>
           </div>
           <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--text-muted)', marginBottom: explanation ? 12 : 0 }}>
             <Trans i18nKey="reit.body" components={[<strong key="a" style={{ color: 'var(--text)' }} />]} />
           </p>
-          <div style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: explanation ? 12 : 0 }}>
-            <Icon name="chart" size={14} /> <strong>VNQ</strong> (Vanguard REIT) · <strong>SCHH</strong> (Schwab US REIT)
-          </div>
+          {reits.length > 0 && (
+            <div style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: explanation ? 12 : 0 }}>
+              <Icon name="chart" size={14} />{' '}
+              {reits.map((a, i) => (
+                <span key={a.ticker}>{i > 0 && ' · '}<strong>{a.ticker}</strong> ({a.name})</span>
+              ))}
+            </div>
+          )}
           {explanation && (
             <div style={{
               fontSize: 13, color: 'var(--text)', lineHeight: 1.65,

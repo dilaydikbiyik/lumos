@@ -3963,3 +3963,18 @@ Full findings: `docs/ui-audit.md` (inventory, 6 batches, Rules). Copy drafts: `d
       market (DE cannot buy them) and has a Turkish "Dahil" badge; 4.3 `/recommend` blank when the
       profile load fails uncached, and its error button reads "Back Try again" and goes to the quiz.
       REIT purple and `--violet` never share a screen (violet only on `/profile`).
+
+## Session log — 2026-11-30 (batch 4 + 5 highs)
+
+- Owner lifted the "no fixes until the signed-in check" hold ("continue to debugging and ui fix").
+- [x] **4.2** ReitCard names the portfolio's own REITs (no more VNQ/SCHH to DE readers); badge i18n.
+- [x] **4.1** Glossary fills `{{rate}}`/`{{unit}}`… with the market's values, as IsikTut does.
+- [x] **4.3** `/recommend`: loader instead of blank; header + error card with a real "Try again";
+      a 422 list `detail` no longer reaches the screen (would have crashed the render).
+- [x] **5.1** Listing check + comparison pickers list every area, sorted by name (`utils/areas.js`).
+- [x] **5.3** Province scenario recomputes after an amount change; links load separately.
+- [x] **5.2** Rent-or-buy fields have visible labels (existing strings reused).
+- Tests: ReitCard, Glossary, RecommendPage, areas (each failed first). 5.2/5.3 untested: no
+  jsdom/Testing Library. `scripts/check.sh` green. Not checked live (sign-in needed).
+- Declined a ChatSorter cold email (third-party chat memory): profile context is already
+  injected from our DB; sending money chats to a new processor = KVKK/GDPR work for little gain.

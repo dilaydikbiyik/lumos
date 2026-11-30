@@ -76,10 +76,15 @@ export default function RecommendPage() {
     return () => { cancelled = true }
   }, [])
 
-  useEffect(() => {
+  // Set when the saved profile could not be read (cold start, offline) and
+  // nothing is cached: the page shows an error with "Try again" instead of
+  // rendering nothing (ui-audit 4.3).
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  function load() {
     if (profileState?.risk_score && profileState?.answers?.budget) {
       recommend(profileState.risk_score, profileState.answers.budget)
-      return
+      return undefined
     }
     // Opened directly (bottom nav, deep link, refresh): no router state —
     // fall back to the saved server profile before bouncing to the quiz.
@@ -94,11 +99,15 @@ export default function RecommendPage() {
         // only then send the user to the quiz. A transient error (undefined)
         // must never throw someone with a cached portfolio back to step one.
         navigate('/profile')
+      } else if (saved === undefined && !portfolio) {
+        setLoadFailed(true)
       }
     })()
     return () => { cancelled = true }
+  }
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileState?.risk_score, profileState?.answers?.budget])
+  useEffect(load, [profileState?.risk_score, profileState?.answers?.budget])
 
   if (realEstateOnly && !overrode) return (
     <div className="page">
@@ -109,21 +118,36 @@ export default function RecommendPage() {
     </div>
   )
 
-  if (isLoading) return (
+  if (error || loadFailed) return (
+    <div className="page">
+      <AppHeader />
+      <div className="page-content">
+        <h2 style={{ marginBottom: 12 }}>
+          <span className="gradient-text">{t('recommend.title')}</span>
+        </h2>
+        <div className="card" role="alert">
+          <p style={{ margin: 0, color: 'var(--text)' }}>{t('recommend.error')}</p>
+          {/* A server message (e.g. the daily quota) can say more than the
+              generic line. */}
+          {typeof error === 'string' && error !== t('recommend.error') && (
+            <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>{error}</p>
+          )}
+          <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => { setLoadFailed(false); load() }}>
+            {t('common.tryAgain')}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  // Also covers the moment before the saved profile has answered, which used
+  // to render an empty screen.
+  if (isLoading || !portfolio) return (
     <div className="page" style={{ alignItems: 'center', justifyContent: 'center', gap: 16 }}>
       <div className="light-loader" style={{ width: 24, height: 24 }} />
       <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t('recommend.preparing')}</p>
     </div>
   )
-
-  if (error) return (
-    <div className="page" style={{ alignItems: 'center', justifyContent: 'center' }}>
-      <p style={{ color: 'var(--red)' }}>{error}</p>
-      <button className="btn btn-ghost" style={{ marginTop: 16 }} onClick={() => navigate('/profile')}>{t('common.back')} {t('common.tryAgain')}</button>
-    </div>
-  )
-
-  if (!portfolio) return null
 
   const selectedAlloc = portfolio.allocations?.find(a => a.ticker === selectedTicker)
 
@@ -196,7 +220,7 @@ export default function RecommendPage() {
           </div>
         )}
 
-        {portfolio.includes_reits && <ReitCard explanation={portfolio.metadata?.reit_explanation} />}
+        {portfolio.includes_reits && <ReitCard explanation={portfolio.metadata?.reit_explanation} allocations={portfolio.allocations} />}
 
         {/* Right after the funds: the question a reader has on seeing fund
             names is "which companies are in these?" */}

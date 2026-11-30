@@ -1,42 +1,38 @@
 # Lumos — progress (handoff)
 
-Updated: 2026-11-28. Overwritten each session; history is in `todo.md` → "Session log".
+Updated: 2026-11-30. Overwritten each session; history is in `todo.md` → "Session log".
 
 ## Current state
 
 - Phases 1–4 complete; 5–9 partly done (`todo.md` → "📊 Progress Summary").
 - Code is store-ready. Paid plans: Lemon Squeezy (web), RevenueCat (App Store).
-- Vercel and Render auto-deploy on push to `main`. The batch 1/6/2/3 fixes are pushed (live since
-  2026-11-26 11:18) but not yet checked signed in. Batch 4 audit docs pushed. Per `git status -sb`
-  2026-11-28: `main` level with `origin/main`; batch 5 audit doc uncommitted.
-- App-wide UI/UX audit (`docs/ui-audit.md`). Batches 1, 6, 2, 3 audited, all their highs fixed.
-  **Batch 4 (Portfolio plan) audited 2026-11-26, nothing fixed**: 3 high (4.1 glossary shows raw
-  `{{placeholders}}`; 4.2 ReitCard names US funds to DE readers + Turkish "Dahil"; 4.3 `/recommend`
-  blank or dead-end error), 10 medium, 7 low.
-  **Batch 5 (Real estate, `/explore`) audited 2026-11-28, nothing fixed**: 3 high (5.1 listing check
-  and comparison only offer the 5 visible areas; 5.2 rent-or-buy fields unlabelled; 5.3 province
-  scenario stale after amount change, fails if links fail), 8 medium, 4 low. **All batches audited.**
-- REIT purple vs `--violet`: never on one screen; recheck if 4.6 uses `bandColor()`.
+- Vercel and Render auto-deploy on push to `main`. Per `git status -sb` 2026-11-30: `main` level
+  with `origin/main`; this session's fixes are uncommitted.
+- App-wide UI/UX audit (`docs/ui-audit.md`): all batches audited. **Every high is now fixed in
+  code** — batches 1/6/2/3 earlier, batch 4 (4.1–4.3) and batch 5 (5.1–5.3) on 2026-11-30.
+  None of the batch 4/5 fixes has been seen signed in; 5.2 and 5.3 have no unit test (no DOM
+  test library).
 - Audit rules (`docs/ui-audit.md`): no `opacity` on text; alpha only via `withAlpha()`; band
   colours as fills/dots only. Batch 4/5 opacity fixes are listed but held.
 - Risk bands have one source: server `risk_band()`; `utils/riskBand.js` maps key → colour only.
+- REIT purple vs `--violet`: never on one screen; recheck if 4.6 uses `bandColor()`.
 
-## Rule until the owner reports back (owner, 2026-11-26)
+## Decision 2026-11-30
 
-**No code fixes until the owner reports the signed-in check.** Audits are fine.
+Owner lifted the "no fixes until the signed-in check" hold: keep debugging and fixing UI so the
+app is professional enough to release.
 
 ## Next step
 
-1. **Owner: ~10 min signed-in check at 375px.** Plans buy buttons only after load, offline error
-   + Try again (6.1); Holdings explainer above the list (6.2, 6.3); panic ✕/Escape (2.1); facts
-   loader (2.2); `/profile` gauge and card same band name, violet for aggressive (3.3); dashboard
-   "Build my portfolio" with the server down shows an error (3.2); DriftCard under "Show
-   details"; headline card wording (3.12); holdings mini-bar colours (3.16).
-2. After the report: fix what looked wrong, push.
+1. Commit + push this session's six fixes (owner to ask).
+2. **Signed-in check at 375px**, now covering batches 1–6 highs: `/recommend` (REIT card names,
+   glossary numbers, error + Try again), `/explore` (all areas in the pickers, labelled
+   rent-or-buy fields, scenario updates after changing the amount), plus the earlier list
+   (6.1, 6.2/6.3, 2.1, 2.2, 3.2, 3.3, 3.12, 3.16).
 3. Owner creates a throwaway Clerk test user (`+clerk_test` email) → `DEMO_USER_ID` in `.env`;
    Claude then builds `scripts/dev-signin.mjs` so every fix is checked signed in at 375px.
-4. Highs, all effort S: 4.2 (US funds to DE readers), 4.1, 4.3, then 5.1, 5.3, 5.2.
-5. Then all medium/low items together (list below), prioritised across batches.
+4. Medium/low items across batches, prioritised together (list below). Quick, high-value first:
+   4.4 (REIT one colour), 4.6 (risk badge band), 4.7/5.6 (raw numbers), 5.4 (Try again), 4.11.
 
 ## Open in code
 
@@ -46,7 +42,7 @@ Updated: 2026-11-28. Overwritten each session; history is in `todo.md` → "Sess
 - Web Plans page shows USD to TR/DE readers — confirm whether Lemon Squeezy charges local currency.
 - RevenueCat `TRANSFER` (restore on another account) not handled.
 - CSP still `Report-Only`. Accepted, no fix exists: diskcache advisory PYSEC-2026-2447.
-
+- Consider adding jsdom + Testing Library so interactive fixes (5.2, 5.3) get tests.
 - Later, separate tasks: reduced motion for animations (2.15, 3.15, 4.20); "advisor" → assistant.
 
 ## Open decisions (owner)

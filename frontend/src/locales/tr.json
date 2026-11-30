@@ -176,6 +176,7 @@
     "chartTitle": "Dağılımın"
   },
   "reit": {
+    "included": "Dahil",
     "title": "Gayrimenkul Yatırımı: REIT ETF",
     "body": "Bütçen doğrudan emlak almaya yetmediğinde, <0>REIT ETF'leri</0> ile gayrimenkul piyasasına yatırım yapabilirsin. Bunlar hisse gibi alınıp satılan, içinde onlarca ticari bina ve konut barındıran sepetlerdir — mülk almadan emlak getirisine ortak olursun."
   },

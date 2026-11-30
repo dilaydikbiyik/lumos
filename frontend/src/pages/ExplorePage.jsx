@@ -14,6 +14,7 @@ import HomeRoutes from '../components/HomeRoutes'
 import useMarket from '../hooks/useMarket'
 import { Trans, useTranslation } from 'react-i18next'
 import { signedPercent } from '../utils/format'
+import { areaOptions } from '../utils/areas'
 
 // Every amount here used to be TCMB TL/m² data, so a module-level formatter
 // pinned to tr-TR was correct. It stopped being correct the moment the US got
@@ -24,6 +25,12 @@ function ProvinceScenario({ province, amount }) {
   const { t } = useTranslation()
   const { money, pack } = useMarket()
   const [band, setBand] = useState(null)
+  // The amount `band` was computed for. When the reader changes the amount
+  // above, the old band is hidden and the button comes back with the new
+  // figure, instead of money values for an amount no longer on screen
+  // (ui-audit 5.3).
+  const [bandAmount, setBandAmount] = useState(null)
+  const fresh = band && bandAmount === amount
   const [links, setLinks] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -41,14 +48,15 @@ function ProvinceScenario({ province, amount }) {
   async function run() {
     setLoading(true)
     setError(null)
+    // Listing links are extra: loaded on their own, so their failure no
+    // longer hides the band as "couldn't be calculated" (ui-audit 5.3).
+    if (!links) fetchLinks().catch(() => {})
     try {
-      const [b] = await Promise.all([
-        api.post('/planning/projection/province', {
-          region_code: province.code, amount: parseAmount(amount, pack.locale), years: 5,
-        }),
-        fetchLinks(),
-      ])
+      const b = await api.post('/planning/projection/province', {
+        region_code: province.code, amount: parseAmount(amount, pack.locale), years: 5,
+      })
       setBand(b.data)
+      setBandAmount(amount)
     } catch (err) {
       setError(extractErrorMessage(err, t('explore.scenarioError')))
     } finally {
@@ -58,7 +66,7 @@ function ProvinceScenario({ province, amount }) {
 
   return (
     <div style={{ paddingTop: 10, marginTop: 10, borderTop: '1px solid var(--border)' }}>
-      {!band && (
+      {!fresh && (
         <button className="btn btn-ghost" style={{ width: '100%' }} onClick={run}
                 disabled={loading || !(parseAmount(amount, pack.locale) > 0)}>
           {loading
@@ -67,8 +75,8 @@ function ProvinceScenario({ province, amount }) {
         </button>
       )}
       {error && <p style={{ color: 'var(--red)', fontSize: 12 }}>{error}</p>}
-      {band && !band.available && <p style={{ fontSize: 12, opacity: 0.75 }}>{band.reason}</p>}
-      {band?.available && (
+      {fresh && !band.available && <p style={{ fontSize: 12, opacity: 0.75 }}>{band.reason}</p>}
+      {fresh && band.available && (
         <div style={{ fontSize: 13, lineHeight: 1.7 }}>
           <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 8 }}>
             <Trans i18nKey="explore.bandIntro" values={{ province: province.province }}
@@ -185,6 +193,21 @@ function ProvinceCard({ province, amount, measure }) {
   )
 }
 
+/** A visible label above a field. The rent-or-buy money fields were
+    placeholder-only, so once filled they all looked the same and a screen
+    reader announced "edit text" (ui-audit 5.2). */
+function Field({ label, style, children }) {
+  return (
+    <label style={{
+      display: 'flex', flexDirection: 'column', gap: 4,
+      fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.4, ...style,
+    }}>
+      {label}
+      {children}
+    </label>
+  )
+}
+
 function RentVsBuy() {
   const { t } = useTranslation()
   const { fmt, money, unit, pack } = useMarket()
@@ -246,10 +269,10 @@ function RentVsBuy() {
         {t('rvb.subtitle')}
       </p>
       <form onSubmit={run} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <input className="input" type="text" inputMode="numeric"
-               placeholder={form.cash_includes_costs ? t('rvb.cashPlaceholder', { unit }) : t('rvb.downPaymentPlaceholder', { unit })}
-               required
-               value={form.down_payment} onChange={e => setForm({ ...form, down_payment: e.target.value })} />
+        <Field label={form.cash_includes_costs ? t('rvb.cashPlaceholder', { unit }) : t('rvb.downPaymentPlaceholder', { unit })}>
+          <input className="input" type="text" inputMode="numeric" required
+                 value={form.down_payment} onChange={e => setForm({ ...form, down_payment: e.target.value })} />
+        </Field>
         {/* Buyers think in "money I have", not "down payment net of fees".
             Closing costs are what blows up that budget, so let them say which
             number they typed and do the subtraction for them. */}
@@ -262,13 +285,19 @@ function RentVsBuy() {
                  style={{ marginTop: 2, accentColor: 'var(--accent)', width: 15, height: 15, flexShrink: 0 }} />
           {t('rvb.cashIncludesCosts')}
         </label>
-        <input className="input" type="text" inputMode="numeric" placeholder={t('rvb.rentPlaceholder', { unit })} required
-               value={form.monthly_rent} onChange={e => setForm({ ...form, monthly_rent: e.target.value })} />
-        <input className="input" type="text" inputMode="numeric" placeholder={t('rvb.homePricePlaceholder')}
-               value={form.home_price} onChange={e => setForm({ ...form, home_price: e.target.value })} />
+        <Field label={t('rvb.rentPlaceholder', { unit })}>
+          <input className="input" type="text" inputMode="numeric" required
+                 value={form.monthly_rent} onChange={e => setForm({ ...form, monthly_rent: e.target.value })} />
+        </Field>
+        <Field label={t('rvb.homePricePlaceholder')}>
+          <input className="input" type="text" inputMode="numeric"
+                 value={form.home_price} onChange={e => setForm({ ...form, home_price: e.target.value })} />
+        </Field>
         {savedIncome == null && (
-          <input className="input" type="text" inputMode="numeric" placeholder={t('rvb.incomePlaceholder')}
-                 value={form.income} onChange={e => setForm({ ...form, income: e.target.value })} />
+          <Field label={t('rvb.incomePlaceholder')}>
+            <input className="input" type="text" inputMode="numeric"
+                   value={form.income} onChange={e => setForm({ ...form, income: e.target.value })} />
+          </Field>
         )}
         <select className="input" value={form.years} aria-label={t('rvb.selectYears')}
                 onChange={e => setForm({ ...form, years: e.target.value })}>
@@ -280,12 +309,14 @@ function RentVsBuy() {
             {t('rvb.ownLoanTerms')}
           </summary>
           <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <input className="input" type="text" inputMode="decimal" style={{ flex: 1 }}
-                   placeholder={t('rvb.ratePlaceholder')}
-                   value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} />
-            <input className="input" type="text" inputMode="numeric" style={{ flex: 1 }}
-                   placeholder={t('rvb.termPlaceholder')}
-                   value={form.term} onChange={e => setForm({ ...form, term: e.target.value })} />
+            <Field label={t('rvb.ratePlaceholder')} style={{ flex: 1 }}>
+              <input className="input" type="text" inputMode="decimal"
+                     value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} />
+            </Field>
+            <Field label={t('rvb.termPlaceholder')} style={{ flex: 1 }}>
+              <input className="input" type="text" inputMode="numeric"
+                     value={form.term} onChange={e => setForm({ ...form, term: e.target.value })} />
+            </Field>
           </div>
           <p style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 6, lineHeight: 1.5 }}>
             {t('rvb.ownLoanHint')}
@@ -624,6 +655,7 @@ export default function ExplorePage() {
   const all = provinces?.available ? provinces.provinces : []
   const matches = q ? all.filter(p => fold(p.province).includes(q)) : all
   const visible = q || showAll ? matches : matches.slice(0, TOP_N)
+  const pickerAreas = areaOptions(all, pack.locale || 'tr')
 
   return (
     <div className="page">
@@ -772,18 +804,16 @@ export default function ExplorePage() {
               region did, which is when "would a portfolio have done better?"
               occurs to them. Only where a regional table exists — without one
               there is no property side to compare. */}
-          {visible.length > 0 && (
-            <PropertyVsPortfolio
-              regions={visible.map(p => ({ code: p.code, name: p.province }))}
-            />
+          {pickerAreas.length > 0 && (
+            <PropertyVsPortfolio regions={pickerAreas} />
           )}
         </Section>
 
         <Section title={t('section.listing')} subtitle={t('section.listingSub')}>
           {/* "Is this price sane" comes first; the checks are what you do
               once it is. */}
-          {visible.length > 0 && (
-            <ListingEval areas={visible.map(p => ({ code: p.code, name: p.province }))} />
+          {pickerAreas.length > 0 && (
+            <ListingEval areas={pickerAreas} />
           )}
           <PurchaseChecks />
           <ListingLinks />

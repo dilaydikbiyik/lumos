@@ -72,7 +72,9 @@ export default function usePortfolio() {
     } catch (err) {
       // With a cached portfolio on screen, a transient refresh failure is
       // not worth an error banner.
-      if (!hasCache) setError(err.response?.data?.detail || t('recommend.error'))
+      // A 422 `detail` is a list of objects; only a string is a message.
+      const detail = err.response?.data?.detail
+      if (!hasCache) setError(typeof detail === 'string' ? detail : t('recommend.error'))
     } finally {
       setIsLoading(false)
     }
