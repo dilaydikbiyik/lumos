@@ -3978,3 +3978,13 @@ Full findings: `docs/ui-audit.md` (inventory, 6 batches, Rules). Copy drafts: `d
   jsdom/Testing Library. `scripts/check.sh` green. Not checked live (sign-in needed).
 - Declined a ChatSorter cold email (third-party chat memory): profile context is already
   injected from our DB; sending money chats to a new processor = KVKK/GDPR work for little gain.
+- CI green on `80f3e8d` (Docker, backend, frontend).
+- [x] **4.4** REIT one colour: ReitCard + AssetExplainer fallback use `CATEGORY_COLORS`.
+- [x] **4.6** /recommend risk badge names the band (server `allocation_logic.risk_band_label`).
+  No band colour there: `--violet` vs REIT purple rule.
+- [x] **4.7 (part)** Practice mover: "Name (TICKER)", `signedPercent`. AssetCharacter rows and
+  what-if changes still show tickers only.
+- [x] **4.11** Try again on `/stocks` explorer and AssetClasses.
+- [x] **5.4** Try again on the Explore area table; error text per area kind.
+- [x] **5.6** realReturn, workingAge, rent-or-buy rates through `percent`/`signedPercent`, 1 dp.
+- `scripts/check.sh` green (1347 backend, 242 frontend). Not checked live (sign-in needed).

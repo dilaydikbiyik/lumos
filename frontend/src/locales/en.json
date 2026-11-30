@@ -362,7 +362,7 @@
     "error": "The virtual portfolio couldn't start right now",
     "virtualNow": "Virtual {{amount}} is now",
     "thisWeek": "This week",
-    "mover": "This week's biggest mover was <0>{{ticker}}</0> ({{pct}}%). Did you feel that swing? Real money will feel exactly like this — the difference is you're losing nothing right now.",
+    "mover": "This week's biggest mover was <0>{{ticker}}</0> ({{pct}}). Did you feel that swing? Real money will feel exactly like this — the difference is you're losing nothing right now.",
     "honesty": "This figure is one week of real market movement — not a promise of returns. Some weeks close in the red; the skill is learning not to sell during them."
   },
   "guide": {
@@ -827,7 +827,10 @@
     "lastYears": "Last {{n}} years",
     "amountPlaceholder": "Scenario amount ({{unit}})",
     "amountLabel": "Scenario amount",
-    "dataError": "Province data can't be reached right now — try again shortly.",
+    "dataError_province": "Province data can't be reached right now.",
+    "dataError_state": "State data can't be reached right now.",
+    "dataError_region": "Regional data can't be reached right now.",
+    "dataError_segment": "The Bundesbank housing index can't be reached right now.",
     "fetchLinks": "Fetch the Links",
     "noProvinceTable": "There is no province-by-province housing price table for the <0>{{market}}</0> market yet — we will not show you another country's prices as though they were yours.",
     "nationalIndexOnly": "{{market}} has an official national house price index and it powers the rent-vs-buy calculation below; a region-by-region breakdown isn't published.",
@@ -878,7 +881,7 @@
     "cashBreakdown": "<0>{{cash}}</0> of your cash goes {{costs}} to transfer taxes and commission; <1>{{applied}}</1> is left as the down payment.",
     "affordabilityTight": "The payment is {{pct}}% of your income — lenders here generally won't go past about {{limit}}%. This home may not be realistic on this down payment right now; consider a larger deposit or a more affordable home.",
     "affordabilityOk": "The payment is {{pct}}% of your income — below the ~{{limit}}% line lenders here look for, so this plan looks affordable.",
-    "loanCost": "<0>What the loan costs</0> ({{rate}}%/yr, {{term}}-year term)<1/>Borrowed <2>{{principal}}</2> · total paid over the full term <3>{{total}}</3><4/>Of which <5>{{interest}}</5> is interest — that is <6>{{ratio}}%</6> of the principal.",
+    "loanCost": "<0>What the loan costs</0> ({{rate}}/yr, {{term}}-year term)<1/>Borrowed <2>{{principal}}</2> · total paid over the full term <3>{{total}}</3><4/>Of which <5>{{interest}}</5> is interest — that is <6>{{ratio}}%</6> of the principal.",
     "payingTwice": "The interest exceeds what you borrowed: you're paying for the home twice.",
     "fixedRateNote": "This assumes a fixed rate; if inflation stays high, the real burden of the payment eases over time.",
     "ifBuy": "If you buy",
@@ -890,7 +893,7 @@
     "rentLine": "Deposit + difference invested · rent paid {{rent}}",
     "verdictBuy": "On these assumptions <0>buying</0> looks about <1>{{amount}}</1> better.",
     "verdictRent": "On these assumptions <0>renting and investing</0> looks about <1>{{amount}}</1> better.",
-    "assumptions": "Assumptions: housing +{{housing}}%/yr, portfolio +{{portfolio}}%/yr, mortgage {{rate}}%/yr {{rateSource}} ({{term}}-year term), inflation {{inflation}}%/yr (data through {{asOf}}). Purchase costs are included: transfer taxes and official fees {{deed}}% + agency commission {{agency}}% + VAT ({{vat}}%) = {{agencyVat}}%; plus {{upkeep}}% of the home's value per year for dues, insurance and upkeep. These rates are set by regulation and custom and change over time. Large figures are inflated mostly by inflation; the \"in today's money\" line shows the real value. The calculation assumes you keep living in the home, so taxes arising on a sale and the non-financial value of owning are excluded — the emotional side of that decision is legitimate too.",
+    "assumptions": "Assumptions: housing {{housing}}/yr, portfolio {{portfolio}}/yr, mortgage {{rate}}/yr {{rateSource}} ({{term}}-year term), inflation {{inflation}}/yr (data through {{asOf}}). Purchase costs are included: transfer taxes and official fees {{deed}}% + agency commission {{agency}}% + VAT ({{vat}}%) = {{agencyVat}}%; plus {{upkeep}}% of the home's value per year for dues, insurance and upkeep. These rates are set by regulation and custom and change over time. Large figures are inflated mostly by inflation; the \"in today's money\" line shows the real value. The calculation assumes you keep living in the home, so taxes arising on a sale and the non-financial value of owning are excluded — the emotional side of that decision is legitimate too.",
     "staleInflation": "⚠️ This market's inflation reading is for {{asOf}} — {{months}} months behind. The source (Eurostat) has not published anything more recent; the calculation uses the latest official figure, but actual inflation may differ.",
     "selectYears": "Projection length",
     "rateLive": "(today's published average)",
@@ -1139,7 +1142,7 @@
     "run": "Compare",
     "property": "Property here",
     "portfolio": "Your portfolio",
-    "realReturn": "{{pct}}% after inflation",
+    "realReturn": "{{pct}} after inflation",
     "nominal": "{{value}} on paper",
     "entryCosts": "Buying cost {{value}} before you owned anything — transfer tax and commission.",
     "upkeep": "Upkeep over the period: {{value}}.",
@@ -1202,7 +1205,7 @@
   },
   "population": {
     "title": "Where people are moving",
-    "workingAge": "{{pct}}% working age"
+    "workingAge": "{{pct}} working age"
   },
   "section": {
     "prices": "Where prices are",

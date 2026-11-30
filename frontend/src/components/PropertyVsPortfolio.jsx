@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api, { extractErrorMessage } from '../utils/api'
 import useMarket from '../hooks/useMarket'
-import { percent } from '../utils/format'
+import { percent, signedPercent } from '../utils/format'
 import { parseAmount } from '../utils/number'
 
 /**
@@ -148,7 +148,7 @@ export default function PropertyVsPortfolio({ regions = [] }) {
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{money(data.real_value)}</span>
               </div>
               <div style={{ fontSize: 12, opacity: 0.75, marginTop: 2 }}>
-                {t('vsCompare.realReturn', { pct: data.real_return_pct })}
+                {t('vsCompare.realReturn', { pct: signedPercent(data.real_return_pct, { decimals: 1 }) })}
                 {' · '}
                 {t('vsCompare.nominal', { value: money(data.value) })}
               </div>

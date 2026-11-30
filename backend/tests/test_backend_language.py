@@ -86,6 +86,14 @@ def test_portfolio_rationale_follows_the_language(lang):
     assert formula == t("formula.allocation", lang)
 
 
+@pytest.mark.parametrize("lang", LANGS)
+def test_portfolio_carries_the_risk_band_name(lang):
+    """The /recommend badge names the band, so it can't disagree with /profile."""
+    logic = build_portfolio(risk_score=5.0, budget=100_000, market="TR", lang=lang).metadata["allocation_logic"]
+    assert logic["risk_band"] == "balanced"
+    assert logic["risk_band_label"] == t("risk.label.balanced", lang)
+
+
 def test_defensive_asset_name_is_translated_not_a_key():
     """The cash sleeve carries a key internally; the reader must never see it."""
     for lang in LANGS:

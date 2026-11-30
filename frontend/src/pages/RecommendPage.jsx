@@ -162,7 +162,12 @@ export default function RecommendPage() {
             <span className="gradient-text">{t('recommend.title')}</span>
           </h2>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <span className="badge badge-amber">{t('recommend.riskBadge', { score: portfolio.risk_score })}</span>
+            {/* Band name from the server, same words as /profile. No band colour here:
+                aggressive's --violet would sit next to the REIT slice's purple. */}
+            <span className="badge badge-amber">
+              {portfolio.metadata?.allocation_logic?.risk_band_label && `${portfolio.metadata.allocation_logic.risk_band_label} · `}
+              {t('recommend.riskBadge', { score: portfolio.risk_score })}
+            </span>
             <span className="badge" style={{ background: 'var(--bg-input)', color: 'var(--text-muted)', border: '1px solid var(--border)' }}>
               {/* The reader's whole budget; the note below says which part of it
                   this portfolio is. The badge showed the market part alone,

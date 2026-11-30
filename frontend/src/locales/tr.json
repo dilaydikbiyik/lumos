@@ -362,7 +362,7 @@
     "error": "Sanal portföy şu an başlatılamadı",
     "virtualNow": "Sanal {{amount}} şu an",
     "thisWeek": "Bu hafta",
-    "mover": "Bu haftanın en hareketli varlığı <0>{{ticker}}</0> ({{pct}}%). Bu dalgalanmayı hissettin mi? Gerçek parayla da böyle olacak — fark, şimdi hiçbir şey kaybetmiyor olman.",
+    "mover": "Bu haftanın en hareketli varlığı <0>{{ticker}}</0> ({{pct}}). Bu dalgalanmayı hissettin mi? Gerçek parayla da böyle olacak — fark, şimdi hiçbir şey kaybetmiyor olman.",
     "honesty": "Bu rakam tek bir haftanın gerçek piyasa hareketi — bir getiri sözü değil. Eksi kapanan haftalar da olur; mesele o haftalarda satmamayı öğrenmek."
   },
   "guide": {
@@ -827,7 +827,10 @@
     "lastYears": "Son {{n}} yıl",
     "amountPlaceholder": "Senaryo tutarı ({{unit}})",
     "amountLabel": "Senaryo tutarı",
-    "dataError": "İl verisi şu an alınamıyor — birazdan tekrar dene.",
+    "dataError_province": "İl verisi şu an alınamıyor.",
+    "dataError_state": "Eyalet verisi şu an alınamıyor.",
+    "dataError_region": "Bölge verisi şu an alınamıyor.",
+    "dataError_segment": "Bundesbank konut endeksi şu an alınamıyor.",
     "fetchLinks": "Linkleri Getir",
     "noProvinceTable": "<0>{{market}}</0> pazarı için il il konut fiyat tablosu henüz yok — sana başka bir ülkenin fiyatlarını \"buymuş gibi\" göstermeyiz.",
     "nationalIndexOnly": "{{market}} için resmî ulusal konut fiyat endeksi var ve aşağıdaki kirala-vs-satın-al hesabında kullanılıyor; bölge bölge kırılım yayınlanmıyor.",
@@ -878,7 +881,7 @@
     "cashBreakdown": "<0>{{cash}}</0> nakdinin {{costs}} kadarı devir vergileri ve komisyona gidiyor; eve peşinat olarak <1>{{applied}}</1> kalıyor.",
     "affordabilityTight": "Taksit, gelirinin %{{pct}}'i — bankalar genelde gelirin ~%{{limit}}'inin üzerindeki taksitlere kredi vermez. Bu ev bu peşinatla şu an gerçekçi olmayabilir; daha yüksek peşinat ya da daha uygun bir ev düşünebilirsin.",
     "affordabilityOk": "Taksit, gelirinin %{{pct}}'i — bankaların baktığı ~%{{limit}} sınırının altında, bu plan gelirine uygun görünüyor.",
-    "loanCost": "<0>Kredinin maliyeti</0> ({{rate}}%/yıl, {{term}} yıl vade)<1/>Çekilen kredi <2>{{principal}} TL</2> · vade sonunda toplam ödenen <3>{{total}} TL</3><4/>Bunun <5>{{interest}} TL</5>'si faiz — yani anaparanın <6>{{ratio}}%</6>'i kadar.",
+    "loanCost": "<0>Kredinin maliyeti</0> ({{rate}}/yıl, {{term}} yıl vade)<1/>Çekilen kredi <2>{{principal}} TL</2> · vade sonunda toplam ödenen <3>{{total}} TL</3><4/>Bunun <5>{{interest}} TL</5>'si faiz — yani anaparanın <6>{{ratio}}%</6>'i kadar.",
     "payingTwice": "Faiz, çektiğin krediden fazla: evi iki kez ödüyorsun.",
     "fixedRateNote": "Sabit faizli hesaptır; enflasyon yüksek seyrederse taksitin reel yükü zamanla hafifler.",
     "ifBuy": "Ev alırsan",
@@ -890,7 +893,7 @@
     "rentLine": "Peşinat + fark yatırımda · ödenen kira {{rent}}",
     "verdictBuy": "Bu varsayımlarla <0>satın almak</0> yaklaşık <1>{{amount}} TL</1> daha avantajlı görünüyor.",
     "verdictRent": "Bu varsayımlarla <0>kirada kalıp yatırım yapmak</0> yaklaşık <1>{{amount}} TL</1> daha avantajlı görünüyor.",
-    "assumptions": "Varsayımlar: konut +%{{housing}}/yıl, portföy +%{{portfolio}}/yıl, kredi %{{rate}}/yıl {{rateSource}} ({{term}} yıl vade), enflasyon %{{inflation}}/yıl ({{asOf}} verisi). Alım masrafları dahildir: devir vergileri ve resmî harçlar %{{deed}} + emlakçı komisyonu %{{agency}} + KDV (%{{vat}}) = %{{agencyVat}}; ayrıca aidat, sigorta ve bakım için yılda ev değerinin %{{upkeep}}'i. Bu oranlar mevzuat ve teamülle belirlenir, zamanla değişir. Büyük rakamlar çoğunlukla enflasyondan şişer; \"bugünkü alım gücü\" satırı gerçek değeri gösterir. Hesap, evde oturmaya devam ettiğin varsayımına dayanır; bu nedenle satış hâlinde doğabilecek vergiler ile ev sahibi olmanın parasal olmayan değeri dahil değildir — o kararın duygusal tarafı da meşrudur.",
+    "assumptions": "Varsayımlar: konut {{housing}}/yıl, portföy {{portfolio}}/yıl, kredi {{rate}}/yıl {{rateSource}} ({{term}} yıl vade), enflasyon {{inflation}}/yıl ({{asOf}} verisi). Alım masrafları dahildir: devir vergileri ve resmî harçlar %{{deed}} + emlakçı komisyonu %{{agency}} + KDV (%{{vat}}) = %{{agencyVat}}; ayrıca aidat, sigorta ve bakım için yılda ev değerinin %{{upkeep}}'i. Bu oranlar mevzuat ve teamülle belirlenir, zamanla değişir. Büyük rakamlar çoğunlukla enflasyondan şişer; \"bugünkü alım gücü\" satırı gerçek değeri gösterir. Hesap, evde oturmaya devam ettiğin varsayımına dayanır; bu nedenle satış hâlinde doğabilecek vergiler ile ev sahibi olmanın parasal olmayan değeri dahil değildir — o kararın duygusal tarafı da meşrudur.",
     "staleInflation": "⚠️ Bu pazarın enflasyon verisi {{asOf}} ayına ait — {{months}} ay geride. Kaynak (Eurostat) henüz daha yenisini yayınlamadı; hesap en güncel resmî rakamla yapıldı ama gerçek enflasyon bundan farklı olabilir.",
     "selectYears": "Projeksiyon süresi",
     "rateLive": "(bugünkü yayımlanan ortalama)",
@@ -1139,7 +1142,7 @@
     "run": "Karşılaştır",
     "property": "Buradaki gayrimenkul",
     "portfolio": "Senin portföyün",
-    "realReturn": "Enflasyondan arındırılmış %{{pct}}",
+    "realReturn": "Enflasyondan arındırılmış {{pct}}",
     "nominal": "kâğıt üstünde {{value}}",
     "entryCosts": "Daha elinde bir şey olmadan alım {{value}} tuttu — devir vergisi ve komisyon.",
     "upkeep": "Dönem boyunca bakım: {{value}}.",
@@ -1202,7 +1205,7 @@
   },
   "population": {
     "title": "İnsanlar nereye taşınıyor?",
-    "workingAge": "%{{pct}} çalışma çağında"
+    "workingAge": "{{pct}} çalışma çağında"
   },
   "section": {
     "prices": "Fiyatlar nerede",

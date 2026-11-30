@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api, { extractErrorMessage } from '../utils/api'
 import useMarket from '../hooks/useMarket'
 import { Trans, useTranslation } from 'react-i18next'
+import { signedPercent } from '../utils/format'
 
 /**
  * Practice portfolio — follow the recommended portfolio with virtual money
@@ -10,6 +11,11 @@ import { Trans, useTranslation } from 'react-i18next'
  * market currency (MarketPack.practice_budget; the server converts foreign
  * prices), so nothing here pins a currency.
  */
+function moverLabel(ticker, allocations = []) {
+  const name = allocations.find(a => a.ticker === ticker)?.name
+  return name && name !== ticker ? `${name} (${ticker})` : ticker
+}
+
 export default function PracticeMode({ allocations }) {
   const { t } = useTranslation()
   const { money, pack } = useMarket()
@@ -64,8 +70,9 @@ export default function PracticeMode({ allocations }) {
           <p style={{ fontSize: 13, marginTop: 10, lineHeight: 1.6 }}>
             <Trans i18nKey="practice.mover"
                    values={{
-                     ticker: snapshot.biggest_mover.ticker,
-                     pct: (snapshot.biggest_mover.weekly_change_pct > 0 ? '+' : '') + snapshot.biggest_mover.weekly_change_pct,
+                     // A beginner knows the fund by name, not by "IUSA.DE".
+                     ticker: moverLabel(snapshot.biggest_mover.ticker, allocations),
+                     pct: signedPercent(snapshot.biggest_mover.weekly_change_pct, { decimals: 1 }),
                    }}
                    components={[<strong key="a" />]} />
           </p>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import useMarket from '../hooks/useMarket'
 import { percentFromWeight } from '../utils/format'
-import { withAlpha } from '../utils/palette'
+import { withAlpha, CATEGORY_COLORS } from '../utils/palette'
 
 /**
  * "What is it / why is it in your portfolio / what's the risk" card for
@@ -14,34 +14,34 @@ import { withAlpha } from '../utils/palette'
  */
 
 const ASSET_META = {
-  'XU100.IS': { icon: '🇹🇷', color: 'var(--red)' },
-  'SPY':      { icon: '🇺🇸', color: 'var(--accent-2)' },
-  'QQQ':      { icon: '💻', color: '#9B59B6' },
-  'GLD':      { icon: '🥇', color: 'var(--firefly)' },
-  'VNQ':      { icon: '🏢', color: 'var(--accent-2)' },
-  'SCHH':     { icon: '🏠', color: 'var(--green)' },
-  'VXUS':     { icon: '🌍', color: 'var(--accent-2)' },
+  'XU100.IS': { icon: '🇹🇷' },
+  'SPY':      { icon: '🇺🇸' },
+  'QQQ':      { icon: '💻' },
+  'GLD':      { icon: '🥇' },
+  'VNQ':      { icon: '🏢' },
+  'SCHH':     { icon: '🏠' },
+  'VXUS':     { icon: '🌍' },
   // The German UCITS universe. EU retail cannot hold US-domiciled ETFs, so
   // these are the only funds a German reader is ever shown.
-  'EXS1.DE':  { icon: '🇩🇪', color: 'var(--accent)' },
-  'IUSA.DE':  { icon: '🇺🇸', color: 'var(--accent-2)' },
-  'EUNL.DE':  { icon: '🌍', color: 'var(--accent-2)' },
-  '4GLD.DE':  { icon: '🥇', color: 'var(--firefly)' },
-  'IQQP.DE':  { icon: '🏢', color: 'var(--green)' },
-  'XEON.DE':  { icon: '💶', color: 'var(--text-dim)' },
-  'EXHA.DE':  { icon: '🏛️', color: 'var(--text-dim)' },
+  'EXS1.DE':  { icon: '🇩🇪' },
+  'IUSA.DE':  { icon: '🇺🇸' },
+  'EUNL.DE':  { icon: '🌍' },
+  '4GLD.DE':  { icon: '🥇' },
+  'IQQP.DE':  { icon: '🏢' },
+  'XEON.DE':  { icon: '💶' },
+  'EXHA.DE':  { icon: '🏛️' },
 }
 
 // A category with no entry here fell through to 'stocks', so a German BOND
 // ETF was explained as a stock — the right shape of card with the wrong
 // content in it, which is worse than no card at all.
 const CATEGORY_META = {
-  stocks: { icon: '📈', color: 'var(--accent)' },
-  gold:   { icon: '🥇', color: 'var(--firefly)' },
-  fund:   { icon: '🧺', color: 'var(--accent)' },
-  reit:   { icon: '🏢', color: 'var(--green)' },
-  cash:   { icon: '💵', color: 'var(--text-dim)' },
-  bond:   { icon: '🏛️', color: 'var(--text-dim)' },
+  stocks: { icon: '📈' },
+  gold:   { icon: '🥇' },
+  fund:   { icon: '🧺' },
+  reit:   { icon: '🏢' },
+  cash:   { icon: '💵' },
+  bond:   { icon: '🏛️' },
 }
 
 export default function AssetExplainer({ allocation, onClose, color }) {
@@ -78,7 +78,7 @@ export default function AssetExplainer({ allocation, onClose, color }) {
   const meta = (hasTickerCopy && ASSET_META[allocation.ticker]) || CATEGORY_META[category]
 
   // The pie slice's colour wins — the card must match what was clicked
-  const accent = color || meta.color
+  const accent = color || CATEGORY_COLORS[category]
 
   const tabs = [
     { key: 'what', label: t('explainer.tabs.what'), icon: '📖' },

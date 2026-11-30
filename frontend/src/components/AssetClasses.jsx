@@ -18,6 +18,7 @@ export default function AssetClasses() {
   const { t } = useTranslation()
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
   const [open, setOpen] = useState(null)
 
   useEffect(() => {
@@ -26,9 +27,14 @@ export default function AssetClasses() {
       .then(res => { if (!cancelled) setData(res.data) })
       .catch(() => { if (!cancelled) setError(true) })
     return () => { cancelled = true }
-  }, [])
+  }, [retry])
 
-  if (error) return <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('stocks.error')}</p>
+  if (error) return (
+    <div>
+      <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('stocks.error')}</p>
+      <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => { setError(false); setRetry(r => r + 1) }}>{t('common.tryAgain')}</button>
+    </div>
+  )
   if (!data) return <div className="spinner" style={{ margin: '24px auto' }} />
   if (!data.available) return <p style={{ fontSize: 13 }}>{t('assetClasses.unavailable')}</p>
 

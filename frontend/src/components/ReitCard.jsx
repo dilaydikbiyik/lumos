@@ -1,18 +1,22 @@
 import { Trans, useTranslation } from 'react-i18next'
 import Icon from './Icon'
+import { CATEGORY_COLORS, withAlpha } from '../utils/palette'
+
+// One asset, one colour: the card wears the same REIT hue as the pie slice.
+const REIT = CATEGORY_COLORS.reit
 
 export default function ReitCard({ explanation, allocations = [] }) {
   const { t } = useTranslation()
   const reits = allocations.filter(a => a.category === 'reit')
   return (
     <div className="card" style={{
-      borderColor: 'rgba(91,142,240,0.3)',
-      background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(91,142,240,0.06) 100%)',
+      borderColor: withAlpha(REIT, 30),
+      background: `linear-gradient(135deg, var(--bg-card) 0%, ${withAlpha(REIT, 6)} 100%)`,
     }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <span style={{
           fontSize: 28,
-          filter: 'drop-shadow(0 0 8px rgba(91,142,240,0.3))',
+          filter: `drop-shadow(0 0 8px ${withAlpha(REIT, 30)})`,
         }}>🏢</span>
         <div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
@@ -33,8 +37,8 @@ export default function ReitCard({ explanation, allocations = [] }) {
           {explanation && (
             <div style={{
               fontSize: 13, color: 'var(--text)', lineHeight: 1.65,
-              borderLeft: '3px solid var(--accent-2)', paddingLeft: 12,
-              background: 'rgba(91,142,240,0.06)', padding: '10px 12px',
+              borderLeft: `3px solid ${REIT}`, paddingLeft: 12,
+              background: withAlpha(REIT, 6), padding: '10px 12px',
               borderRadius: '0 var(--radius-xs) var(--radius-xs) 0',
             }}>
               {explanation}

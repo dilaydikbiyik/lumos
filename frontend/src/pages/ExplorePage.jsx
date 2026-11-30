@@ -13,7 +13,7 @@ import Disclaimer from '../components/Disclaimer'
 import HomeRoutes from '../components/HomeRoutes'
 import useMarket from '../hooks/useMarket'
 import { Trans, useTranslation } from 'react-i18next'
-import { signedPercent } from '../utils/format'
+import { percent, signedPercent } from '../utils/format'
 import { areaOptions } from '../utils/areas'
 
 // Every amount here used to be TCMB TL/m² data, so a module-level formatter
@@ -380,7 +380,7 @@ function RentVsBuy() {
             }}>
               <Trans i18nKey="rvb.loanCost"
                      values={{
-                       rate: result.assumptions.mortgage_annual_rate_pct,
+                       rate: percent(result.assumptions.mortgage_annual_rate_pct, { decimals: 1 }),
                        term: result.assumptions.mortgage_term_years,
                        principal: fmt(result.loan.principal),
                        total: fmt(result.loan.total_over_full_term),
@@ -451,15 +451,15 @@ function RentVsBuy() {
 
           <p style={{ fontSize: 12, opacity: 0.6, lineHeight: 1.5, marginTop: 10 }}>
             {t('rvb.assumptions', {
-              housing: result.assumptions.housing_annual_growth_pct,
-              portfolio: result.assumptions.portfolio_annual_growth_pct,
-              rate: result.assumptions.mortgage_annual_rate_pct,
+              housing: signedPercent(result.assumptions.housing_annual_growth_pct, { decimals: 1 }),
+              portfolio: signedPercent(result.assumptions.portfolio_annual_growth_pct, { decimals: 1 }),
+              rate: percent(result.assumptions.mortgage_annual_rate_pct, { decimals: 1 }),
               // A rate read from Freddie Mac today and a rate we assumed are
               // different claims; the footnote should not let them look alike.
               rateSource: t(result.assumptions.mortgage_rate_is_live
                 ? 'rvb.rateLive' : 'rvb.rateAssumed'),
               term: result.assumptions.mortgage_term_years,
-              inflation: result.assumptions.annual_inflation_pct,
+              inflation: percent(result.assumptions.annual_inflation_pct, { decimals: 1 }),
               asOf: result.assumptions.inflation_as_of || '—',
               deed: result.assumptions.title_deed_fee_pct,
               agency: result.assumptions.agency_commission_pct,
@@ -587,6 +587,8 @@ export default function ExplorePage() {
   // pack declares rather than a list of country codes.
   const areaWord = pack.area_kind || 'region'
   const [provinces, setProvinces] = useState(null)
+  // Bumped by "Try again" so the load effect runs again for the same horizon.
+  const [retry, setRetry] = useState(0)
   const [horizon, setHorizon] = useState(3)
   // Set once the reader picks a window themselves, so the suggestion never
   // overrides a deliberate choice.
@@ -641,7 +643,7 @@ export default function ExplorePage() {
     }
     run()
     return () => { cancelled = true }
-  }, [load, horizon, hasProvinceTable])
+  }, [load, horizon, hasProvinceTable, retry])
 
   // Case folding is locale-specific: 'Illinois'.toLocaleLowerCase('tr') is
   // 'ıllinois' (dotless i), which never matches what a US reader types.
@@ -769,7 +771,10 @@ export default function ExplorePage() {
 
             {!loading && !provinces?.available && (
               <div className="card" style={{ textAlign: 'center', padding: 24 }}>
-                <p style={{ fontSize: 14 }}>{t('explore.dataError')}</p>
+                <p style={{ fontSize: 14, marginBottom: 12 }}>{t(`explore.dataError_${areaWord}`)}</p>
+                <button type="button" className="btn btn-ghost" onClick={() => { setProvinces(null); setRetry(r => r + 1) }}>
+                  {t('common.tryAgain')}
+                </button>
               </div>
             )}
           </div>

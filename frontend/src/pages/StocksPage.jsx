@@ -58,6 +58,7 @@ function CompanyExplorer() {
   const { t, i18n } = useTranslation()
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
   const [query, setQuery] = useState('')
   const [sector, setSector] = useState('')
   const [open, setOpen] = useState(null)
@@ -68,7 +69,7 @@ function CompanyExplorer() {
       .then(res => { if (!cancelled) setData(res.data) })
       .catch(() => { if (!cancelled) setError(true) })
     return () => { cancelled = true }
-  }, [])
+  }, [retry])
 
   const stocks = useMemo(() => data?.stocks || [], [data])
   const sectors = useMemo(() => [...new Set(stocks.map(s => s.sector))].sort(), [stocks])
@@ -107,7 +108,12 @@ function CompanyExplorer() {
           )}
         </div>
 
-        {error && <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('stocks.error')}</p>}
+        {error && (
+          <div>
+            <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('stocks.error')}</p>
+            <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => { setError(false); setRetry(r => r + 1) }}>{t('common.tryAgain')}</button>
+          </div>
+        )}
         {!data && !error && <div className="spinner" style={{ margin: '24px auto' }} />}
         {data && !data.available && <p style={{ fontSize: 13 }}>{t('stocks.unavailable')}</p>}
 

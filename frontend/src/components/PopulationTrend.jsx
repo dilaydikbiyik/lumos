@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
-import { signedPercent } from '../utils/format'
+import { percent, signedPercent } from '../utils/format'
 
 /**
  * Where people are actually moving.
@@ -62,7 +62,7 @@ export default function PopulationTrend() {
             <span style={{ flex: 1, fontSize: 13 }}>{r.region}</span>
             {r.working_age_share_pct != null && (
               <span style={{ fontSize: 11, opacity: 0.6 }}>
-                {t('population.workingAge', { pct: r.working_age_share_pct })}
+                {t('population.workingAge', { pct: percent(r.working_age_share_pct, { decimals: 1 }) })}
               </span>
             )}
             <strong style={{
