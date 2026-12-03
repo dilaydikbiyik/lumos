@@ -4,10 +4,11 @@ it reads the user's market and nothing else about them.
 """
 import asyncio
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.database import get_db
+from backend.limiter import limiter
 from backend.middleware.verify_clerk import get_current_user
 from backend.repositories import user_repository
 from backend.services import asset_classes, stock_explorer
@@ -16,7 +17,9 @@ router = APIRouter()
 
 
 @router.get("/explore")
+@limiter.limit("20/minute")
 async def explore_stocks(
+    request: Request,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -27,7 +30,9 @@ async def explore_stocks(
 
 
 @router.get("/asset-classes")
+@limiter.limit("20/minute")
 async def compare_asset_classes(
+    request: Request,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):

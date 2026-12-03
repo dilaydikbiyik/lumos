@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.auth import permissions as perms
 from backend.db.database import get_db
+from backend.limiter import limiter
 from backend.middleware.require_role import require_permission
 from backend.models.holding import Holding
 from backend.models.user import User
@@ -19,7 +20,9 @@ logger = logging.getLogger("lumos.admin")
 
 
 @router.get("/stats")
+@limiter.limit("30/minute")
 async def admin_stats(
+    request: Request,
     user_id: str = Depends(require_permission(perms.STATS_READ)),
     db: AsyncSession = Depends(get_db),
 ):
@@ -59,6 +62,7 @@ class RoleUpdate(BaseModel):
 
 
 @router.patch("/users/{clerk_user_id}/plan")
+@limiter.limit("30/minute")
 async def set_user_plan(
     request: Request,
     clerk_user_id: str,
@@ -119,7 +123,9 @@ async def list_roles(
 
 
 @router.get("/users")
+@limiter.limit("30/minute")
 async def list_users(
+    request: Request,
     q: str = Query("", max_length=200),
     limit: int = Query(50, ge=1, le=200),
     user_id: str = Depends(require_permission(perms.USERS_READ)),
@@ -170,6 +176,7 @@ async def list_users(
 
 
 @router.patch("/users/{clerk_user_id}/role")
+@limiter.limit("30/minute")
 async def set_user_role(
     clerk_user_id: str,
     body: RoleUpdate,

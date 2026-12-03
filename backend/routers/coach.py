@@ -1,11 +1,12 @@
 import logging
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.database import get_db
+from backend.limiter import limiter
 from backend.middleware.verify_clerk import get_current_user
 from backend.repositories import holding_repository, user_repository
 from backend.i18n import t
@@ -37,7 +38,9 @@ class MarketMoveRequest(BaseModel):
 
 
 @router.post("/market-move")
+@limiter.limit("30/minute")
 async def market_move_message(
+    request: Request,
     body: MarketMoveRequest,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -65,7 +68,9 @@ class PanicRequest(BaseModel):
 
 
 @router.post("/panic")
+@limiter.limit("30/minute")
 async def panic_button(
+    request: Request,
     body: PanicRequest,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -94,7 +99,9 @@ async def panic_button(
 
 
 @router.get("/behavior-mirror")
+@limiter.limit("30/minute")
 async def behavior_mirror_check(
+    request: Request,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     lang: str = Depends(language),

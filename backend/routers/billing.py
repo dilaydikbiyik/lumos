@@ -42,7 +42,12 @@ async def plans():
 
 
 @router.get("/me")
-async def my_plan(user_id: str = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+@limiter.limit("30/minute")
+async def my_plan(
+    request: Request,
+    user_id: str = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
     user = await user_repository.get_or_create(db, user_id)
     portal_url = user.billing_portal_url
     if (

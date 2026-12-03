@@ -124,6 +124,8 @@ async def get_current_user(request: Request) -> str:
         raise HTTPException(status_code=401, detail="Missing authentication token")
 
     token = credentials.credentials
+    if not token or len(token) > 8192:
+        raise HTTPException(status_code=401, detail="Token verification failed")
 
     try:
         try:

@@ -96,8 +96,11 @@ export default function PlansPage() {
         await loadMine()
       } else {
         const res = await api.post('/billing/checkout', { plan })
-        if (!res.data?.url) throw new Error('missing checkout url')
-        window.location.assign(res.data.url)
+        const url = res.data?.url
+        if (typeof url !== 'string' || !url.startsWith('https://')) {
+          throw new Error('invalid checkout url')
+        }
+        window.location.assign(url)
         return
       }
     } catch (err) {
@@ -208,7 +211,8 @@ export default function PlansPage() {
           </div>
         ))}
 
-        {current !== 'free' && mine?.source === 'lemonsqueezy' && mine?.portal_url && !native && (
+        {current !== 'free' && mine?.source === 'lemonsqueezy'
+          && typeof mine?.portal_url === 'string' && mine.portal_url.startsWith('https://') && !native && (
           <a className="btn btn-ghost" href={mine.portal_url} target="_blank" rel="noopener noreferrer"
              style={{ textAlign: 'center' }}>{t('plans.manageWeb')}</a>
         )}

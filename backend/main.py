@@ -169,6 +169,67 @@ app = FastAPI(
 )
 
 
+MAX_REQUEST_BODY_BYTES = 512 * 1024  # 512 KB — fits max 80-msg chat, blocks OOM floods
+
+
+class MaxBodySizeMiddleware:
+    """Reject oversized request bodies with HTTP 413 before buffering into RAM."""
+
+    def __init__(self, app, max_bytes: int = MAX_REQUEST_BODY_BYTES):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        for name, value in scope.get("headers") or ():
+            if name.lower() == b"content-length":
+                try:
+                    if int(value) > self.max_bytes:
+                        return await self._reject(send)
+                except ValueError:
+                    return await self._reject(send)
+                break
+
+        received = 0
+        too_large = False
+
+        async def guarded_receive():
+            nonlocal received, too_large
+            message = await receive()
+            if message.get("type") == "http.request":
+                chunk = message.get("body", b"")
+                received += len(chunk)
+                if received > self.max_bytes:
+                    too_large = True
+                    raise _BodyTooLarge()
+            return message
+
+        try:
+            await self.app(scope, guarded_receive, send)
+        except _BodyTooLarge:
+            if too_large:
+                await self._reject(send)
+
+    @staticmethod
+    async def _reject(send):
+        body = b'{"detail":"Payload too large"}'
+        await send({
+            "type": "http.response.start",
+            "status": 413,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+            ],
+        })
+        await send({"type": "http.response.body", "body": body})
+
+
+class _BodyTooLarge(Exception):
+    pass
+
+
 class SecurityHeadersMiddleware:
     """Attach standard HTTP security headers on every API response."""
 
@@ -179,6 +240,10 @@ class SecurityHeadersMiddleware:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
 
+        has_auth = any(
+            name.lower() == b"authorization" for name, _ in (scope.get("headers") or ())
+        )
+
         async def send_with_headers(message):
             if message["type"] == "http.response.start":
                 headers = list(message.get("headers") or [])
@@ -187,7 +252,11 @@ class SecurityHeadersMiddleware:
                     (b"x-content-type-options", b"nosniff"),
                     (b"x-frame-options", b"DENY"),
                     (b"referrer-policy", b"no-referrer"),
+                    (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+                    (b"x-permitted-cross-domain-policies", b"none"),
                 ]
+                if has_auth:
+                    extras.append((b"cache-control", b"no-store"))
                 if _is_prod:
                     extras.append(
                         (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
@@ -260,6 +329,7 @@ app.add_exception_handler(RequestValidationError, _validation_error)
 # Innermost: a crash becomes the 500 envelope before CORS and the request id
 # are applied, so the browser can read it. See UnhandledErrorMiddleware.
 app.add_middleware(UnhandledErrorMiddleware)
+app.add_middleware(MaxBodySizeMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(LanguageMiddleware)
@@ -301,8 +371,8 @@ app.add_middleware(
     allow_origins=[] if _is_dev else production_origins(),
     allow_origin_regex=_DEV_ORIGIN_PATTERN if _is_dev else None,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept-Language", "X-Lumos-Lang", "X-Request-ID"],
 )
 
 # ── Global error handlers ─────────────────────────────────────────────────────

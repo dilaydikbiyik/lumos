@@ -189,8 +189,18 @@ async def extract_profile_endpoint(
     conversation (frontend calls this after seeing [PROFILE_COMPLETE]).
     Validation against RiskProfileAnswers happens via the response model.
     """
-    messages = [m.model_dump() for m in body.messages]
+    from backend.services.ai_tiers import get_tier
+
     user = await user_repository.get_or_create(db, user_id)
+    tier = get_tier(user.plan)
+    effective_quota = settings.DAILY_MESSAGE_QUOTA if settings.APP_ENV == "development" else tier["daily_quota"]
+    allowed = await user_repository.consume_quota(db, user_id, effective_quota)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=t("error.quota", get_language(request), quota=tier["daily_quota"]),
+        )
+    messages = [m.model_dump() for m in body.messages]
     currency = get_market_pack(user.market or "TR").currency
     answers = await asyncio.to_thread(extract_profile, messages, get_language(request), currency)
     try:

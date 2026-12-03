@@ -116,8 +116,13 @@ async def list_holdings(
     return [_serialize(h, enrichment, lang) for h in holdings]
 
 
+MAX_HOLDINGS_PER_USER = 200
+
+
 @router.post("", response_model=HoldingRead, status_code=201)
+@limiter.limit("30/minute")
 async def create_holding(
+    request: Request,
     body: HoldingCreate,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -138,6 +143,12 @@ async def create_holding(
         if not stated_value:
             raise HTTPException(status_code=422, detail=t("holdings.tickerRequired", lang))
     user = await user_repository.get_or_create(db, user_id)
+    existing = await holding_repository.list_for_user(db, user.id)
+    if len(existing) >= MAX_HOLDINGS_PER_USER:
+        raise HTTPException(
+            status_code=422,
+            detail=t("holdings.limitReached", lang, limit=MAX_HOLDINGS_PER_USER),
+        )
     payload = body.model_dump()
     # Amounts are always entered in the currency the UI is showing, which is
     # the market's. Recording it removes the assumption that every stored
@@ -148,7 +159,9 @@ async def create_holding(
 
 
 @router.patch("/{holding_id}", response_model=HoldingRead)
+@limiter.limit("30/minute")
 async def update_holding(
+    request: Request,
     holding_id: Annotated[int, Path(ge=1, le=MAX_ID)],
     body: HoldingUpdate,
     user_id: str = Depends(get_current_user),
@@ -164,7 +177,9 @@ async def update_holding(
 
 
 @router.delete("/{holding_id}", status_code=204)
+@limiter.limit("30/minute")
 async def delete_holding(
+    request: Request,
     holding_id: Annotated[int, Path(ge=1, le=MAX_ID)],
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),

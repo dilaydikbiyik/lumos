@@ -1,9 +1,10 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.database import get_db
+from backend.limiter import limiter
 from backend.middleware.language import language
 from backend.middleware.verify_clerk import get_current_user
 from backend.repositories import user_repository
@@ -44,7 +45,9 @@ async def quiz_questions(
 
 
 @router.post("", response_model=RiskProfileResponse)
+@limiter.limit("20/minute")
 async def save_profile(
+    request: Request,
     answers: RiskProfileAnswers,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),

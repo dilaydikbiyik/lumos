@@ -80,7 +80,9 @@ async def get_me(
 
 
 @router.patch("/me/investment-path", response_model=UserRead)
+@limiter.limit("30/minute")
 async def update_investment_path(
+    request: Request,
     body: InvestmentPathUpdate,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -90,7 +92,9 @@ async def update_investment_path(
 
 
 @router.patch("/me/income", response_model=UserRead)
+@limiter.limit("30/minute")
 async def update_monthly_income(
+    request: Request,
     body: MonthlyIncomeUpdate,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -101,7 +105,9 @@ async def update_monthly_income(
 
 
 @router.patch("/me/outgoings", response_model=UserRead)
+@limiter.limit("30/minute")
 async def update_monthly_outgoings(
+    request: Request,
     body: MonthlyOutgoingsUpdate,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -119,7 +125,9 @@ async def update_monthly_outgoings(
 
 
 @router.patch("/me/fear-check-in")
+@limiter.limit("30/minute")
 async def fear_check_in(
+    request: Request,
     body: FearCheckInUpdate,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),

@@ -472,6 +472,10 @@ _C: dict[str, dict[str, str]] = {
         "tr": "Varlık bulunamadı.",
         "en": "Holding not found.",
         "de": "Position nicht gefunden."},
+    "holdings.limitReached": {
+        "tr": "En fazla {limit} varlık kaydedebilirsin. Devam etmek için eski bir kaydı silebilirsin.",
+        "en": "You can record up to {limit} holdings. Remove an older entry before adding more.",
+        "de": "Du kannst höchstens {limit} Positionen erfassen. Entferne erst einen älteren Eintrag."},
     "weight.defensive_capped": {
         "tr": "Rolü: {role}. Ağırlığın gerekçesi: risk profilin portföyün ~%{defensive}'ünü savunmaya (nakit/tahvil) ayırmayı gerektiriyor; ama bu kadar az pozisyonlu bir portföyde tek bir pozisyon %{cap}'i geçemediği için savunma payı burada %{actual} oldu → %{pct}.",
         "en": "Its role: {role}. Why this weight: your risk profile calls for roughly {defensive}% of the portfolio on the defensive side (cash/bonds); in a portfolio with this few positions no single one may exceed {cap}%, so the defensive side is {actual}% here → {pct}%.",

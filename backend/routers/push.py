@@ -182,6 +182,7 @@ NOTIFY_COOLDOWN_HOURS = 20
 
 
 @router.post("/market-sweep")
+@limiter.limit("10/minute")
 async def market_sweep(
     request: Request,
     db: AsyncSession = Depends(get_db),
