@@ -35,7 +35,7 @@ export default function DebtFirstCard({ check }) {
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>
             {t('debt.ifRepay', { amount: money(check.applied) })}
           </div>
-          <div className="num-lead" style={{ color: 'var(--green, #3DD68C)' }}>
+          <div className="num-lead" style={{ color: 'var(--green)' }}>
             +{money(check.interest_avoided)}
           </div>
           <div style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 2 }}>
@@ -76,7 +76,7 @@ export default function DebtFirstCard({ check }) {
         )}
       </div>
 
-      <p style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 10, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 10, lineHeight: 1.5 }}>
         {t('debt.assumption', {
           monthly: check.assumptions.card_monthly_rate_pct,
           annual: check.debt_annual_pct,

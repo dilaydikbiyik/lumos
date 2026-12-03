@@ -17,11 +17,16 @@ export default function AssetCard({ allocation, index = 0, color = null, onClose
   // in readable tokens.
   const share = percentFromWeight(allocation.weight, { decimals: 1 }) || '—'
   return (
-    <div style={{
-      marginTop: 16, padding: '16px', borderRadius: 10,
-      background: 'var(--bg-input)', border: `1px solid ${border}`,
-      position: 'relative',
-    }}>
+    <div
+      role="region"
+      aria-live="polite"
+      aria-label={allocation.name || t('bridge.chartTitle')}
+      style={{
+        marginTop: 16, padding: '16px', borderRadius: 10,
+        background: 'var(--bg-input)', border: `1px solid ${border}`,
+        position: 'relative',
+      }}
+    >
       <button
         type="button"
         onClick={onClose}

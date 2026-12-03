@@ -67,10 +67,11 @@ export default function PathInvitation() {
             {t(`pathInvite.${invite.copy}.body`)}
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-ghost" onClick={() => navigate(invite.to)}>
+            <button type="button" className="btn btn-ghost" onClick={() => navigate(invite.to)}>
               {t(`pathInvite.${invite.copy}.cta`)}
             </button>
             <button
+              type="button"
               className="btn btn-ghost"
               style={{ color: 'var(--text-muted)' }}
               onClick={dismiss}

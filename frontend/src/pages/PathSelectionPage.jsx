@@ -16,12 +16,10 @@ export default function PathSelectionPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [saving, setSaving] = useState(null)
-  const [error, setError] = useState(null)
   const [hovered, setHovered] = useState(null)
 
   function choose(pathId) {
     setSaving(pathId)
-    setError(null)
     // Move on instantly — a cold-started backend can take 30-60s, and the
     // save is not worth blocking the UI on. But it is not optional either:
     // the portfolio follows the path and the next app open resumes from it
@@ -60,6 +58,7 @@ export default function PathSelectionPage() {
             return (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => choose(p.id)}
                 disabled={saving !== null}
                 onMouseEnter={() => setHovered(p.id)}
@@ -105,7 +104,7 @@ export default function PathSelectionPage() {
                   </span>
                 </div>
 
-                {/* Ok veya spinner */}
+                {/* Arrow or spinner */}
                 <span style={{
                   fontSize: 18,
                   color: isHovered ? p.border : 'var(--text-dim)',
@@ -122,12 +121,6 @@ export default function PathSelectionPage() {
             )
           })}
         </div>
-
-        {error && (
-          <p style={{ color: 'var(--red)', fontSize: 13, marginTop: 16, textAlign: 'center' }}>
-            {error}
-          </p>
-        )}
       </div>
     </div>
   )

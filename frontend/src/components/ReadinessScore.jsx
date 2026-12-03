@@ -90,7 +90,7 @@ export default function ReadinessScore() {
             <span style={{
               width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: done ? 'var(--green, #3DD68C)' : 'var(--bg-input)',
+              background: done ? 'var(--green)' : 'var(--bg-input)',
               color: done ? '#0C0D14' : 'transparent',
               fontSize: 10, fontWeight: 700,
             }}>
