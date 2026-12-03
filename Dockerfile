@@ -10,9 +10,13 @@ RUN groupadd --system lumos && useradd --system --gid lumos --home /app lumos
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 
-COPY --chown=lumos:lumos backend/ backend/
-COPY --chown=lumos:lumos alembic/ alembic/
-COPY --chown=lumos:lumos alembic.ini .
+COPY backend/ backend/
+COPY alembic/ alembic/
+COPY alembic.ini .
+
+# Own /app and pre-create writable cache directories before dropping root,
+# because earlier COPY layers create /app and /app/backend owned by root.
+RUN mkdir -p /app/backend/.cache /app/.cache && chown -R lumos:lumos /app
 
 USER lumos
 

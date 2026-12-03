@@ -71,3 +71,41 @@ def test_the_endpoint_actually_serves_the_push_flag(client):
     body = client.get("/health").json()
     assert "push" in body
     assert isinstance(body["push"], bool)
+
+
+def test_health_returns_503_when_db_is_unreachable(client, monkeypatch):
+    class _BrokenEngine:
+        def connect(self):
+            raise RuntimeError("db down")
+
+    monkeypatch.setattr(health, "async_engine", _BrokenEngine())
+    res = client.get("/health")
+    assert res.status_code == 503
+    assert res.json()["db"] == "error"
+    assert res.json()["status"] == "degraded"
+
+
+def test_health_returns_200_when_db_is_reachable_without_users_table(client, monkeypatch):
+    class _Conn:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def execute(self, stmt):
+            if "FROM users" in str(stmt):
+                raise RuntimeError("no such table: users")
+            return None
+
+    class _EmptyDbEngine:
+        url = health.async_engine.url
+
+        def connect(self):
+            return _Conn()
+
+    monkeypatch.setattr(health, "async_engine", _EmptyDbEngine())
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json()["db"] == "ok"
+    assert res.json()["has_admin"] is False

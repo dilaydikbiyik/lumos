@@ -6,9 +6,9 @@ Updated: 2026-12-03. Overwritten each session; history is in `todo.md` → "Sess
 
 - Full-codebase audit and 5-wave finalization pass committed on `main` (ahead of `origin/main` by 1
   commit; not pushed yet).
-- `./scripts/check.sh` green: `ruff` clean, **1,358 passed / 1 skipped** backend tests, `eslint`
+- `./scripts/check.sh` green: `ruff` clean, **1,360 passed / 1 skipped** backend tests, `eslint`
   clean, **242 passed** frontend tests, Vite production build clean (0 warnings), all **18 Alembic
-  migrations** (including `f4a9c2e8b103` query indexes) apply to an empty database.
+  migrations** (including idempotent `f4a9c2e8b103` query indexes) apply to an empty database.
 - **Wave 1 (Backend security, billing & store compliance):** Web Push SSRF host allowlist,
   subscription cap & rate limits; billing rejects sandbox/test-mode webhooks in production unless
   `ALLOW_SANDBOX_BILLING=true`, handles RevenueCat `TRANSFER` + `CANCELLATION` edge cases, refreshes

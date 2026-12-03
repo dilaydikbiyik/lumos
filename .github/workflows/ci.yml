@@ -84,6 +84,14 @@ jobs:
       - name: Build backend image
         run: docker build -t lumos-backend .
 
+      - name: Smoke-test container boot as non-root user
+        run: |
+          docker run --rm \
+            -e DATABASE_URL=sqlite+aiosqlite:////tmp/smoke.db \
+            -e APP_ENV=development \
+            lumos-backend \
+            sh -c "alembic upgrade head && python -c 'import backend.main'"
+
   # ── Frontend: lint + test + build ────────────────────────────────────────
   frontend:
     name: Frontend — eslint + vitest + build

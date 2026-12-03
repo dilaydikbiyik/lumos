@@ -19,20 +19,30 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.create_index("ix_users_role", "users", ["role"])
-    op.create_index("ix_users_quota_date", "users", ["quota_date"])
-    op.create_index("ix_feedback_created_at", "feedback", ["created_at"])
-    op.create_index("ix_holdings_user_created", "holdings", ["user_id", "created_at"])
+    op.create_index("ix_users_role", "users", ["role"], if_not_exists=True)
+    op.create_index("ix_users_quota_date", "users", ["quota_date"], if_not_exists=True)
+    op.create_index("ix_feedback_created_at", "feedback", ["created_at"], if_not_exists=True)
+    op.create_index(
+        "ix_holdings_user_created",
+        "holdings",
+        ["user_id", "created_at"],
+        if_not_exists=True,
+    )
     op.create_index(
         "ix_push_subs_active_notified",
         "push_subscriptions",
         ["failed_at", "last_notified_at"],
+        if_not_exists=True,
     )
 
 
 def downgrade() -> None:
-    op.drop_index("ix_push_subs_active_notified", table_name="push_subscriptions")
-    op.drop_index("ix_holdings_user_created", table_name="holdings")
-    op.drop_index("ix_feedback_created_at", table_name="feedback")
-    op.drop_index("ix_users_quota_date", table_name="users")
-    op.drop_index("ix_users_role", table_name="users")
+    op.drop_index(
+        "ix_push_subs_active_notified",
+        table_name="push_subscriptions",
+        if_exists=True,
+    )
+    op.drop_index("ix_holdings_user_created", table_name="holdings", if_exists=True)
+    op.drop_index("ix_feedback_created_at", table_name="feedback", if_exists=True)
+    op.drop_index("ix_users_quota_date", table_name="users", if_exists=True)
+    op.drop_index("ix_users_role", table_name="users", if_exists=True)

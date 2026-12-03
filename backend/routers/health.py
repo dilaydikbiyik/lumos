@@ -78,9 +78,14 @@ async def health_check(response: Response):
     try:
         async with async_engine.connect() as conn:
             await conn.execute(text("SELECT 1"))
-            has_admin = bool((await conn.execute(
-                text("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1")
-            )).first())
+            try:
+                has_admin = bool((await conn.execute(
+                    text("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1")
+                )).first())
+            except Exception as exc:
+                # The DB itself answered SELECT 1; a missing users table (e.g.
+                # unmigrated scratch DB in CI) means no admin yet, not DB down.
+                logger.warning("health_check admin probe skipped: %s", type(exc).__name__)
     except Exception as exc:
         # Never swallow this: /health is what uptime monitoring reads, so the
         # reason the database is unreachable has to reach the logs.
