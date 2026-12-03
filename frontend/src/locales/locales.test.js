@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
 import tr from './tr.json'
 import en from './en.json'
 import de from './de.json'
@@ -113,5 +115,38 @@ describe('locale files', () => {
         .map(([key]) => key)
       expect({ [code]: suspicious }).toEqual({ [code]: [] })
     }
+  })
+
+  it('every literal translation key referenced in src/ exists in the locale files', () => {
+    const srcRoot = path.resolve(import.meta.dirname, '..')
+    const files = []
+    function walk(dir) {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) walk(full)
+        else if (/\.(js|jsx)$/.test(entry.name) && !entry.name.includes('.test.')) files.push(full)
+      }
+    }
+    walk(srcRoot)
+
+    const known = new Set(Object.keys(FLAT.en))
+    // Support plural keys (news.count -> news.count_one / news.count_other)
+    for (const k of [...known]) {
+      if (k.endsWith('_one') || k.endsWith('_other')) known.add(k.replace(/_(one|other)$/, ''))
+    }
+    const missing = []
+    const literalKey = /(?:\bt\(\s*|\bi18nKey=)(['"])([a-zA-Z0-9_.-]+)\1/g
+    for (const file of files) {
+      const text = fs.readFileSync(file, 'utf8')
+      for (const match of text.matchAll(literalKey)) {
+        const key = match[2]
+        // Prefix concatenations like t('advisor.' + k) end with a dot
+        if (key.endsWith('.')) continue
+        if (!known.has(key) && !Object.keys(FLAT.en).some(k => k.startsWith(key + '.'))) {
+          missing.push(`${path.relative(srcRoot, file)}: ${key}`)
+        }
+      }
+    }
+    expect(missing).toEqual([])
   })
 })

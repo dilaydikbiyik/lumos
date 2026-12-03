@@ -20,7 +20,7 @@ const MATERIAL_MOVE_PCT = 5
 /** Daily value of the user's REAL holdings since purchase — live tickers
     follow actual closes; cash/manual assets are carried flat (no fake wiggle). */
 export default function PortfolioValueChart({ holdingsCount }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { money, pack } = useMarket()
   const { userId } = useAuth()
   const gradId = useId()
@@ -63,13 +63,13 @@ export default function PortfolioValueChart({ holdingsCount }) {
       direction: move < 0 ? 'drop' : 'rise',
       drawdown_pct: Number(move.toFixed(2)),
     })
-      .then(res => { if (!cancelled) setCoachState({ move, data: res.data }) })
+      .then(res => { if (!cancelled) setCoachState({ move, lang: i18n.language, data: res.data }) })
       .catch(() => { /* supporting content; a failure stays invisible */ })
     return () => { cancelled = true }
-  }, [move, material])
+  }, [move, material, i18n.language])
 
   if (!holdingsCount) return null
-  const coach = material && coachState?.move === move ? coachState.data : null
+  const coach = material && coachState?.move === move && coachState?.lang === i18n.language ? coachState.data : null
 
   return (
     <div className="card">
@@ -114,7 +114,7 @@ export default function PortfolioValueChart({ holdingsCount }) {
           <p style={{ fontSize: 12, color: 'var(--text-dim)' }}>{t('chart.error')}</p>
           <button type="button" className="btn btn-ghost" style={{ minHeight: 'var(--touch-target)', fontSize: 12 }}
                   onClick={() => fetchHistory()}>
-            {t('common.retry')}
+            {t('common.tryAgain')}
           </button>
         </div>
       )}
