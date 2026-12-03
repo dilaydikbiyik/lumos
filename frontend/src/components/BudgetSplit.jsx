@@ -23,8 +23,8 @@ const SEGMENTS = [
 ]
 
 export default function BudgetSplit() {
-  const { t } = useTranslation()
-  const { money, pack } = useMarket()
+  const { t, i18n } = useTranslation()
+  const { market, money, pack } = useMarket()
   const [plan, setPlan] = useState(null)
   const [outgoings, setOutgoings] = useState('')
   const [editing, setEditing] = useState(false)
@@ -37,7 +37,7 @@ export default function BudgetSplit() {
       .catch(() => { /* no plan is a fine outcome */ })
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { load() }, [load, market, i18n.language])
 
   // The reserve is six months of SPENDING. Without that figure the engine
   // falls back to a flat 10% and says so — this is where the reader can

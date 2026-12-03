@@ -600,9 +600,9 @@ function ListingLinks() {
 }
 
 export default function ExplorePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { getToken } = useAuth()
-  const { pack, unit, fmt } = useMarket()
+  const { market, pack, unit, fmt } = useMarket()
   // A national house-price index and a province-by-province table are
   // different data products: Germany has the first (Eurostat) but not the
   // second, so this table is its own gate. The rent-vs-buy calculator and
@@ -624,20 +624,25 @@ export default function ExplorePage() {
   // reader types their own, theirs wins.
   const [typical, setTypical] = useState(null)
   const [typedAmount, setTypedAmount] = useState(null)
-  const scenarioAmount = typedAmount ?? (typical ? fmt(typical.example_amount) : '')
+  const activeTypical = typical?.market === market ? typical.data : null
+  const hasTypedAmount = typedAmount?.market === market
+  const scenarioAmount = (hasTypedAmount ? typedAmount.value : null)
+    ?? (activeTypical ? fmt(activeTypical.example_amount) : '')
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
-  // Loading is derived: no data yet, or data belongs to a different horizon
-  const loading = hasProvinceTable && (!provinces || provinces._horizon !== horizon)
+  // Loading is derived: no data yet, or data belongs to a different horizon/market/language
+  const loading = hasProvinceTable && (
+    !provinces || provinces._horizon !== horizon || provinces._market !== market || provinces._lang !== i18n.language
+  )
 
   useEffect(() => {
     if (!hasProvinceTable) return
     let cancelled = false
     api.get('/planning/typical-home')
-      .then(res => { if (!cancelled) setTypical(res.data) })
+      .then(res => { if (!cancelled) setTypical({ market, data: res.data }) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [hasProvinceTable])
+  }, [hasProvinceTable, market, i18n.language])
 
   const load = useCallback(async (years) => {
     try {
@@ -655,7 +660,7 @@ export default function ExplorePage() {
     async function run() {
       const data = await load(horizon)
       if (cancelled) return
-      setProvinces({ ...data, _horizon: horizon })
+      setProvinces({ ...data, _horizon: horizon, _market: market, _lang: i18n.language })
       // Adopt the window the reader's own horizon calls for, once, on first
       // load. A table ranked over one year and one ranked over five answer
       // different questions, and a fixed default of three answered neither.
@@ -668,7 +673,7 @@ export default function ExplorePage() {
     }
     run()
     return () => { cancelled = true }
-  }, [load, horizon, hasProvinceTable, retry])
+  }, [load, horizon, hasProvinceTable, retry, market, i18n.language])
 
   // Case folding is locale-specific: 'Illinois'.toLocaleLowerCase('tr') is
   // 'ıllinois' (dotless i), which never matches what a US reader types.
@@ -736,18 +741,18 @@ export default function ExplorePage() {
             <input
               className="input"
               type="text"
-              inputMode="numeric"
+              inputMode="decimal"
               placeholder={t('explore.amountPlaceholder', { unit })}
               value={scenarioAmount}
-              onChange={e => setTypedAmount(e.target.value)}
+              onChange={e => setTypedAmount({ market, value: e.target.value })}
               style={{ marginBottom: 12 }}
               aria-label={t('explore.amountLabel')}
             />
-            {typical && typedAmount === null && (
+            {activeTypical && !hasTypedAmount && (
               <p style={{ fontSize: 11.5, color: 'var(--text-dim)', margin: '-6px 0 12px' }}>
-                {t(`explore.typicalHome_${typical.source}`, {
-                  amount: fmt(typical.example_amount), m2: typical.m2, date: typical.as_of,
-                  source: typical.source_name,
+                {t(`explore.typicalHome_${activeTypical.source}`, {
+                  amount: fmt(activeTypical.example_amount), m2: activeTypical.m2, date: activeTypical.as_of,
+                  source: activeTypical.source_name,
                 })}
               </p>
             )}
@@ -827,7 +832,7 @@ export default function ExplorePage() {
             where prices are, whether to buy at all, and what to do about one
             listing you already have in hand. */}
         <Section title={t('section.decide')} subtitle={t('section.decideSub')}>
-          <RentVsBuy />
+          <RentVsBuy key={market} />
           {/* Directly beneath rent-versus-buy, because that is the moment the
               question is in front of the reader. The calculator offers two
               routes; in Türkiye a great many people take a third. */}
@@ -837,7 +842,7 @@ export default function ExplorePage() {
               occurs to them. Only where a regional table exists — without one
               there is no property side to compare. */}
           {pickerAreas.length > 0 && (
-            <PropertyVsPortfolio regions={pickerAreas} />
+            <PropertyVsPortfolio key={market} regions={pickerAreas} />
           )}
         </Section>
 
@@ -845,10 +850,10 @@ export default function ExplorePage() {
           {/* "Is this price sane" comes first; the checks are what you do
               once it is. */}
           {pickerAreas.length > 0 && (
-            <ListingEval areas={pickerAreas} />
+            <ListingEval key={market} areas={pickerAreas} />
           )}
           <PurchaseChecks />
-          <ListingLinks />
+          <ListingLinks key={market} />
         </Section>
 
         {/* Collapsed, and last. Population is context for a price rather than

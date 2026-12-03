@@ -3,6 +3,7 @@ import api from '../utils/api'
 import { CATEGORY_COLORS, COLORS, withAlpha } from '../utils/palette'
 import Icon from './Icon'
 import { useTranslation } from 'react-i18next'
+import useMarket from '../hooks/useMarket'
 
 const VERDICT = {
   balanced: { color: 'var(--green)', label: 'drift.balanced' },
@@ -16,7 +17,8 @@ const VERDICT = {
  * and — importantly — usually says "do nothing yet".
  */
 export default function DriftCard({ holdingsCount }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const [data, setData] = useState(null)
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export default function DriftCard({ holdingsCount }) {
       .then(res => { if (!cancelled) setData(res.data) })
       .catch(() => { /* non-critical */ })
     return () => { cancelled = true }
-  }, [holdingsCount])
+  }, [holdingsCount, market, i18n.language])
 
   if (!holdingsCount || !data?.available) return null
   const v = VERDICT[data.verdict] || VERDICT.balanced

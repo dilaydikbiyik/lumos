@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
+import useMarket from '../hooks/useMarket'
 
 /**
  * What to check before buying property in THIS market.
@@ -15,7 +16,8 @@ import api from '../utils/api'
  * three languages would produce confident, useless advice in two of them.
  */
 export default function PurchaseChecks() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const [data, setData] = useState(null)
   const [open, setOpen] = useState(false)
 
@@ -23,9 +25,9 @@ export default function PurchaseChecks() {
     let cancelled = false
     api.get('/planning/purchase-checks')
       .then(res => { if (!cancelled) setData(res.data) })
-      .catch(() => { /* no checklist is better than another country's */ })
+      .catch(() => { if (!cancelled) setData(null) })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   if (!data?.available || !data.checks?.length) return null
 

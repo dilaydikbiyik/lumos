@@ -5,6 +5,7 @@ import AssetClasses from '../components/AssetClasses'
 import Disclaimer from '../components/Disclaimer'
 import IsikTut from '../components/IsikTut'
 import api from '../utils/api'
+import useMarket from '../hooks/useMarket'
 import { percent, shortDate } from '../utils/format'
 
 /**
@@ -57,6 +58,7 @@ export default function StocksPage() {
 
 function CompanyExplorer() {
   const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -67,10 +69,17 @@ function CompanyExplorer() {
   useEffect(() => {
     let cancelled = false
     api.get('/stocks/explore')
-      .then(res => { if (!cancelled) setData(res.data) })
+      .then(res => {
+        if (!cancelled) {
+          setData(res.data)
+          setError(false)
+          setSector('')
+          setOpen(null)
+        }
+      })
       .catch(() => { if (!cancelled) setError(true) })
     return () => { cancelled = true }
-  }, [retry])
+  }, [retry, market, i18n.language])
 
   const stocks = useMemo(() => data?.stocks || [], [data])
   const sectors = useMemo(() => [...new Set(stocks.map(s => s.sector))].sort(), [stocks])

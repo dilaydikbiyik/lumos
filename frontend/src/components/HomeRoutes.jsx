@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
+import useMarket from '../hooks/useMarket'
 
 /**
  * The ways into a home here — including the one the calculator ignored.
@@ -19,7 +20,8 @@ import api from '../utils/api'
  * scrolling past a price.
  */
 export default function HomeRoutes() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const [data, setData] = useState(null)
   const [open, setOpen] = useState(false)
 
@@ -27,9 +29,9 @@ export default function HomeRoutes() {
     let cancelled = false
     api.get('/planning/home-routes')
       .then(res => { if (!cancelled) setData(res.data) })
-      .catch(() => {})
+      .catch(() => { if (!cancelled) setData(null) })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   if (!data?.available || !data.routes?.length) return null
 

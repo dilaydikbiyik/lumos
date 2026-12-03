@@ -22,7 +22,7 @@ export default function FearCheckInPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [saving, setSaving] = useState(null)
-  const [reassurance, setReassurance] = useState(null)
+  const [selectedFear, setSelectedFear] = useState(null)
   const [hovered, setHovered] = useState(null)
 
   function choose(fearId) {
@@ -30,13 +30,15 @@ export default function FearCheckInPage() {
     // Show reassurance immediately — no waiting for the backend. The save
     // retries in the background: the next app open resumes the intro from
     // it (utils/homeRoute), and one attempt against a waking server lost it.
-    setReassurance(t('fear.reassurance.' + fearId))
+    // Store the id (not the translated text) so switching language re-renders
+    // the reassurance card in the newly chosen language.
+    setSelectedFear(fearId)
     withRetry(() => api.patch('/users/me/fear-check-in', { primary_fear: fearId }),
               { tries: 5, delayMs: 3000 }).catch(() => {})
   }
 
   /* ── Reassurance screen ── */
-  if (reassurance) {
+  if (selectedFear) {
     return (
       <div className="page">
         <AppHeader />
@@ -60,11 +62,12 @@ export default function FearCheckInPage() {
 
           <div className="card" style={{ textAlign: 'left', maxWidth: 400 }}>
             <p style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--text)' }}>
-              {reassurance}
+              {t('fear.reassurance.' + selectedFear)}
             </p>
           </div>
 
           <button
+            type="button"
             className="btn btn-primary btn-full"
             style={{ maxWidth: 340 }}
             onClick={() => navigate('/profile')}
@@ -105,6 +108,7 @@ export default function FearCheckInPage() {
             return (
               <button
                 key={f.id}
+                type="button"
                 onClick={() => choose(f.id)}
                 disabled={saving !== null}
                 onMouseEnter={() => setHovered(f.id)}

@@ -15,8 +15,8 @@ import useMarket from '../hooks/useMarket'
  * than just obey the output.
  */
 export default function PathSuggestion({ onApplied }) {
-  const { t } = useTranslation()
-  const { money } = useMarket()
+  const { t, i18n } = useTranslation()
+  const { market, money } = useMarket()
   const [data, setData] = useState(null)
   const [undecided, setUndecided] = useState(false)
   const [applying, setApplying] = useState(false)
@@ -33,7 +33,7 @@ export default function PathSuggestion({ onApplied }) {
       .then(res => { if (!cancelled) setData(res.data) })
       .catch(() => { /* no suggestion is a fine outcome */ })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   // Only for the undecided. Second-guessing someone who already chose would
   // be the app overriding a decision it asked them to make.

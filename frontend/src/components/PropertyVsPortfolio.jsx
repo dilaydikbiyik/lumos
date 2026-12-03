@@ -25,8 +25,8 @@ import { parseAmount } from '../utils/number'
  * of upkeep, because the gross one is what agents quote.
  */
 export default function PropertyVsPortfolio({ regions = [] }) {
-  const { t } = useTranslation()
-  const { money, pack } = useMarket()
+  const { t, i18n } = useTranslation()
+  const { market, money, pack } = useMarket()
   const [region, setRegion] = useState('')
   const [amount, setAmount] = useState('')
   const [period, setPeriod] = useState('5y')
@@ -36,16 +36,16 @@ export default function PropertyVsPortfolio({ regions = [] }) {
   const [yields, setYields] = useState(null)
 
   // Income yields depend only on the reader's market, not on what they type,
-  // so they are fetched once and stay on screen. A failure here is silent on
+  // so they are fetched once per market/language. A failure here is silent on
   // purpose: the growth comparison is the feature, and losing a supporting
   // strip is not worth an error message over it.
   useEffect(() => {
     let cancelled = false
     api.get('/planning/yield-comparison')
       .then(res => { if (!cancelled) setYields(res.data) })
-      .catch(() => { /* the strip simply does not appear */ })
+      .catch(() => { if (!cancelled) setYields(null) })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   async function run(e) {
     e.preventDefault()

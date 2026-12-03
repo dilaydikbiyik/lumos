@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
+import useMarket from '../hooks/useMarket'
 import { percent, shortDate, signedPercent } from '../utils/format'
 
 /**
@@ -15,7 +16,8 @@ import { percent, shortDate, signedPercent } from '../utils/format'
  * buy: the lesson lines describe, they do not advise.
  */
 export default function AssetClasses() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const [data, setData] = useState(null)
   const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -24,10 +26,10 @@ export default function AssetClasses() {
   useEffect(() => {
     let cancelled = false
     api.get('/stocks/asset-classes')
-      .then(res => { if (!cancelled) setData(res.data) })
+      .then(res => { if (!cancelled) { setData(res.data); setError(false) } })
       .catch(() => { if (!cancelled) setError(true) })
     return () => { cancelled = true }
-  }, [retry])
+  }, [retry, market, i18n.language])
 
   if (error) return (
     <div role="alert">

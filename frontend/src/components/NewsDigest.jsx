@@ -3,13 +3,15 @@ import Icon from './Icon'
 import { useAuth } from '@clerk/clerk-react'
 import api, { setAuthToken } from '../utils/api'
 import { useTranslation } from 'react-i18next'
+import useMarket from '../hooks/useMarket'
 
 /**
  * "What happened today?" — at most 3 calm, beginner-friendly news items.
  * Silent on failure: with no news the card simply never appears.
  */
 export default function NewsDigest() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const { getToken } = useAuth()
   const [items, setItems] = useState(null)
   const [expanded, setExpanded] = useState(null)
@@ -20,14 +22,17 @@ export default function NewsDigest() {
       try {
         setAuthToken(await getToken())
         const res = await api.get('/news/digest')
-        if (!cancelled) setItems(res.data.items)
+        if (!cancelled) {
+          setItems(res.data.items)
+          setExpanded(null)
+        }
       } catch {
         if (!cancelled) setItems([])
       }
     }
     load()
     return () => { cancelled = true }
-  }, [getToken])
+  }, [getToken, market, i18n.language])
 
   if (items === null || items.length === 0) return null
 

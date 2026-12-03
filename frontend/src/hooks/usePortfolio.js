@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@clerk/clerk-react'
 import api, { extractErrorMessage, setAuthToken } from '../utils/api'
@@ -30,6 +30,7 @@ export default function usePortfolio() {
   const [profile, setProfile] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
+  const recommendSeq = useRef(0)
 
   async function ensureAuth() {
     const token = await getToken()
@@ -53,6 +54,7 @@ export default function usePortfolio() {
   }, [getToken])
 
   async function recommend(riskScore, budget) {
+    const seq = ++recommendSeq.current
     // Instant render from cache; the fresh copy replaces it silently below.
     const cached = readCachedPortfolio(userId, market, lang)
     // A hybrid reader's portfolio is built on the market part of their
@@ -69,6 +71,7 @@ export default function usePortfolio() {
         risk_score: riskScore,
         budget: budget,
       })
+      if (seq !== recommendSeq.current) return null
       // Identical refresh must not re-render the page (it restarts the pie
       // animation and re-mounts every card — visible jank on phones).
       if (!hasCache || JSON.stringify(res.data) !== JSON.stringify(cached)) {
@@ -77,11 +80,12 @@ export default function usePortfolio() {
       }
       return res.data
     } catch (err) {
+      if (seq !== recommendSeq.current) return null
       // With a cached portfolio on screen, a transient refresh failure is
       // not worth an error banner.
       if (!hasCache) setError(extractErrorMessage(err, t('recommend.error')))
     } finally {
-      setIsLoading(false)
+      if (seq === recommendSeq.current) setIsLoading(false)
     }
   }
 

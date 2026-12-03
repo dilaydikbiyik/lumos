@@ -28,7 +28,7 @@ import { percent } from '../utils/format'
 import { holdingTypeColors } from '../utils/palette'
 
 /** Progressive UI: minimal view for new users, deepens via "Show More" */
-function ProgressiveDetails({ holdingsSummary, portfolio }) {
+function ProgressiveDetails({ holdingsSummary, portfolio, market }) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   // No holdings → hide the details section
@@ -52,7 +52,7 @@ function ProgressiveDetails({ holdingsSummary, portfolio }) {
               as on Holdings. A client-side target table used to stand here and
               disagreed with both the plan and that card (ui-audit 3.1). */}
           <DriftCard holdingsCount={Object.keys(holdingsSummary?.by_type || {}).length} />
-          <GoalPlanner />
+          <GoalPlanner key={market} />
           <button
             type="button"
             aria-expanded={true}
@@ -70,10 +70,10 @@ function ProgressiveDetails({ holdingsSummary, portfolio }) {
 
 
 export default function DashboardPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { getToken } = useAuth()
-  const { fmt, money, unit } = useMarket()
+  const { market, fmt, money, unit } = useMarket()
   const { portfolio, profile, isLoading, error, loadProfile, recommend } = usePortfolio()
 
   // Holdings summary — for the dashboard card
@@ -101,12 +101,15 @@ export default function DashboardPage() {
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     loadProfile().then(p => {
-      if (p && hadSavedPortfolio.current) recommend(p.risk_score, p.answers?.budget || 100_000)
+      if (p && (hadSavedPortfolio.current || Boolean(portfolio))) {
+        recommend(p.risk_score, p.answers?.budget || 100_000)
+      }
     })
     loadSummary()
-  // recommend is a fresh function every render; this runs once per mount.
+  // Re-runs on mount and whenever market or language changes so figures and
+  // prose never stay pinned to the previous market/language.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadProfile, loadSummary])
+  }, [loadProfile, loadSummary, market, i18n.language])
   /* eslint-enable react-hooks/set-state-in-effect */
 
   async function handleRerun() {
@@ -315,7 +318,7 @@ export default function DashboardPage() {
         </Section>
 
         {/* ── Progressive details toggle ── */}
-        <ProgressiveDetails holdingsSummary={holdingsSummary} portfolio={portfolio} />
+        <ProgressiveDetails holdingsSummary={holdingsSummary} portfolio={portfolio} market={market} />
 
         {/* The budget split divides somebody's actual money. */}
         <Disclaimer />

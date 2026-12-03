@@ -64,10 +64,10 @@ function Layer({ title, hint, open, onToggle, children }) {
 }
 
 export default function RecommendPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { state: profileState } = useLocation()
   const navigate = useNavigate()
-  const { money } = useMarket()
+  const { market, money } = useMarket()
   const { portfolio, isLoading, error, recommend, loadProfile } = usePortfolio()
   const [selectedTicker, setSelectedTicker] = useState(null)
   const [layer, setLayer] = useState(null)   // 'test' | 'apply' | null
@@ -123,7 +123,7 @@ export default function RecommendPage() {
   }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, [pathChecked, realEstateOnly, overrode, profileState?.risk_score, profileState?.answers?.budget])
+  useEffect(load, [pathChecked, realEstateOnly, overrode, profileState?.risk_score, profileState?.answers?.budget, market, i18n.language])
 
   // Fetched here, not in each card: the section is collapsed and only mounts
   // its cards when opened, so this is the only place that can count what
@@ -131,17 +131,18 @@ export default function RecommendPage() {
   const [facts, setFacts] = useState({})
   useEffect(() => {
     let cancelled = false
-    REFERENCE_FACTS.forEach(({ endpoint }) => {
-      api.get(endpoint)
-        .then(res => {
-          if (!cancelled && res.data?.available && res.data.facts?.length) {
-            setFacts(f => ({ ...f, [endpoint]: res.data }))
-          }
-        })
-        .catch(() => { /* reference material; its absence is not an error */ })
+    Promise.all(
+      REFERENCE_FACTS.map(({ endpoint }) =>
+        api.get(endpoint)
+          .then(res => (res.data?.available && res.data.facts?.length ? [endpoint, res.data] : null))
+          .catch(() => null)
+      )
+    ).then(entries => {
+      if (cancelled) return
+      setFacts(Object.fromEntries(entries.filter(Boolean)))
     })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
   const loadedFacts = REFERENCE_FACTS.filter(r => facts[r.endpoint])
 
   if (realEstateOnly && !overrode) return (
@@ -299,11 +300,12 @@ export default function RecommendPage() {
           open={layer === 'test'}
           onToggle={() => setLayer(layer === 'test' ? null : 'test')}
         >
-          <PracticeMode allocations={portfolio.allocations} />
-          <TimeMachine allocations={portfolio.allocations} budget={portfolio.budget} />
-          <FutureScenarios allocations={portfolio.allocations} budget={portfolio.budget} />
+          <PracticeMode key={`practice-${market}`} allocations={portfolio.allocations} />
+          <TimeMachine key={`tm-${market}`} allocations={portfolio.allocations} budget={portfolio.budget} />
+          <FutureScenarios key={`fs-${market}`} allocations={portfolio.allocations} budget={portfolio.budget} />
           {/* The reader's total: the what-if rebuilds the plan, reserve and all. */}
           <WhatIfAssistant
+            key={`wi-${market}`}
             riskScore={portfolio.risk_score}
             budget={portfolio.metadata?.plan?.total_budget ?? portfolio.budget}
             allocations={portfolio.allocations}
@@ -334,7 +336,7 @@ export default function RecommendPage() {
 
         {/* Nothing is saved here — the portfolio is recomputed from the profile
             on demand. Calling it "Kaydet" implied an action that never happened. */}
-        <button className="btn btn-ghost btn-full" onClick={() => navigate('/dashboard')}>
+        <button type="button" className="btn btn-ghost btn-full" onClick={() => navigate('/dashboard')}>
           {t('recommend.backToDashboard')}
         </button>
       </div>

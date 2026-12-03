@@ -18,8 +18,8 @@ const BAND_SENTENCE = {
  * every DROPPED asset (with its reason) are visible — no silent pruning.
  */
 export default function AllocationRationale({ portfolio }) {
-  const { t } = useTranslation()
-  const { money } = useMarket()
+  const { t, i18n } = useTranslation()
+  const { market, money } = useMarket()
   const logic = portfolio?.metadata?.allocation_logic
   const [alternatives, setAlternatives] = useState(null)
 
@@ -29,7 +29,7 @@ export default function AllocationRationale({ portfolio }) {
       .then(res => { if (!cancelled) setAlternatives(res.data) })
       .catch(() => { /* supporting content; the allocation stands without it */ })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   if (!portfolio?.allocations?.length) return null
 

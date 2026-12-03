@@ -29,8 +29,8 @@ const STEPS = [
 ]
 
 export default function BeginnerGuide({ defaultExpanded = false }) {
-  const { t } = useTranslation()
-  const { pack } = useMarket()
+  const { t, i18n } = useTranslation()
+  const { market, pack } = useMarket()
   const [expanded, setExpanded] = useState(defaultExpanded)
   const [activeStep, setActiveStep] = useState(0)
   const [detail, setDetail] = useState(null)
@@ -41,7 +41,7 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
       .then(res => { if (!cancelled) setDetail(res.data) })
       .catch(() => { /* the neutral steps still read correctly without it */ })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   // Named so a missing pack degrades to a readable sentence rather than an
   // empty gap where a regulator's name should be.

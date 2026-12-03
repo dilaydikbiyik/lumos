@@ -23,8 +23,8 @@ import { parseAmount } from '../utils/number'
  * fallback, because for some people it genuinely is the better way in.
  */
 export default function StructuredQuiz({ onComplete, onPreferChat }) {
-  const { t } = useTranslation()
-  const { unit, pack } = useMarket()
+  const { t, i18n } = useTranslation()
+  const { market, unit, pack } = useMarket()
   const [questions, setQuestions] = useState(null)
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState({})
@@ -40,7 +40,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       .then(res => { if (!cancelled) setQuestions(res.data.questions) })
       .catch(() => { if (!cancelled) setError(t('quiz.loadError')) })
     return () => { cancelled = true }
-  }, [loadAttempt, t])
+  }, [loadAttempt, t, market, i18n.language])
 
   // A failed load must not be a dead end: offer a retry and keep the other way in.
   if (error && !questions) {

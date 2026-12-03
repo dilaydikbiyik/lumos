@@ -28,7 +28,7 @@ import api from '../utils/api'
 const MIN_TAGS_TO_SPEAK = 3
 
 export default function BehaviorMirror() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [data, setData] = useState(null)
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function BehaviorMirror() {
       // a gentle note would have gone is worse than nothing at all.
       .catch(() => {})
     return () => { cancelled = true }
-  }, [])
+  }, [i18n.language])
 
   if (!data?.note || (data.tagged_count || 0) < MIN_TAGS_TO_SPEAK) return null
 
@@ -57,7 +57,7 @@ export default function BehaviorMirror() {
       {/* The counts are available but secondary — below the observation and
           visually quieter, so the sentence is what gets read. */}
       <div style={{
-        display: 'flex', gap: 12, marginTop: 10, paddingTop: 10,
+        display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, paddingTop: 10,
         borderTop: '1px solid var(--border)', fontSize: 11.5, color: 'var(--text-muted)',
       }}>
         <span>{t('mirror.plan', { count: plan })}</span>

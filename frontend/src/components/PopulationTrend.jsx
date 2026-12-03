@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
+import useMarket from '../hooks/useMarket'
 import { percent, signedPercent } from '../utils/format'
 
 /**
@@ -28,16 +29,17 @@ const DIRECTION_COLOR = {
 }
 
 export default function PopulationTrend() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { market } = useMarket()
   const [data, setData] = useState(null)
 
   useEffect(() => {
     let cancelled = false
     api.get('/planning/population-trend')
       .then(res => { if (!cancelled) setData(res.data) })
-      .catch(() => { /* a supporting signal; its absence is not an error */ })
+      .catch(() => { if (!cancelled) setData(null) })
     return () => { cancelled = true }
-  }, [])
+  }, [market, i18n.language])
 
   // Markets with no declared source render nothing at all rather than an
   // empty table explaining itself.
