@@ -26,9 +26,15 @@ Done in the repo:
   splash-screen, status-bar) with TypeScript as a dev dependency, which
   `capacitor.config.ts` needs. The config existed for a while with none of
   the packages behind it.
-- **`android/` generated** by `npx cap add android`.
+- **`android/` generated** by `npx cap add android`, hardened with
+  `android:allowBackup="false"` and release `minifyEnabled true`.
+- **Splash/theme colour `#0A0B12`** aligned across `index.html`,
+  `manifest.webmanifest`, and `capacitor.config.ts`.
+- **Native billing ready for iOS and Android** (`VITE_REVENUECAT_IOS_KEY` and
+  `VITE_REVENUECAT_ANDROID_KEY` in `utils/purchases.js`).
 - The web build behaves correctly inside the shell: no install card, no
-  Web Push offer (`utils/platform.js`).
+  Web Push offer (`utils/platform.js`), and Service Worker registration is
+  skipped inside Capacitor (`main.jsx`).
 
 Not done, and **not doable from the repo**, because each needs a paid account
 or native tooling:

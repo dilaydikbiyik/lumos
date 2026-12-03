@@ -237,3 +237,96 @@ def test_deleting_the_account_cancels_the_web_subscription_first(client, stores)
          patch("backend.services.clerk_service.delete_user", return_value=True):
         res = client.request("DELETE", "/users/me", json={"confirm_user_id": FAKE_USER_ID})
     assert res.status_code == 200 and res.json()["app_store_subscription"] is False
+
+
+def test_production_ignores_sandbox_and_test_mode_webhooks(client, stores, monkeypatch):
+    from backend.tests.conftest import FAKE_USER_ID
+
+    client.get("/users/me")
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "ALLOW_SANDBOX_BILLING", False)
+
+    # RevenueCat SANDBOX ignored in production
+    res = client.post("/billing/webhook/revenuecat", headers={"Authorization": "rc-secret"},
+                      json={"event": {"type": "INITIAL_PURCHASE", "environment": "SANDBOX",
+                                      "app_user_id": FAKE_USER_ID, "entitlement_ids": ["pro"]}})
+    assert res.status_code == 200 and res.json() == {"handled": False}
+    assert _plan(client)["plan"] == "free"
+
+    # Lemon Squeezy test_mode ignored in production
+    body = json.dumps({
+        "meta": {"test_mode": True, "custom_data": {"user_id": FAKE_USER_ID}},
+        "data": {"type": "subscriptions", "id": "sub_test", "attributes": {
+            "status": "active", "variant_id": 222, "test_mode": True, "urls": {}}},
+    }).encode()
+    sig = hmac.new(b"ls-secret", body, hashlib.sha256).hexdigest()
+    res = client.post("/billing/webhook/lemonsqueezy", content=body,
+                      headers={"X-Signature": sig, "Content-Type": "application/json"})
+    assert res.status_code == 200 and res.json() == {"handled": False}
+    assert _plan(client)["plan"] == "free"
+
+
+def test_revenuecat_transfer_moves_plan_between_accounts(client, stores):
+    import asyncio
+
+    from backend.main import app
+    from backend.middleware.verify_clerk import get_current_user
+    from backend.repositories import user_repository
+    from backend.tests.conftest import FAKE_USER_ID, _TestSession
+
+    client.get("/users/me")
+
+    async def create_second():
+        async with _TestSession() as db:
+            await user_repository.get_or_create(db, "user_transfer_target")
+            await db.commit()
+    asyncio.run(create_second())
+
+    _rc(client, "INITIAL_PURCHASE", "pro")
+    assert _plan(client)["plan"] == "pro"
+
+    res = client.post("/billing/webhook/revenuecat", headers={"Authorization": "rc-secret"},
+                      json={"event": {
+                          "type": "TRANSFER",
+                          "transferred_from": [FAKE_USER_ID],
+                          "transferred_to": ["user_transfer_target"],
+                          "event_timestamp_ms": 5000,
+                      }})
+    assert res.status_code == 200 and res.json()["handled"] is True
+    assert _plan(client)["plan"] == "free"
+
+    app.dependency_overrides[get_current_user] = lambda: "user_transfer_target"
+    try:
+        assert _plan(client)["plan"] == "pro"
+        assert _plan(client)["source"] == "revenuecat"
+    finally:
+        app.dependency_overrides[get_current_user] = lambda: FAKE_USER_ID
+
+
+def test_cross_store_same_tier_after_cancel_switches_and_clears_portal(client, stores):
+    client.get("/users/me")
+    _ls(client, "active", "111")
+    _ls(client, "cancelled", "111")
+    assert _plan(client)["plan"] == "plus"
+    assert _plan(client)["portal_url"]
+
+    # Subscribes to same tier on iOS while web sub is running out
+    _rc(client, "INITIAL_PURCHASE", "plus")
+    me = _plan(client)
+    assert me["plan"] == "plus"
+    assert me["source"] == "revenuecat"
+    assert me["portal_url"] is None
+    assert me["ends_at"] is None
+
+
+def test_deleting_account_with_already_cancelled_web_sub_does_not_fail(client, stores):
+    from backend.tests.conftest import FAKE_USER_ID
+
+    client.get("/users/me")
+    _ls(client, "active", "111")
+    _ls(client, "cancelled", "111")
+    with patch("backend.services.billing.cancel_web_subscription") as cancel, \
+         patch("backend.services.clerk_service.delete_user", return_value=True):
+        res = client.request("DELETE", "/users/me", json={"confirm_user_id": FAKE_USER_ID})
+    assert res.status_code == 200
+    cancel.assert_not_called()

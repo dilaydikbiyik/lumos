@@ -14,7 +14,7 @@ from backend.config import settings
 
 
 _SUB = {
-    "endpoint": "https://push.example.com/abc123",
+    "endpoint": "https://fcm.googleapis.com/fcm/send/abc123",
     "keys": {"p256dh": "BPublicKeyMaterial", "auth": "AuthSecret"},
 }
 
@@ -130,7 +130,7 @@ def test_a_subscription_the_service_calls_gone_is_retired_not_retried(keys_confi
             self.response = type("R", (), {"status_code": 410})()
 
     sub = PushSubscription(
-        id=1, user_id=1, endpoint="https://push.example.com/dead",
+        id=1, user_id=1, endpoint="https://fcm.googleapis.com/fcm/send/dead",
         p256dh="k", auth="a", lang="tr",
     )
 
@@ -138,7 +138,7 @@ def test_a_subscription_the_service_calls_gone_is_retired_not_retried(keys_confi
          patch("pywebpush.WebPushException", _Gone):
         status = asyncio.run(asyncio.to_thread(push_service._send_one, sub, {"title": "x"}))
 
-    assert status == 410, "a gone subscription must be reported for retirement"
+    assert status == "gone", "a gone subscription must be reported for retirement"
 
 
 def test_one_browsers_failure_never_costs_another_its_message(keys_configured):
@@ -154,14 +154,47 @@ def test_one_browsers_failure_never_costs_another_its_message(keys_configured):
     from backend.services import push_service
 
     sub = PushSubscription(
-        id=1, user_id=1, endpoint="https://push.example.com/x",
+        id=1, user_id=1, endpoint="https://fcm.googleapis.com/fcm/send/x",
         p256dh="k", auth="a", lang="tr",
     )
     with patch("pywebpush.webpush", side_effect=RuntimeError("network down")):
         status = asyncio.run(asyncio.to_thread(push_service._send_one, sub, {"title": "x"}))
 
-    # Not reported as gone: a transient failure must not retire a live browser.
-    assert status is None
+    # Reported as error: neither retired nor counted as delivered.
+    assert status == "error"
+
+
+@pytest.mark.parametrize("bad_endpoint", [
+    "http://169.254.169.254/latest/meta-data/",
+    "https://127.0.0.1/push",
+    "http://fcm.googleapis.com/fcm/send/abc",
+    "https://evil.example.com/hook",
+    "https://user:pass@fcm.googleapis.com/fcm/send/abc",
+    "https://fcm.googleapis.com:8443/fcm/send/abc",
+])
+def test_subscribe_refuses_ssrf_and_unknown_push_hosts(client, bad_endpoint):
+    res = client.post("/push/subscribe", json={
+        "endpoint": bad_endpoint,
+        "keys": {"p256dh": "k", "auth": "a"},
+    })
+    assert res.status_code == 422
+
+
+def test_transient_push_failure_is_not_counted_as_sent():
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, MagicMock
+
+    from backend.services import push_service
+
+    subs = [SimpleNamespace(id=1, lang="en", failed_at=None)]
+    result = MagicMock()
+    result.scalars.return_value.all.return_value = subs
+    db = MagicMock(execute=AsyncMock(return_value=result), commit=AsyncMock())
+    with patch.object(push_service, "is_configured", return_value=True), \
+         patch.object(push_service, "_send_one", return_value="error"):
+        sent = asyncio.run(push_service.send_to_user(db, 7, title="t", body="b"))
+    assert sent == 0
 
 
 def test_nothing_is_sent_when_push_is_not_configured():
@@ -295,13 +328,13 @@ def test_each_browser_gets_its_own_language():
 
     from backend.services import push_service
 
-    subs = [SimpleNamespace(id=1, lang="tr"), SimpleNamespace(id=2, lang="de")]
+    subs = [SimpleNamespace(id=1, lang="tr", failed_at=None), SimpleNamespace(id=2, lang="de", failed_at=None)]
     result = MagicMock()
     result.scalars.return_value.all.return_value = subs
     db = MagicMock(execute=AsyncMock(return_value=result), commit=AsyncMock())
     sent = []
     with patch.object(push_service, "is_configured", return_value=True), \
          patch.object(push_service, "_send_one",
-                      side_effect=lambda sub, payload: sent.append((sub.lang, payload["title"])) or False):
+                      side_effect=lambda sub, payload: sent.append((sub.lang, payload["title"])) or "sent"):
         asyncio.run(push_service.send_to_user(db, 7, localize=lambda lang: (f"title-{lang}", "b")))
     assert sorted(sent) == [("de", "title-de"), ("tr", "title-tr")]

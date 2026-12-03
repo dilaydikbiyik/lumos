@@ -24,7 +24,7 @@ const VERDICT_COLOR = {
   below: 'var(--firefly)',
   fair: 'var(--green)',
   above: 'var(--firefly)',
-  well_above: 'var(--red, #f87171)',
+  well_above: 'var(--red)',
 }
 
 export default function ListingEval({ areas = [] }) {
@@ -33,6 +33,7 @@ export default function ListingEval({ areas = [] }) {
   const navigate = useNavigate()
   const [form, setForm] = useState({ area_code: '', size_m2: '', asking_price: '' })
   const [result, setResult] = useState(null)
+  const [evaluated, setEvaluated] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
@@ -41,17 +42,23 @@ export default function ListingEval({ areas = [] }) {
 
   async function run(e) {
     e.preventDefault()
+    if (loading) return
     const size = digits(form.size_m2)
     const price = digits(form.asking_price)
-    if (!form.area_code || !(size > 0) || !(price > 0) || loading) return
+    if (!form.area_code || !(size > 0) || !(price > 0)) {
+      setError(t('common.error'))
+      return
+    }
     setLoading(true)
     setError(null)
     setResult(null)
+    setEvaluated(null)
     try {
       const { data } = await api.post('/planning/listing-eval', {
         area_code: form.area_code, size_m2: size, asking_price: price,
       })
       setResult(data)
+      setEvaluated({ size, price })
     } catch (err) {
       setError(extractErrorMessage(err))
     } finally {
@@ -62,12 +69,8 @@ export default function ListingEval({ areas = [] }) {
   return (
     <div className="card">
       <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>🔎 {t('listingEval.title')}</h3>
-      <p style={{ fontSize: 13, opacity: 0.8, marginTop: 0 }}>{t('listingEval.subtitle')}</p>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>{t('listingEval.subtitle')}</p>
 
-            {/* Fields carry `className="input"` and the form is a column with the
-          same gap as the rent-vs-buy card above. Written without them, these
-          inputs inherited no styling at all and the card read as a different
-          app sitting under the first one. */}
       <form onSubmit={run} style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
         <select
           className="input"
@@ -80,17 +83,19 @@ export default function ListingEval({ areas = [] }) {
         </select>
         <input
           className="input"
+          type="text"
           value={form.size_m2}
           onChange={e => setForm({ ...form, size_m2: e.target.value })}
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder={t('listingEval.sizePlaceholder')}
           aria-label={t('listingEval.sizePlaceholder')}
         />
         <input
           className="input"
+          type="text"
           value={form.asking_price}
           onChange={e => setForm({ ...form, asking_price: e.target.value })}
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder={t('listingEval.pricePlaceholder')}
           aria-label={t('listingEval.pricePlaceholder')}
         />
@@ -100,67 +105,70 @@ export default function ListingEval({ areas = [] }) {
       </form>
 
       {error && (
-        <p role="alert" style={{ color: 'var(--red, #f87171)', fontSize: 13, marginTop: 10 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13, marginTop: 10 }}>{error}</p>
       )}
 
-      {result && !result.available && (
-        <p style={{ fontSize: 12.5, lineHeight: 1.7, marginTop: 12, opacity: 0.85 }}>
-          {result.reason}
-        </p>
-      )}
-
-      {result?.available && (
-        <div style={{ marginTop: 14 }}>
-          <div style={{
-            padding: '10px 12px', borderRadius: 10,
-            border: `1px solid ${VERDICT_COLOR[result.verdict] || 'var(--border)'}`,
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ fontSize: 12, opacity: 0.75 }}>{t('listingEval.thisListing')}</span>
-              <strong style={{ fontSize: 13 }}>{money(result.listing_per_m2)}/m²</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
-              <span style={{ fontSize: 12, opacity: 0.75 }}>
-                {t('listingEval.areaAverage', { area: result.area })}
-              </span>
-              <strong style={{ fontSize: 13 }}>{money(result.area_per_m2)}/m²</strong>
-            </div>
-            <p style={{
-              fontSize: 13, lineHeight: 1.65, margin: '8px 0 0',
-              color: VERDICT_COLOR[result.verdict],
-            }}>
-              {result.verdict_text}
-            </p>
-          </div>
-
-          <p style={{ fontSize: 11.5, opacity: 0.7, lineHeight: 1.6, marginTop: 8 }}>
-            {result.caveat}
+      <div aria-live="polite">
+        {result && !result.available && (
+          <p style={{ fontSize: 12.5, lineHeight: 1.7, marginTop: 12, color: 'var(--text-muted)' }}>
+            {result.reason}
           </p>
+        )}
 
-          {/* Closing the loop: if they go through with it, the details they
-              just typed should not have to be typed again. */}
-          <button
-            className="btn btn-ghost btn-full"
-            style={{ marginTop: 10 }}
-            onClick={() => navigate('/holdings', {
-              state: {
-                prefillHolding: {
-                  asset_type: 'real_estate',
-                  name: `${result.area} · ${digits(form.size_m2)} m²`,
-                  purchase_amount: String(digits(form.asking_price)),
+        {result?.available && (
+          <div style={{ marginTop: 14 }}>
+            <div style={{
+              padding: '10px 12px', borderRadius: 10,
+              border: `1px solid ${VERDICT_COLOR[result.verdict] || 'var(--border)'}`,
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('listingEval.thisListing')}</span>
+                <strong className="num" style={{ fontSize: 13 }}>{money(result.listing_per_m2)}/m²</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 2 }}>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                  {t('listingEval.areaAverage', { area: result.area })}
+                </span>
+                <strong className="num" style={{ fontSize: 13 }}>{money(result.area_per_m2)}/m²</strong>
+              </div>
+              <p style={{
+                fontSize: 13, lineHeight: 1.65, margin: '8px 0 0',
+                color: VERDICT_COLOR[result.verdict],
+              }}>
+                {result.verdict_text}
+              </p>
+            </div>
+
+            <p style={{ fontSize: 11.5, color: 'var(--text-dim)', lineHeight: 1.6, marginTop: 8 }}>
+              {result.caveat}
+            </p>
+
+            {/* Closing the loop: if they go through with it, the details they
+                just evaluated should not have to be typed again. */}
+            <button
+              type="button"
+              className="btn btn-ghost btn-full"
+              style={{ marginTop: 10 }}
+              onClick={() => navigate('/holdings', {
+                state: {
+                  prefillHolding: {
+                    asset_type: 'real_estate',
+                    name: `${result.area} · ${evaluated?.size ?? digits(form.size_m2)} m²`,
+                    purchase_amount: String(evaluated?.price ?? digits(form.asking_price)),
+                  },
                 },
-              },
-            })}
-          >
-            {t('listingEval.boughtIt')}
-          </button>
+              })}
+            >
+              {t('listingEval.boughtIt')}
+            </button>
 
-          <h4 style={{ fontSize: 13, margin: '14px 0 4px' }}>{t('listingEval.askThese')}</h4>
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.7 }}>
-            {result.questions.map((q, i) => <li key={i} style={{ marginBottom: 5 }}>{q}</li>)}
-          </ul>
-        </div>
-      )}
+            <h4 style={{ fontSize: 13, margin: '14px 0 4px' }}>{t('listingEval.askThese')}</h4>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.7 }}>
+              {result.questions.map((q, i) => <li key={i} style={{ marginBottom: 5 }}>{q}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

@@ -36,7 +36,7 @@ export default function AllocationRationale({ portfolio }) {
   return (
     <div className="card">
       <h3 style={{ marginBottom: 4, fontSize: 15 }}>{t('rationale.title')}</h3>
-      <p style={{ fontSize: 12, opacity: 0.7, marginBottom: 12 }}>
+      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 12 }}>
         {t('rationale.subtitle')}
       </p>
 
@@ -105,13 +105,13 @@ export default function AllocationRationale({ portfolio }) {
             <span style={{
               minWidth: 52, textAlign: 'center', padding: '3px 6px',
               borderRadius: 8, fontSize: 12, fontWeight: 700,
-              background: 'var(--firefly-dim)', color: 'var(--firefly, #F5A524)',
+              background: 'var(--firefly-dim)', color: 'var(--firefly)',
             }}>
               {percentFromWeight(a.weight)}
             </span>
             <div style={{ fontSize: 13, lineHeight: 1.5, minWidth: 0 }}>
               <strong>{a.name}</strong>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{a.explanation}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{a.explanation}</div>
               <RoleAlternatives role={alternatives?.roles?.[a.ticker]} ticker={a.ticker} />
             </div>
           </div>
@@ -120,11 +120,11 @@ export default function AllocationRationale({ portfolio }) {
 
       {logic?.dropped?.length > 0 && (
         <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px dashed var(--border)' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, marginBottom: 6, opacity: 0.8 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, marginBottom: 6, color: 'var(--text-muted)' }}>
             {t('rationale.droppedTitle', { count: portfolio.allocations.length })}
           </p>
           {logic.dropped.map((d, i) => (
-            <p key={i} style={{ fontSize: 12, opacity: 0.65, lineHeight: 1.55 }}>
+            <p key={i} style={{ fontSize: 12, color: 'var(--text-dim)', lineHeight: 1.55 }}>
               • <strong>{d.ticker}</strong> {t('rationale.wouldBe', { pct: d.weight_pct })}: {d.reason}
             </p>
           ))}

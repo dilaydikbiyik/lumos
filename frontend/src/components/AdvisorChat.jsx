@@ -26,9 +26,21 @@ function AdvisorPanel({ onClose }) {
   const [error, setError] = useState(null)
   const bottomRef = useRef(null)
   const inputRef = useRef(null)
+  const focusTimer = useRef(null)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    inputRef.current?.focus()
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      clearTimeout(focusTimer.current)
+    }
+  }, [onClose])
+
+  useEffect(() => {
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    bottomRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
   }, [messages, loading])
 
   async function send(text) {
@@ -49,48 +61,55 @@ function AdvisorPanel({ onClose }) {
       setError(extractErrorMessage(err, t('advisor.error')))
     } finally {
       setLoading(false)
-      setTimeout(() => inputRef.current?.focus(), 100)
+      focusTimer.current = setTimeout(() => inputRef.current?.focus(), 100)
     }
   }
 
   return (
-    <div className="advisor-overlay" onClick={onClose}
-         onKeyDown={e => { if (e.key === 'Escape') onClose() }}>
+    <div className="advisor-overlay" onClick={onClose}>
       <div onClick={e => e.stopPropagation()} className="card advisor-panel"
            role="dialog" aria-modal="true" aria-label={t('advisor.title')}>
         {/* Header */}
         <div style={{
-          display: 'flex', alignItems: 'center', gap: 8, padding: '14px 16px',
+          display: 'flex', alignItems: 'center', gap: 8, padding: '10px 10px 10px 16px',
           borderBottom: '1px solid var(--border)',
         }}>
           <FireflyMark size={22} />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 700, fontSize: 15 }}>{t('advisor.title')}</div>
-            <div style={{ fontSize: 11, color: 'var(--text-dim)' }}>{t('advisor.subtitle')}</div>
+            <div style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}>{t('advisor.subtitle')}</div>
           </div>
-          <button onClick={onClose} aria-label={t('common.close')}
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 22, cursor: 'pointer' }}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close')}
+            style={{
+              background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 22,
+              cursor: 'pointer', width: 'var(--touch-target)', height: 'var(--touch-target)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10,
+            }}
+          >
             ×
           </button>
         </div>
 
         {/* Messages */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div aria-live="polite" style={{ flex: 1, overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {messages.map((m, i) => <MessageBubble key={i} role={m.role} content={m.greeting ? t('advisor.greeting') : m.content} />)}
           {loading && (
-            <div className="bubble-assistant" style={{ color: 'var(--text-muted)' }}>
+            <div className="bubble-assistant" role="status" style={{ color: 'var(--text-muted)' }}>
               <span className="light-loader" style={{ width: 14, height: 14, display: 'inline-block' }} /> {t('advisor.typing')}
             </div>
           )}
-          {error && <p style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
           {messages.length === 1 && !loading && (
             <div style={{ marginTop: 4 }}>
-              <div style={{ fontSize: 11, color: 'var(--text-dim)', marginBottom: 6 }}>
+              <div style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginBottom: 6 }}>
                 {t('advisor.suggestionsLabel')}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {SUGGESTION_KEYS.map(k => (
-                  <button key={k} className="btn btn-ghost" style={{ fontSize: 12 }} onClick={() => send(t('advisor.' + k))}>
+                  <button key={k} type="button" className="btn btn-ghost" style={{ fontSize: 12 }} onClick={() => send(t('advisor.' + k))}>
                     {t('advisor.' + k)}
                   </button>
                 ))}
@@ -104,10 +123,11 @@ function AdvisorPanel({ onClose }) {
         <form onSubmit={e => { e.preventDefault(); send() }}
           className="advisor-input-row">
           <input ref={inputRef} className="input" style={{ flex: 1 }} placeholder={t('advisor.placeholder')}
+            aria-label={t('advisor.placeholder')}
             value={input} onChange={e => setInput(e.target.value)} enterKeyHint="send" />
           <button className="btn btn-primary" type="submit" disabled={loading} aria-label={t('common.send')}>→</button>
         </form>
-        <p style={{ fontSize: 10, color: 'var(--text-dim)', textAlign: 'center', padding: '0 12px 10px' }}>
+        <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', textAlign: 'center', padding: '0 12px 10px' }}>
           {t('common.eduFooter')}
         </p>
       </div>
@@ -118,24 +138,33 @@ function AdvisorPanel({ onClose }) {
 export default function AdvisorChat() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const fabRef = useRef(null)
   const tucked = useScrollDirection()
+
+  function close() {
+    setOpen(false)
+    setTimeout(() => fabRef.current?.focus(), 0)
+  }
+
   return (
     <SignedIn>
       {!open && (
         <button
+          ref={fabRef}
+          type="button"
           onClick={() => setOpen(true)}
           aria-label={t('advisor.openLabel')}
           className={`fab fab-advisor ${tucked ? "fab-tucked" : ""}`}
           style={{
             border: 'none',
-            background: 'var(--firefly, #F5A524)', color: '#1a1205', fontSize: 24,
+            background: 'var(--firefly)', color: '#1a1205', fontSize: 24,
             boxShadow: '0 4px 16px rgba(245,165,36,0.45)',
           }}
         >
           <Icon name="chat" size={24} color="#1a1205" />
         </button>
       )}
-      {open && <AdvisorPanel onClose={() => setOpen(false)} />}
+      {open && <AdvisorPanel onClose={close} />}
     </SignedIn>
   )
 }

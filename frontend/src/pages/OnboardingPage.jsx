@@ -10,6 +10,7 @@ import Icon from '../components/Icon'
 import useMarket from '../hooks/useMarket'
 import { realReturnExample } from '../utils/inflationExample'
 import { isInAppBrowser } from '../utils/inAppBrowser'
+import { readFlag, writeFlag } from '../utils/storage'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -62,9 +63,7 @@ export default function OnboardingPage() {
   // visitors, and for the first open on a device that has not yet accepted
   // the disclaimer — it is shown there and must be agreed to once.
   const [gaveUp, setGaveUp] = useState(false)
-  const disclaimerAccepted = (() => {
-    try { return localStorage.getItem('lumos-disclaimer-ok') === '1' } catch { return false }
-  })()
+  const disclaimerAccepted = readFlag('lumos-disclaimer-ok') === '1'
   const routing = isLoaded && isSignedIn && disclaimerAccepted && !gaveUp
   useEffect(() => {
     if (!routing) return
@@ -102,17 +101,20 @@ export default function OnboardingPage() {
 
   // Accepted once per device — re-prompting on every visit numbs the warning
   const [showDisclaimer, setShowDisclaimer] = useState(
-    () => localStorage.getItem('lumos-disclaimer-ok') !== '1',
+    () => readFlag('lumos-disclaimer-ok') !== '1',
   )
   const acceptDisclaimer = () => {
-    localStorage.setItem('lumos-disclaimer-ok', '1')
+    writeFlag('lumos-disclaimer-ok', '1')
     setShowDisclaimer(false)
   }
 
   if (routing) {
     return (
-      <div className="page" style={{ alignItems: 'center', justifyContent: 'center' }}>
+      <div className="page" style={{ alignItems: 'center', justifyContent: 'center', gap: 14 }}>
         <div className="light-loader" style={{ width: 20, height: 20 }} />
+        <p role="status" style={{ fontSize: 'var(--t-small)', color: 'var(--text-muted)' }}>
+          {t('common.loading')}
+        </p>
       </div>
     )
   }
@@ -238,14 +240,13 @@ export default function OnboardingPage() {
 
         {/* ── Feature Cards — Glassmorphism ── */}
         <div className="grid-3" style={{ marginBottom: 28 }}>
-          {FEATURES.map((f, idx) => (
+          {FEATURES.map((f) => (
             <div
               key={f.key}
               className="card-glass"
               style={{
                 textAlign: 'center',
                 padding: '20px 14px',
-                animationDelay: `${idx * 0.12}s`,
               }}
             >
               <div style={{ marginBottom: 10 }}>
@@ -283,17 +284,17 @@ export default function OnboardingPage() {
             PADDING carries the target, so nothing about the design changes
             except that a thumb can hit it. gap shrinks to keep the two from
             drifting apart now that each one is taller. */}
-        <nav style={{
+        <nav aria-label={t('legal.privacy.title')} style={{
           display: 'flex', justifyContent: 'center', gap: '0.5rem',
-          marginTop: 10, fontSize: 12, flexWrap: 'wrap',
+          marginTop: 10, fontSize: 'var(--t-micro)', flexWrap: 'wrap',
         }}>
           <Link to="/privacy" style={{
             color: 'var(--text-dim)', padding: '14px 12px',
-            display: 'inline-flex', alignItems: 'center', minHeight: 44,
+            display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
           }}>{t('legal.privacy.title')}</Link>
           <Link to="/terms" style={{
             color: 'var(--text-dim)', padding: '14px 12px',
-            display: 'inline-flex', alignItems: 'center', minHeight: 44,
+            display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
           }}>{t('legal.terms.title')}</Link>
         </nav>
       </div>

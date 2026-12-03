@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import AppHeader from '../components/AppHeader'
 import AssetClasses from '../components/AssetClasses'
 import Disclaimer from '../components/Disclaimer'
+import IsikTut from '../components/IsikTut'
 import api from '../utils/api'
-import { percent } from '../utils/format'
+import { percent, shortDate } from '../utils/format'
 
 /**
  * The stock explorer: as broad as a brokerage's list, built to teach.
@@ -42,7 +43,7 @@ export default function StocksPage() {
           {['classes', 'stocks'].map(k => (
             <button key={k} type="button" role="tab" aria-selected={tab === k}
                     className={tab === k ? 'btn btn-primary' : 'btn btn-ghost'}
-                    style={{ flex: 1, minHeight: 44 }} onClick={() => setTab(k)}>
+                    style={{ flex: 1, minHeight: 'var(--touch-target)' }} onClick={() => setTab(k)}>
               {t(k === 'classes' ? 'assetClasses.tabClasses' : 'assetClasses.tabStocks')}
             </button>
           ))}
@@ -74,14 +75,16 @@ function CompanyExplorer() {
   const stocks = useMemo(() => data?.stocks || [], [data])
   const sectors = useMemo(() => [...new Set(stocks.map(s => s.sector))].sort(), [stocks])
   const shown = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase()
+    const q = query.trim().toLocaleLowerCase(i18n.language)
     // Sorted again here, in the reader's own alphabet. The API sorts by name
     // with a plain casefold, which puts Şişecam and Türk Hava Yolları after
     // "Z" — alphabetical in Unicode, not in Turkish.
     const collator = new Intl.Collator(i18n.language)
     return stocks
       .filter(s => (!sector || s.sector === sector)
-        && (!q || s.name.toLocaleLowerCase().includes(q) || s.ticker.toLocaleLowerCase().includes(q)))
+        && (!q
+          || s.name.toLocaleLowerCase(i18n.language).includes(q)
+          || s.ticker.toLocaleLowerCase(i18n.language).includes(q)))
       .sort((a, b) => collator.compare(a.name, b.name))
   }, [stocks, query, sector, i18n.language])
 
@@ -101,7 +104,7 @@ function CompanyExplorer() {
           <p style={{ margin: '4px 0 0' }}>{t('stocks.notAdvice')}</p>
           {data?.as_of && (
             <p style={{ margin: '6px 0 0', color: 'var(--text-dim)' }}>
-              {t('stocks.asOf', { date: data.as_of, years: data.window_years })}
+              {t('stocks.asOf', { date: shortDate(data.as_of), years: data.window_years })}
               {' '}
               {t(data.dividends_included ? 'stocks.basisTotal' : 'stocks.basisPrice')}
             </p>
@@ -109,12 +112,12 @@ function CompanyExplorer() {
         </div>
 
         {error && (
-          <div>
+          <div role="alert">
             <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('stocks.error')}</p>
             <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => { setError(false); setRetry(r => r + 1) }}>{t('common.tryAgain')}</button>
           </div>
         )}
-        {!data && !error && <div className="spinner" style={{ margin: '24px auto' }} />}
+        {!data && !error && <div role="status" aria-label={t('common.loading')} className="spinner" style={{ margin: '24px auto' }} />}
         {data && !data.available && <p style={{ fontSize: 13 }}>{t('stocks.unavailable')}</p>}
 
         {index && shown.length > 0 && (
@@ -128,6 +131,14 @@ function CompanyExplorer() {
                 drop: percent(index.worst_drop_pct),
                 real: index.real_change_pct == null ? '—' : percent(index.real_change_pct),
               })}
+            </p>
+            {/* The rows lean on three words; each is explained once here,
+                not inside every row's toggle (a button cannot hold a button). */}
+            <p style={{ fontSize: 12, lineHeight: 1.6, margin: '8px 0 0', color: 'var(--text-dim)' }}>
+              {t('stocks.termsIntro')}{' '}
+              <IsikTut term="drawdown">{t('stocks.worstDrop')}</IsikTut>{' · '}
+              <IsikTut term="volatilite">{t('stocks.termSwing')}</IsikTut>{' · '}
+              <IsikTut term="reel getiri">{t('stocks.termReal')}</IsikTut>
             </p>
           </div>
         )}
@@ -162,7 +173,7 @@ function CompanyExplorer() {
                           width: '100%', background: 'none', border: 'none', cursor: 'pointer',
                           color: 'inherit', font: 'inherit', textAlign: 'left', padding: '12px 14px',
                           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                          gap: 12, minHeight: 44,
+                          gap: 12, minHeight: 'var(--touch-target)',
                         }}>
                   <span style={{ minWidth: 0 }}>
                     <strong style={{ fontSize: 14 }}>{s.name}</strong>
@@ -175,7 +186,7 @@ function CompanyExplorer() {
                       color: fellHarder ? 'var(--red)' : 'inherit' }}>
                       {percent(s.worst_drop_pct)}
                     </span>
-                    <span style={{ display: 'block', fontSize: 10.5, color: 'var(--text-dim)' }}>
+                    <span style={{ display: 'block', fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}>
                       {t('stocks.worstDrop')}
                     </span>
                   </span>

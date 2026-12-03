@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useAuth } from '@clerk/clerk-react'
 import api from '../utils/api'
@@ -23,27 +23,32 @@ export default function PortfolioValueChart({ holdingsCount }) {
   const { t } = useTranslation()
   const { money, pack } = useMarket()
   const { userId } = useAuth()
+  const gradId = useId()
   const [days, setDays] = useState(30)
   const ck = userKey(`history-${pack.code}-${days}`, userId)   // per market: values are in its currency
   const [data, setData] = useState(() => readJSON(ck))
   const [error, setError] = useState(false)
-  const [coach, setCoach] = useState(null)
+  const [coachState, setCoachState] = useState(null)
+
+  const fetchHistory = useCallback((isCancelled = () => false) => {
+    api.get('/holdings/history', { params: { days } })
+      .then(res => {
+        if (isCancelled()) return
+        setData(res.data); setError(false)
+        writeJSON(ck, res.data)
+      })
+      .catch(() => { if (!isCancelled()) setError(true) })
+  }, [days, ck])
 
   useEffect(() => {
     if (!holdingsCount) return
     let cancelled = false
-    api.get('/holdings/history', { params: { days } })
-      .then(res => {
-        if (cancelled) return
-        setData(res.data); setError(false)
-        writeJSON(ck, res.data)
-      })
-      .catch(() => { if (!cancelled) setError(true) })
+    fetchHistory(() => cancelled)
     return () => { cancelled = true }
-  }, [days, holdingsCount, ck])
+  }, [holdingsCount, fetchHistory])
 
   const up = (data?.change_amount ?? 0) >= 0
-  const color = up ? '#3DD68C' : '#F5515F'
+  const color = up ? 'var(--green)' : 'var(--red)'
   const move = data?.change_pct ?? 0
 
   // The grounding note is fetched only when the chart shows a move big
@@ -58,12 +63,13 @@ export default function PortfolioValueChart({ holdingsCount }) {
       direction: move < 0 ? 'drop' : 'rise',
       drawdown_pct: Number(move.toFixed(2)),
     })
-      .then(res => { if (!cancelled) setCoach(res.data) })
+      .then(res => { if (!cancelled) setCoachState({ move, data: res.data }) })
       .catch(() => { /* supporting content; a failure stays invisible */ })
     return () => { cancelled = true }
   }, [move, material])
 
   if (!holdingsCount) return null
+  const coach = material && coachState?.move === move ? coachState.data : null
 
   return (
     <div className="card">
@@ -75,12 +81,17 @@ export default function PortfolioValueChart({ holdingsCount }) {
           never under anything. */}
       <div style={{ marginBottom: 8 }}>
         <strong style={{ fontSize: 14 }}>{t('chart.title')}</strong>
-        <div style={{ display: 'flex', gap: 4, marginTop: 8 }}>
+        <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
           {RANGES.map(r => (
-            <button key={r.days} className="btn btn-ghost"
+            <button
+              key={r.days}
+              type="button"
+              aria-pressed={days === r.days}
+              className="btn btn-ghost"
               onClick={() => setDays(r.days)}
               style={{
-                padding: '3px 10px', fontSize: 11,
+                padding: '4px 10px', fontSize: 'var(--t-micro)',
+                minHeight: 'var(--touch-target)',
                 background: days === r.days ? 'var(--firefly-dim)' : 'transparent',
                 color: days === r.days ? 'var(--firefly)' : 'var(--text-dim)',
                 flex: 1,
@@ -91,11 +102,26 @@ export default function PortfolioValueChart({ holdingsCount }) {
         </div>
       </div>
 
-      {error && <p style={{ fontSize: 12, color: 'var(--text-dim)' }}>{t('chart.error')}</p>}
+      {!data && !error && (
+        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 0' }}>
+          <span className="spinner" style={{ width: 16, height: 16 }} />
+          <span style={{ fontSize: 'var(--t-small)', color: 'var(--text-dim)' }}>{t('common.loading')}</span>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <p style={{ fontSize: 12, color: 'var(--text-dim)' }}>{t('chart.error')}</p>
+          <button type="button" className="btn btn-ghost" style={{ minHeight: 'var(--touch-target)', fontSize: 12 }}
+                  onClick={() => fetchHistory()}>
+            {t('common.retry')}
+          </button>
+        </div>
+      )}
 
       {data && data.series.length >= 2 && (
         <>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
             <span className="num-lead">
               {money(data.series[data.series.length - 1].value)}
             </span>
@@ -106,7 +132,7 @@ export default function PortfolioValueChart({ holdingsCount }) {
           <ResponsiveContainer width="100%" height={160}>
             <AreaChart data={data.series} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
               <defs>
-                <linearGradient id="pvFill" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={color} stopOpacity={0.35} />
                   <stop offset="100%" stopColor={color} stopOpacity={0} />
                 </linearGradient>
@@ -116,16 +142,16 @@ export default function PortfolioValueChart({ holdingsCount }) {
               <Tooltip
                 contentStyle={{
                   background: 'var(--bg-card)', border: '1px solid var(--border)',
-                  borderRadius: 8, fontSize: 12,
+                  borderRadius: 8, fontSize: 12, color: 'var(--text)',
                 }}
                 formatter={v => [money(v), t('common.value')]}
                 labelFormatter={d => shortDate(d)}
               />
               <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2}
-                    fill="url(#pvFill)" animationDuration={500} />
+                    fill={`url(#${gradId})`} animationDuration={500} />
             </AreaChart>
           </ResponsiveContainer>
-          <p style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 6, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 6, lineHeight: 1.5 }}>
             {data.live_count > 0 && t('chart.liveNote', { count: data.live_count })}
             {data.live_count > 0 && data.flat_count > 0 && ' · '}
             {data.flat_count > 0 && t('chart.flatNote', { count: data.flat_count })}
@@ -137,7 +163,7 @@ export default function PortfolioValueChart({ holdingsCount }) {
               number, and a calming note they have to navigate to is a note
               they read after they have already sold. The wording is keyed to
               their own stated loss tolerance, not to the size of the drop. */}
-          {material && coach?.message && (
+          {coach?.message && (
             <div style={{
               marginTop: 10, padding: '10px 12px', borderRadius: 10,
               border: '1px solid var(--border)', background: 'var(--bg-input)',

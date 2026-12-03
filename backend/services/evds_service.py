@@ -78,8 +78,12 @@ def fetch_series(series_code: str, start: str, end: str) -> dict[str, float]:
         tarih = item.get("Tarih", "")  # "2026-5"
         if raw is None or "-" not in tarih:
             continue
-        year, month = tarih.split("-")
-        result[f"{year}-{int(month):02d}"] = float(raw)
+        try:
+            year, month = tarih.split("-")
+            val = float(raw)
+        except (ValueError, TypeError):
+            continue
+        result[f"{year}-{int(month):02d}"] = val
 
     if result:
         cache_service.set(cache_key, result, ttl=_CACHE_TTL)
@@ -177,6 +181,12 @@ def fetch_quarterly_series_batch(codes: list[str], start: str, end: str) -> dict
     if cached is not None:
         return cached
 
+    if cache_service.in_cooldown("evds"):
+        fallback = cache_service.get(lkg_key)
+        if fallback is not None:
+            return fallback
+        return {c: {} for c in codes}
+
     CHUNK = 15
     chunks = [codes[i:i + CHUNK] for i in range(0, len(codes), CHUNK)]
 
@@ -192,8 +202,12 @@ def fetch_quarterly_series_batch(codes: list[str], start: str, end: str) -> dict
             month = _quarter_to_month(tarih)
             for code in chunk:
                 raw = item.get(code.replace(".", "_"))
-                if raw is not None:
+                if raw is None:
+                    continue
+                try:
                     part[code][month] = float(raw)
+                except (ValueError, TypeError):
+                    continue
         return part
 
     # Chunks are independent, and each round trip to TCMB costs ~13s from a US
@@ -216,6 +230,11 @@ def fetch_quarterly_series_batch(codes: list[str], start: str, end: str) -> dict
         if not failures:                   # only a complete answer becomes the fallback
             cache_service.set(lkg_key, out, ttl=None)
         return out
+
+    # Every chunk failed: enter cooldown so subsequent requests serve LKG
+    # immediately instead of waiting out another 25s timeout.
+    if failures:
+        cache_service.start_cooldown("evds")
 
     # Nothing came back — serve the last complete answer rather than an empty
     # screen. Housing indices move quarterly; yesterday's copy is still true.

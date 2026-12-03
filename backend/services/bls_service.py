@@ -85,6 +85,7 @@ def _fetch_series(series_id: str, years: int = 6) -> Optional[dict[str, float]]:
             headers={"Content-Type": "application/json"},
             timeout=20,
         )
+        res.raise_for_status()
         payload = res.json()
         if payload.get("status") != "REQUEST_SUCCEEDED":
             raise RuntimeError(payload.get("status") or "BLS request failed")

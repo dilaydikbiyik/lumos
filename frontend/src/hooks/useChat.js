@@ -33,10 +33,11 @@ export default function useChat(onProfileComplete) {
   }
 
   async function sendMessage(text) {
-    if (!text.trim()) return
+    if (!text.trim() || isLoading) return
 
+    const prev = messages
     const userMsg = { role: 'user', content: text }
-    const next = [...messages, userMsg]
+    const next = [...prev, userMsg]
     setMessages(next)
     setIsLoading(true)
     setError(null)
@@ -61,6 +62,7 @@ export default function useChat(onProfileComplete) {
         await extract(full)
       }
     } catch (err) {
+      setMessages(prev)
       setError(extractErrorMessage(err, t('quiz.sendError')))
     } finally {
       setIsLoading(false)
@@ -89,16 +91,23 @@ export default function useChat(onProfileComplete) {
 
   // Hand the finished profile to the parent — driven by the user, not the clock.
   async function confirmProfile() {
-    if (!pendingProfile) return
+    if (!pendingProfile || isLoading) return
+    setIsLoading(true)
     setError(null)
-    // onProfileComplete persists the profile; if that fails the caller keeps
-    // the user on the chat, so say so instead of appearing to do nothing.
-    const ok = await onProfileComplete(pendingProfile)
-    if (ok === false) {
-      setError(t('quiz.saveError'))
-      return
+    try {
+      // onProfileComplete persists the profile; if that fails the caller keeps
+      // the user on the chat, so say so instead of appearing to do nothing.
+      const ok = await onProfileComplete(pendingProfile)
+      if (ok === false) {
+        setError(t('quiz.saveError'))
+        return
+      }
+      removeKey(draftKey)   // saved for good; the draft has served its purpose
+    } catch (err) {
+      setError(extractErrorMessage(err, t('quiz.saveError')))
+    } finally {
+      setIsLoading(false)
     }
-    removeKey(draftKey)   // saved for good; the draft has served its purpose
   }
 
   function clearChat() {

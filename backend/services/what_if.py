@@ -29,8 +29,8 @@ question and REAL before/after numbers computed by the portfolio engine.
 Explain the change in 2-3 calm, jargon-free sentences using ONLY the numbers
 given to you — never invent or round differently than shown. If the risk
 score changed, briefly note what that means for volatility. Respond in the
-same language as the user's question.
-End with the standard educational disclaimer."""
+same language as the user's question. Do not append a legal disclaimer — the
+interface already displays a persistent educational notice."""
 
 
 def _extract_change(question: str, lang: str = "tr") -> dict:
@@ -81,8 +81,19 @@ def answer_what_if(question: str, current_risk_score: float, current_budget: flo
     if not change.get("understood"):
         return {"understood": False, "answer": None, "diff": None}
 
-    new_budget = max(current_budget + change.get("budget_delta", 0), 1)
-    new_risk = min(max(current_risk_score + change.get("risk_score_delta", 0), 1), 10)
+    def _num(key: str) -> float:
+        raw = change.get(key)
+        if raw is None or isinstance(raw, bool):
+            return 0.0
+        try:
+            import math
+            val = float(raw)
+            return val if math.isfinite(val) else 0.0
+        except (TypeError, ValueError):
+            return 0.0
+
+    new_budget = max(current_budget + _num("budget_delta"), 1)
+    new_risk = min(max(current_risk_score + _num("risk_score_delta"), 1), 10)
 
     # On the reader's OWN market. Both calls omitted it, so every what-if
     # answer compared two TURKISH portfolios — a German user asking what
@@ -108,7 +119,7 @@ def answer_what_if(question: str, current_risk_score: float, current_budget: flo
         f"REAL before/after numbers (computed by the portfolio engine):\n"
         f"{json.dumps(diff, ensure_ascii=False, indent=2)}"
     )
-    answer = generate_text(context, system=_ANSWER_SYSTEM)
+    answer = generate_text(context, system=_ANSWER_SYSTEM, language=lang)
     # _ANSWER_SYSTEM tells the model to use only the numbers it was given.
     # That is an instruction, not a guarantee — and this is the riskiest
     # prose in the app, because the answer is a claim about what CHANGES

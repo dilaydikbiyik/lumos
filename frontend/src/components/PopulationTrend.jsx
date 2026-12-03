@@ -22,8 +22,8 @@ import { percent, signedPercent } from '../utils/format'
  * refuses.
  */
 const DIRECTION_COLOR = {
-  growing: 'var(--green, #3DD68C)',
-  shrinking: 'var(--red, #f87171)',
+  growing: 'var(--green)',
+  shrinking: 'var(--red)',
   flat: 'var(--text-dim)',
 }
 
@@ -46,7 +46,7 @@ export default function PopulationTrend() {
   return (
     <div className="card">
       <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>👥 {t('population.title')}</h3>
-      <p style={{ fontSize: 12.5, lineHeight: 1.65, opacity: 0.85, marginTop: 0 }}>
+      <p style={{ fontSize: 12.5, lineHeight: 1.65, color: 'var(--text-muted)', marginTop: 0 }}>
         {data.caveat}
       </p>
 
@@ -61,11 +61,11 @@ export default function PopulationTrend() {
           >
             <span style={{ flex: 1, fontSize: 13 }}>{r.region}</span>
             {r.working_age_share_pct != null && (
-              <span style={{ fontSize: 11, opacity: 0.6 }}>
+              <span style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}>
                 {t('population.workingAge', { pct: percent(r.working_age_share_pct, { decimals: 1 }) })}
               </span>
             )}
-            <strong style={{
+            <strong className="num" style={{
               fontSize: 13, minWidth: 54, textAlign: 'right',
               color: DIRECTION_COLOR[r.direction],
             }}>
@@ -75,7 +75,7 @@ export default function PopulationTrend() {
         ))}
       </div>
 
-      <p style={{ fontSize: 11, opacity: 0.6, lineHeight: 1.6, marginTop: 10 }}>
+      <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', lineHeight: 1.6, marginTop: 10 }}>
         {data.source_note}
       </p>
     </div>

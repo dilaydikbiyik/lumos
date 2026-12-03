@@ -36,18 +36,20 @@ export default function HomeRoutes() {
   return (
     <div className="card">
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         style={{
           width: '100%', background: 'none', border: 'none', padding: 0,
           cursor: 'pointer', textAlign: 'left', color: 'inherit', font: 'inherit',
+          minHeight: 'var(--touch-target)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
           <strong style={{ fontSize: '1rem' }}>🔑 {t('homeRoutes.title')}</strong>
-          <span aria-hidden="true" style={{ opacity: 0.6 }}>{open ? '▲' : '▼'}</span>
+          <span aria-hidden="true" style={{ color: 'var(--text-dim)' }}>{open ? '▲' : '▼'}</span>
         </div>
-        <p style={{ fontSize: 13, opacity: 0.8, margin: '4px 0 0' }}>
+        <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>
           {t('homeRoutes.subtitle')}
         </p>
       </button>
@@ -57,7 +59,7 @@ export default function HomeRoutes() {
           {data.routes.map((route, i) => (
             <li key={i} style={{ marginBottom: 12 }}>
               <strong style={{ fontSize: 13.5 }}>{route.title}</strong>
-              <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '3px 0 0', opacity: 0.88 }}>
+              <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '3px 0 0', color: 'var(--text-muted)' }}>
                 {route.body}
               </p>
             </li>

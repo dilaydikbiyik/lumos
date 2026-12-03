@@ -159,6 +159,9 @@ def _monthly(series_key: str, cache_name: str) -> Optional[dict[str, float]]:
         return cached or None
 
     try:
+        if cache_service.in_cooldown("bundesbank"):
+            raise cache_service.UpstreamInCooldown("bundesbank")
+
         import httpx
 
         base = _RATES if series_key == _MORTGAGE_SERIES else _PRICES

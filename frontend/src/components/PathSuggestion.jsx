@@ -74,10 +74,10 @@ export default function PathSuggestion({ onApplied }) {
       ) : null}
 
       {error && (
-        <p role="alert" style={{ color: 'var(--red, #f87171)', fontSize: 13 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
       )}
 
-      <button className="btn btn-primary btn-full" onClick={apply} disabled={applying}>
+      <button type="button" className="btn btn-primary btn-full" onClick={apply} disabled={applying}>
         {applying
           ? t('pathSuggestion.applying')
           : t('pathSuggestion.apply', { path: t(`path.options.${data.path}.title`) })}

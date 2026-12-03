@@ -69,7 +69,17 @@ export function percentFromWeight(weight, options) {
 /** A date in the app's language rather than the browser's. */
 export function shortDate(value, options = { day: 'numeric', month: 'short', year: 'numeric' }) {
   if (!value) return ''
-  const date = value instanceof Date ? value : new Date(value)
+  let date
+  if (value instanceof Date) {
+    date = value
+  } else if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    // Date-only ISO strings parse as UTC midnight in JS, which shifts back
+    // one calendar day in US timezones. Construct a local calendar date instead.
+    const [y, m, d] = value.split('-').map(Number)
+    date = new Date(y, m - 1, d)
+  } else {
+    date = new Date(value)
+  }
   if (Number.isNaN(date.getTime())) return ''
   return new Intl.DateTimeFormat(lang(), options).format(date)
 }

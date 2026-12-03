@@ -14,13 +14,14 @@ import PathSwitcher from '../components/PathSwitcher'
 import usePortfolio from '../hooks/usePortfolio'
 import useMarket from '../hooks/useMarket'
 import { readJSON, writeJSON, removeKey, userKey } from '../utils/storage'
+import { rememberProfile } from '../utils/homeRoute'
 import { withAlpha } from '../utils/palette'
 import { bandColor } from '../utils/riskBand'
 
 
 
 export default function ProfilePage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { userId } = useAuth()
   const { saveProfile, loadProfile } = usePortfolio()
@@ -116,6 +117,7 @@ export default function ProfilePage() {
                 onComplete={(result) => {
                   // The endpoint already returned the computed profile, so
                   // there is nothing to extract and nothing to re-save.
+                  rememberProfile(userId)
                   setRetaking(false)
                   quizStartedRef.current = false
                   setDisplayProfile(result)
@@ -123,6 +125,16 @@ export default function ProfilePage() {
                 }}
                 onPreferChat={() => setChatMode(true)}
               />
+            )}
+            {retaking && displayProfile?.risk_score != null && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-full"
+                style={{ marginTop: 10 }}
+                onClick={() => setRetaking(false)}
+              >
+                {t('common.back')}
+              </button>
             )}
           </>
         ) : (
@@ -196,13 +208,13 @@ export default function ProfilePage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {displayProfile.factors.map((f, i) => (
                     <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                      <span style={{
+                      <span className="num" style={{
                         minWidth: 52, textAlign: 'center', padding: '3px 6px',
                         borderRadius: 8, fontSize: 12, fontWeight: 700,
-                        background: f.contribution >= 0 ? 'rgba(61,214,140,0.14)' : 'rgba(248,113,113,0.12)',
-                        color: f.contribution >= 0 ? 'var(--green, #3DD68C)' : 'var(--red)',
+                        background: withAlpha(f.contribution >= 0 ? 'var(--green)' : 'var(--red)', 14),
+                        color: f.contribution >= 0 ? 'var(--green)' : 'var(--red)',
                       }}>
-                        {f.contribution >= 0 ? '+' : ''}{f.contribution}
+                        {new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(f.contribution)}
                       </span>
                       <div style={{ fontSize: 13, lineHeight: 1.5 }}>
                         <strong>{f.factor}:</strong> {f.answer}
@@ -263,7 +275,7 @@ export default function ProfilePage() {
             created, not only for a completed one. */}
         {/* Plans sit with the account, not in the main navigation: they
             change the AI advisor only, never the advice. */}
-        <button type="button" className="btn btn-ghost" style={{ minHeight: 44 }}
+        <button type="button" className="btn btn-ghost"
                 onClick={() => navigate('/plans')}>
           {t('plans.title')}
         </button>

@@ -55,16 +55,17 @@ export default function DriftCard({ holdingsCount }) {
           return (
             <div key={r.category}>
               <div style={{
-                display: 'flex', alignItems: 'baseline', gap: 8,
+                display: 'flex', alignItems: 'center', gap: 8,
                 fontSize: 'var(--t-micro)', marginBottom: 3,
               }}>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} />
                 <span style={{ color: 'var(--text-muted)', flex: 1 }}>
                   {t('drift.categories.' + r.category, { defaultValue: r.category })}
                 </span>
                 <span className="num" style={{ color: 'var(--text-dim)' }}>
                   {t('drift.target', { pct: r.target_pct })}
                 </span>
-                <span className="num" style={{ color, fontWeight: 700, minWidth: 46, textAlign: 'right' }}>
+                <span className="num" style={{ color: 'var(--text)', fontWeight: 700, minWidth: 46, textAlign: 'right' }}>
                   {t('drift.actual', { pct: r.actual_pct })}
                 </span>
               </div>

@@ -234,4 +234,3 @@ def context_sentence(investment_path: str = "hybrid", market: str = "TR",
                     forecast_language.markers_in(sentence))
         return None
     return sentence
-    return str(first) if first else None

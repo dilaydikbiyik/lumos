@@ -47,7 +47,9 @@ const CATEGORY_META = {
 export default function AssetExplainer({ allocation, onClose, color }) {
   const { t, i18n } = useTranslation()
   const { pack } = useMarket()
-  const [activeTab, setActiveTab] = useState('what')
+  const [tabState, setTabState] = useState({ ticker: allocation.ticker, tab: 'what' })
+  const activeTab = tabState.ticker === allocation.ticker ? tabState.tab : 'what'
+  const setActiveTab = tab => setTabState({ ticker: allocation.ticker, tab })
 
   /**
    * Does this holding carry currency risk FOR THIS READER?
@@ -94,11 +96,14 @@ export default function AssetExplainer({ allocation, onClose, color }) {
       position: 'relative',
     }}>
       <button
+        type="button"
         onClick={onClose}
         style={{
-          position: 'absolute', top: 12, right: 12,
+          position: 'absolute', top: 6, right: 6,
           background: 'none', border: 'none', color: 'var(--text-dim)',
-          cursor: 'pointer', fontSize: 18, padding: '4px 8px',
+          cursor: 'pointer', fontSize: 18, borderRadius: 10,
+          width: 'var(--touch-target)', height: 'var(--touch-target)',
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         }}
         aria-label={t('common.close')}
       >
@@ -106,8 +111,8 @@ export default function AssetExplainer({ allocation, onClose, color }) {
       </button>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-        <span style={{
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, paddingRight: 40 }}>
+        <span aria-hidden="true" style={{
           fontSize: 28,
           filter: `drop-shadow(0 0 8px ${withAlpha(accent, 25)})`,
         }}>{meta.icon}</span>
@@ -115,12 +120,12 @@ export default function AssetExplainer({ allocation, onClose, color }) {
           <h3 style={{ fontSize: 15, fontWeight: 700 }}>
             {allocation.name}
           </h3>
-          <div style={{ fontSize: 12, color: 'var(--text-dim)', display: 'flex', gap: 8, marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: 'var(--text-dim)', display: 'flex', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
             <span>{allocation.ticker}</span>
             <span>·</span>
             <span>{t(`${base}.type`)}</span>
             <span>·</span>
-            <span style={{ color: accent, fontWeight: 600 }}>
+            <span className="num" style={{ color: 'var(--text)', fontWeight: 600 }}>
               {percentFromWeight(allocation.weight)}
             </span>
           </div>
@@ -128,7 +133,7 @@ export default function AssetExplainer({ allocation, onClose, color }) {
       </div>
 
       {/* Tab selector */}
-      <div style={{
+      <div role="tablist" style={{
         display: 'flex', gap: 4, marginBottom: 14,
         background: 'var(--bg)', borderRadius: 'var(--radius-xs)',
         padding: 3,
@@ -136,9 +141,12 @@ export default function AssetExplainer({ allocation, onClose, color }) {
         {tabs.map(tab => (
           <button
             key={tab.key}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => setActiveTab(tab.key)}
             style={{
-              flex: 1, padding: '8px 4px',
+              flex: 1, padding: '8px 4px', minHeight: 'var(--touch-target)',
               background: activeTab === tab.key ? 'var(--bg-card-2)' : 'transparent',
               border: activeTab === tab.key ? `1px solid ${withAlpha(accent, 20)}` : '1px solid transparent',
               borderRadius: 'var(--radius-xs)',
@@ -148,7 +156,7 @@ export default function AssetExplainer({ allocation, onClose, color }) {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
             }}
           >
-            <span style={{ fontSize: 13 }}>{tab.icon}</span>
+            <span aria-hidden="true" style={{ fontSize: 13 }}>{tab.icon}</span>
             {tab.label}
           </button>
         ))}

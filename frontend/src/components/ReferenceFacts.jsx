@@ -29,14 +29,14 @@ export default function ReferenceFacts({ data, icon, titleKey, subtitleKey }) {
   return (
     <div className="card">
       <strong style={{ fontSize: '1rem' }}>{icon} {t(titleKey)}</strong>
-      <p style={{ fontSize: 13, opacity: 0.8, margin: '4px 0 0' }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>
         {t(subtitleKey)}
       </p>
       <ol style={{ margin: '14px 0 0', paddingLeft: 20 }}>
         {data.facts.map((fact, i) => (
           <li key={i} style={{ marginBottom: 12 }}>
             <strong style={{ fontSize: 13.5 }}>{fact.title}</strong>
-            <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '3px 0 0', opacity: 0.88 }}>
+            <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '3px 0 0', color: 'var(--text-muted)' }}>
               {fact.body}
             </p>
           </li>

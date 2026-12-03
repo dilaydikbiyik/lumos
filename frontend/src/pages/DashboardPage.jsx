@@ -38,6 +38,8 @@ function ProgressiveDetails({ holdingsSummary, portfolio }) {
     <>
       {!expanded ? (
         <button
+          type="button"
+          aria-expanded={false}
           onClick={() => setExpanded(true)}
           className="btn btn-ghost"
           style={{ width: '100%', fontSize: 13, border: '1px dashed var(--border)' }}
@@ -52,6 +54,8 @@ function ProgressiveDetails({ holdingsSummary, portfolio }) {
           <DriftCard holdingsCount={Object.keys(holdingsSummary?.by_type || {}).length} />
           <GoalPlanner />
           <button
+            type="button"
+            aria-expanded={true}
             onClick={() => setExpanded(false)}
             className="btn btn-ghost"
             style={{ width: '100%', fontSize: 12, color: 'var(--text-dim)' }}
@@ -112,7 +116,7 @@ export default function DashboardPage() {
   }
 
   if (isLoading) return (
-    <div className="page" style={{ alignItems: 'center', justifyContent: 'center' }}>
+    <div className="page" role="status" style={{ alignItems: 'center', justifyContent: 'center' }}>
       <div className="light-loader" style={{ width: 20, height: 20 }} />
       <p style={{ marginTop: 16, fontSize: 13, color: 'var(--text-muted)' }}>{t('common.loading')}</p>
     </div>
@@ -148,7 +152,7 @@ export default function DashboardPage() {
             {error && (
               <p role="alert" style={{ fontSize: 13, color: 'var(--red)', marginBottom: 14 }}>{error}</p>
             )}
-            <button className="btn btn-primary" onClick={handleRerun}>
+            <button type="button" className="btn btn-primary" onClick={handleRerun}>
               {t('dashboard.buildPortfolio')}
             </button>
           </div>
@@ -204,7 +208,7 @@ export default function DashboardPage() {
                   }
                 </div>
                 {holdingsSummary.cash_erosion?.erosion_amount > 0 && holdingsSummary.remaining_budget > 0 && (
-                  <div style={{ fontSize: 11, color: 'var(--red)', marginTop: 3 }}>
+                  <div style={{ fontSize: 'var(--t-micro)', color: 'var(--amber)', marginTop: 3 }}>
                     ↓ {t('dashboard.erodingPerMonth', { amount: money(holdingsSummary.cash_erosion.erosion_amount) })}
                   </div>
                 )}
@@ -270,6 +274,7 @@ export default function DashboardPage() {
             })()}
 
             <button
+              type="button"
               className="btn btn-ghost"
               style={{ width: '100%', marginTop: 14, fontSize: 13 }}
               onClick={() => navigate('/holdings')}
@@ -332,7 +337,7 @@ export default function DashboardPage() {
               <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 20 }}>
                 {t('dashboard.journeyBody')}
               </p>
-              <button className="btn btn-primary btn-full" onClick={() => navigate('/profile')}>
+              <button type="button" className="btn btn-primary btn-full" onClick={() => navigate('/profile')}>
                 {t('dashboard.journeyCta')}
               </button>
             </div>
@@ -349,10 +354,10 @@ export default function DashboardPage() {
                 <span className="badge badge-amber">{profile.risk_score}/10</span>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
-                <button className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={handleRerun}>
+                <button type="button" className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={handleRerun}>
                   {t('dashboard.refresh')}
                 </button>
-                <button className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={() => navigate('/profile')}>
+                <button type="button" className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={() => navigate('/profile')}>
                   {t('dashboard.editProfile')}
                 </button>
               </div>

@@ -233,30 +233,29 @@ async def market_pack_content(
 
 
 @router.patch("/me/market", response_model=UserRead)
+@limiter.limit("10/minute")
 async def update_market(
+    request: Request,
     body: MarketUpdate,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     lang: str = Depends(language),
 ):
     """Change the user's market pack (TR/US/DE)."""
+    import asyncio
+
     from fastapi import HTTPException
 
     from backend.markets import MARKET_PACKS
-    from backend.repositories import user_repository
+    from backend.services import fx_service
 
-    code = body.market.upper()
+    code = body.market.strip().upper()
     if code not in MARKET_PACKS:
-        raise HTTPException(status_code=422, detail=f"Unknown market '{code}'. Available: {list(MARKET_PACKS)}")
+        raise HTTPException(status_code=422, detail=t("market.unknown", lang))
 
     # The stated budget and monthly figures move into the new currency at
     # today's rate. With no rate the switch is refused rather than letting
     # 200,000 TL silently become 200,000 EUR.
-    import asyncio
-
-    from backend.i18n import t
-    from backend.services import fx_service
-
     user = await user_repository.get_or_create(db, user_id)
     old = MARKET_PACKS.get((user.market or "TR").upper(), MARKET_PACKS["TR"]).currency
     new = MARKET_PACKS[code].currency
@@ -276,7 +275,7 @@ class AccountDeletion(BaseModel):
     request, a double-tapped button or a replayed call erasing an account
     that nobody meant to erase.
     """
-    confirm_user_id: str
+    confirm_user_id: str = Field(min_length=1, max_length=255)
 
 
 @router.delete("/me")
@@ -297,30 +296,35 @@ async def delete_me(
     failed, the rows would be orphaned with no login left that could ever ask
     for them again.
     """
+    import asyncio
+
     from fastapi import HTTPException
 
-    from backend.services import clerk_service
+    from backend.services import billing, clerk_service
 
     if body.confirm_user_id != user_id:
         raise HTTPException(status_code=400, detail=t("account.confirmMismatch", lang))
 
-    from backend.services import billing
-
     # A web subscription is cancelled BEFORE the rows go: afterwards nothing
     # would remember it, and the store would keep charging a reader who has
     # no account. If the store cannot be reached, nothing is deleted.
+    # If `plan_ends_at` is already set, the subscription was already cancelled
+    # at the store and is only running out its paid period.
     user = await user_repository.get_by_clerk_id(db, user_id)
     app_store_subscription = bool(user and user.plan != "free"
                                   and user.plan_source == billing.REVENUECAT)
-    if user and user.plan != "free" and user.plan_source == billing.LEMONSQUEEZY \
-            and user.subscription_id:
-        import asyncio
-
+    if (
+        user
+        and user.plan != "free"
+        and user.plan_source == billing.LEMONSQUEEZY
+        and user.subscription_id
+        and not user.plan_ends_at
+    ):
         if not await asyncio.to_thread(billing.cancel_web_subscription, user.subscription_id):
             raise HTTPException(status_code=502, detail=t("account.subscriptionNotCancelled", lang))
 
     await user_repository.delete_account(db, user_id)
-    identity_removed = clerk_service.delete_user(user_id)
+    identity_removed = await asyncio.to_thread(clerk_service.delete_user, user_id)
 
     # Say which half happened. Reporting a clean deletion when the login is
     # still alive is the one failure the user would discover by themselves.

@@ -16,7 +16,8 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
   const startedRef = useRef(false)
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    bottomRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
   }, [messages, isLoading])
 
   async function handleSend(e) {
@@ -38,7 +39,7 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100dvh - 220px)', minHeight: 360 }}>
       {/* Messages */}
-      <div style={{
+      <div aria-live="polite" style={{
         flex: 1, overflowY: 'auto',
         display: 'flex', flexDirection: 'column', gap: 10,
         paddingBottom: 8,
@@ -52,12 +53,12 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
         ))}
 
         {isLoading && (
-          <div className="bubble-assistant" style={{ display: 'flex', gap: 4, alignItems: 'center', padding: '14px 16px' }}>
+          <div className="bubble-assistant" role="status" aria-label={t('common.loading')} style={{ display: 'flex', gap: 4, alignItems: 'center', padding: '14px 16px' }}>
             <span className="typing-dot" /><span className="typing-dot" /><span className="typing-dot" />
           </div>
         )}
 
-        {error && <p style={{ color: 'var(--red)', fontSize: 13, alignSelf: 'center' }}>{error}</p>}
+        {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13, alignSelf: 'center' }}>{error}</p>}
         <div ref={bottomRef} />
       </div>
 
@@ -66,9 +67,13 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
       {pendingProfile ? (
         <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
           <button
+            type="button"
             className="btn btn-primary btn-full"
             disabled={revealing}
-            onClick={async () => { setRevealing(true); await confirmProfile() }}
+            onClick={async () => {
+              setRevealing(true)
+              try { await confirmProfile() } finally { setRevealing(false) }
+            }}
           >
             {revealing
               ? <span className="spinner" style={{ width: 18, height: 18 }} />
@@ -82,7 +87,7 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
         /* Quiz done but the profile didn't come back — never a dead end:
            the answers are still held, so retrying costs the user nothing. */
         <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-          <button className="btn btn-primary btn-full" disabled={isLoading} onClick={retryExtract}>
+          <button type="button" className="btn btn-primary btn-full" disabled={isLoading} onClick={retryExtract}>
             {isLoading
               ? <span className="spinner" style={{ width: 18, height: 18 }} />
               : t('common.tryAgain')}
@@ -102,6 +107,7 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
           value={input}
           onChange={e => setInput(e.target.value)}
           placeholder={t('quiz.inputPlaceholder')}
+          aria-label={t('quiz.inputPlaceholder')}
           disabled={isLoading}
           autoComplete="off"
           enterKeyHint="send"
@@ -117,7 +123,7 @@ export default function ChatWindow({ onProfileComplete, onFirstMessage }) {
         </button>
       </form>
       )}
-      <p style={{ fontSize: 10, color: 'var(--text-dim)', textAlign: 'center', marginTop: 8 }}>
+      <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', textAlign: 'center', marginTop: 8 }}>
         {t('common.eduFooter')}
       </p>
     </div>

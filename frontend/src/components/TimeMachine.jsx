@@ -5,7 +5,7 @@ import IsikTut from './IsikTut'
 import AssetCharacter from './AssetCharacter'
 import useMarket from '../hooks/useMarket'
 import { Trans, useTranslation } from 'react-i18next'
-import { percent, signedPercent } from '../utils/format'
+import { percent, shortDate, signedPercent } from '../utils/format'
 
 /**
  * Time Machine — "what if you had built this portfolio N years ago?"
@@ -38,7 +38,7 @@ export default function TimeMachine({ allocations, budget }) {
   return (
     <div className="card">
       <h3 style={{ marginBottom: 4 }}>{t('timeMachine.title')}</h3>
-      <p style={{ fontSize: 13, marginBottom: 12, opacity: 0.8 }}>
+      <p style={{ fontSize: 13, marginBottom: 12, color: 'var(--text-muted)' }}>
         <Trans i18nKey="timeMachine.subtitle"
                components={[<IsikTut key="a" term="drawdown" />]} />
       </p>
@@ -47,6 +47,8 @@ export default function TimeMachine({ allocations, budget }) {
         {['1y', '3y', '5y'].map(p => (
           <button
             key={p}
+            type="button"
+            aria-pressed={Boolean(result) && period === p}
             className={`btn ${result && period === p ? 'btn-primary' : 'btn-ghost'}`}
             onClick={() => run(p)}
             disabled={loading}
@@ -58,64 +60,73 @@ export default function TimeMachine({ allocations, budget }) {
       </div>
 
       {loading && (
-        <div style={{ textAlign: 'center', padding: 20 }}>
+        <div role="status" aria-label={t('common.loading')} style={{ textAlign: 'center', padding: 20 }}>
           <span className="spinner" style={{ width: 26, height: 26 }} />
         </div>
       )}
       {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
 
-      {result && !loading && (
-        <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
-            <div>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{t('timeMachine.wouldBe', { amount: money(result.start_value) })}</div>
-              <div style={{
-                fontSize: 20, fontWeight: 700,
-                color: result.total_return_pct >= 0 ? 'var(--green, #4ade80)' : 'var(--red)',
-              }}>
-                {money(result.final_value)} ({signedPercent(result.total_return_pct, { decimals: 1 })})
-              </div>
-              {result.real_return_pct != null && (
-                <div style={{ fontSize: 11, opacity: 0.65, marginTop: 2 }}>
-                  <Trans i18nKey="timeMachine.afterInflation"
-                         components={[<IsikTut key="a" term="reel getiri" />]} />: {signedPercent(result.real_return_pct, { decimals: 1 })}
+      <div aria-live="polite">
+        {result && !loading && (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('timeMachine.wouldBe', { amount: money(result.start_value) })}</div>
+                <div className="num" style={{
+                  fontSize: 20, fontWeight: 700,
+                  color: result.total_return_pct >= 0 ? 'var(--green)' : 'var(--red)',
+                }}>
+                  {money(result.final_value)} ({signedPercent(result.total_return_pct, { decimals: 1 })})
                 </div>
-              )}
-            </div>
-            <div>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{t('timeMachine.worstMoment')}</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--red)' }}>
-                {money(result.worst_value)} ({percent(result.max_drawdown_pct, { decimals: 1 })})
+                {result.real_return_pct != null && (
+                  <div style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 2 }}>
+                    <Trans i18nKey="timeMachine.afterInflation"
+                           components={[<IsikTut key="a" term="reel getiri" />]} />: {signedPercent(result.real_return_pct, { decimals: 1 })}
+                  </div>
+                )}
+              </div>
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('timeMachine.worstMoment')}</div>
+                <div className="num" style={{ fontSize: 20, fontWeight: 700, color: 'var(--red)' }}>
+                  {money(result.worst_value)} ({percent(result.max_drawdown_pct, { decimals: 1 })})
+                </div>
               </div>
             </div>
-          </div>
 
-          <div style={{ height: 160 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={result.chart}>
-                <XAxis dataKey="date" hide />
-                <YAxis hide domain={['auto', 'auto']} />
-                <Tooltip formatter={v => [money(v), t('common.value')]} labelStyle={{ color: '#333' }} />
-                <Line type="monotone" dataKey="value" stroke="#8b8bf5" dot={false} strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+            <div style={{ height: 160 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={result.chart}>
+                  <XAxis dataKey="date" hide />
+                  <YAxis hide domain={['auto', 'auto']} />
+                  <Tooltip
+                    contentStyle={{
+                      background: 'var(--bg-card)', border: '1px solid var(--border)',
+                      borderRadius: 8, fontSize: 12, color: 'var(--text)',
+                    }}
+                    formatter={v => [money(v), t('common.value')]}
+                    labelFormatter={d => shortDate(d)}
+                  />
+                  <Line type="monotone" dataKey="value" stroke="var(--accent)" dot={false} strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
 
-          <p style={{ fontSize: 13, marginTop: 10, lineHeight: 1.6 }}>
-            {result.max_drawdown_pct <= -15
-              ? t('timeMachine.roughRide', {
-                  lost: money(result.start_value - result.worst_value),
-                  outcome: result.total_return_pct >= 0
-                    ? t('timeMachine.inProfit') : t('timeMachine.recovering'),
-                })
-              : t('timeMachine.calmRide')}
-          </p>
+            <p style={{ fontSize: 13, marginTop: 10, lineHeight: 1.6 }}>
+              {result.max_drawdown_pct <= -15
+                ? t('timeMachine.roughRide', {
+                    lost: money(result.start_value - result.worst_value),
+                    outcome: result.total_return_pct >= 0
+                      ? t('timeMachine.inProfit') : t('timeMachine.recovering'),
+                  })
+                : t('timeMachine.calmRide')}
+            </p>
 
-          {/* The per-asset character numbers were computed, returned, and
-              rendered nowhere. This is the page they belong on. */}
-          <AssetCharacter perAsset={result.per_asset} />
-        </>
-      )}
+            {/* The per-asset character numbers were computed, returned, and
+                rendered nowhere. This is the page they belong on. */}
+            <AssetCharacter perAsset={result.per_asset} allocations={allocations} />
+          </>
+        )}
+      </div>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
-import { percent, signedPercent } from '../utils/format'
+import { percent, shortDate, signedPercent } from '../utils/format'
 
 /**
  * Every kind of investment, side by side on one measure.
@@ -30,13 +30,13 @@ export default function AssetClasses() {
   }, [retry])
 
   if (error) return (
-    <div>
-      <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('stocks.error')}</p>
+    <div role="alert">
+      <p style={{ fontSize: 13, color: 'var(--red)' }}>{t('stocks.error')}</p>
       <button type="button" className="btn btn-ghost" style={{ marginTop: 8 }} onClick={() => { setError(false); setRetry(r => r + 1) }}>{t('common.tryAgain')}</button>
     </div>
   )
-  if (!data) return <div className="spinner" style={{ margin: '24px auto' }} />
-  if (!data.available) return <p style={{ fontSize: 13 }}>{t('assetClasses.unavailable')}</p>
+  if (!data) return <div role="status" aria-label={t('common.loading')} style={{ textAlign: 'center', margin: '24px auto' }}><span className="spinner" /></div>
+  if (!data.available || !data.classes?.length) return <p style={{ fontSize: 13 }}>{t('assetClasses.unavailable')}</p>
 
   const rows = data.classes
   const cash = rows.find(r => r.key === 'cash')
@@ -53,7 +53,7 @@ export default function AssetClasses() {
         <strong>{t('stocks.notAdviceTitle')}</strong>
         <p style={{ margin: '4px 0 0' }}>{t('assetClasses.basis', { currency: data.currency })}</p>
         <p style={{ margin: '6px 0 0', color: 'var(--text-dim)' }}>
-          {t('stocks.asOf', { date: data.as_of, years: data.window_years })}
+          {t('stocks.asOf', { date: shortDate(data.as_of) || data.as_of, years: data.window_years })}
         </p>
       </div>
 
@@ -83,7 +83,7 @@ export default function AssetClasses() {
                         width: '100%', background: 'none', border: 'none', cursor: 'pointer',
                         color: 'inherit', font: 'inherit', textAlign: 'left', padding: '12px 14px',
                         display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                        gap: 12, minHeight: 44,
+                        gap: 12, minHeight: 'var(--touch-target)',
                       }}>
                 <span style={{ minWidth: 0 }}>
                   <strong style={{ fontSize: 14 }}>{t(`assetClasses.k.${r.key}.name`)}</strong>
@@ -96,7 +96,7 @@ export default function AssetClasses() {
                     color: real != null && real < 0 ? 'var(--red)' : 'inherit' }}>
                     {real == null ? '—' : signedPercent(real)}
                   </span>
-                  <span style={{ display: 'block', fontSize: 10.5, color: 'var(--text-dim)' }}>
+                  <span style={{ display: 'block', fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}>
                     {t('assetClasses.real')}
                   </span>
                 </span>
@@ -107,7 +107,7 @@ export default function AssetClasses() {
                   <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, margin: '10px 0' }}>
                     {[['real', signedPercent(real)], ['worst', percent(r.worst_drop_pct)], ['vol', percent(r.volatility_pct)]].map(([k, v]) => (
                       <div key={k}>
-                        <dt style={{ fontSize: 10.5, color: 'var(--text-dim)' }}>{t(`assetClasses.${k}`)}</dt>
+                        <dt style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}>{t(`assetClasses.${k}`)}</dt>
                         <dd className="num" style={{ margin: 0, fontWeight: 700 }}>
                           {v || '—'}
                         </dd>

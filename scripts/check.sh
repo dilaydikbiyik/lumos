@@ -44,16 +44,20 @@ step "eslint"
 (cd frontend && npm run lint)
 
 step "vitest"
-(cd frontend && npm test -- --passWithNoTests)
+(cd frontend && npm test)
 
 step "build"
-(cd frontend && npm run build)
+if [ -f frontend/.env.production ] || [ -n "${VITE_BACKEND_URL:-}" ]; then
+  (cd frontend && npm run build)
+else
+  (cd frontend && VITE_BACKEND_URL="https://example.onrender.com" VITE_CLERK_PUBLISHABLE_KEY="pk_test_placeholder" npm run build)
+fi
 
 # CI applies every migration to an EMPTY database. A migration that only
 # works against a database which already has the previous state passes
 # locally and fails on a fresh deploy, which is the one time it matters.
 step "alembic (fresh database)"
-_tmpdb="$(mktemp -t lumos-migrations-XXXXXX.db)"
+_tmpdb="$(mktemp "${TMPDIR:-/tmp}/lumos-migrations-XXXXXX.db")"
 trap 'rm -f "$_tmpdb"' EXIT
 DATABASE_URL="sqlite+aiosqlite:///$_tmpdb" $PYTHON -m alembic upgrade head >/dev/null
 echo "   every migration applies to an empty database"

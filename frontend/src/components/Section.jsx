@@ -33,13 +33,14 @@ export default function Section({
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           style={{
-            display: 'flex', alignItems: 'baseline', gap: 8, width: '100%',
+            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
+            minHeight: 'var(--touch-target)',
             background: 'none', border: 'none', padding: 0, cursor: 'pointer',
             color: 'inherit', font: 'inherit', textAlign: 'left',
           }}
         >
           <Heading title={title} subtitle={subtitle} count={count} />
-          <span aria-hidden="true" style={{ marginLeft: 'auto', opacity: 0.6, fontSize: 12 }}>
+          <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--text-dim)', fontSize: 12 }}>
             {open ? '▲' : '▼'}
           </span>
         </button>

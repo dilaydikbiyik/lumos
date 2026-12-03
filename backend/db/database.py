@@ -1,7 +1,7 @@
 import re
 
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
 from backend.config import settings
 
 
@@ -27,13 +27,19 @@ def normalize_db_url(url: str) -> str:
     return url
 
 
-engine = create_async_engine(
-    normalize_db_url(settings.DATABASE_URL),
-    echo=settings.APP_ENV == "development",
-    future=True,
-)
+_db_url = normalize_db_url(settings.DATABASE_URL)
+_engine_kwargs: dict = {
+    "echo": settings.APP_ENV == "development",
+}
+if not _db_url.startswith("sqlite"):
+    # Serverless Postgres (Neon) drops idle connections server-side; pre-ping
+    # and recycle prevent stale connections from failing the next request.
+    _engine_kwargs["pool_pre_ping"] = True
+    _engine_kwargs["pool_recycle"] = 300
 
-AsyncSessionLocal = sessionmaker(
+engine = create_async_engine(_db_url, **_engine_kwargs)
+
+AsyncSessionLocal = async_sessionmaker(
     engine,
     class_=AsyncSession,
     expire_on_commit=False,

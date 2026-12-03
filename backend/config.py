@@ -61,6 +61,10 @@ class Settings(BaseSettings):
     LEMONSQUEEZY_VARIANT_PRO: str = ""
     # The value RevenueCat sends in the webhook's Authorization header.
     REVENUECAT_WEBHOOK_AUTH: str = ""
+    # Explicitly opt in to accepting sandbox/test-mode billing webhooks in
+    # production (e.g. temporarily during App Store review). Off by default so
+    # TestFlight/sandbox purchases cannot grant real paid tiers in production.
+    ALLOW_SANDBOX_BILLING: bool = False
     MISTRAL_BASE_URL: str = "https://api.mistral.ai/v1"
     # Local models: no key, no account, no network. Lets a fresh clone run the
     # whole app without any provider at all.

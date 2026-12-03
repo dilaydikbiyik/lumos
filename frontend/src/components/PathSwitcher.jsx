@@ -92,7 +92,7 @@ export default function PathSwitcher({ onChanged }) {
       </div>
 
       {error && (
-        <p role="alert" style={{ color: 'var(--red, #f87171)', fontSize: 13 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
       )}
       <p style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 0 }}>
         {t('pathSwitch.note')}

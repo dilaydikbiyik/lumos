@@ -46,7 +46,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
   if (error && !questions) {
     return (
       <div style={{ textAlign: 'center', margin: '24px 0' }}>
-        <p role="alert" style={{ fontSize: 13, color: 'var(--red, #f87171)', marginBottom: 12 }}>{error}</p>
+        <p role="alert" style={{ fontSize: 13, color: 'var(--red)', marginBottom: 12 }}>{error}</p>
         <button type="button" className="btn btn-primary" onClick={() => { setError(null); setLoadAttempt(n => n + 1) }}>
           {t('common.tryAgain')}
         </button>
@@ -57,6 +57,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
             style={{
               background: 'none', border: 'none', color: 'var(--text-muted)',
               cursor: 'pointer', font: 'inherit', fontSize: 13, padding: '12px 8px',
+              minHeight: 'var(--touch-target)',
             }}
           >
             {t('quiz.preferChat')}
@@ -92,9 +93,23 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       collected[question.field] = value
     }
     setAnswers(collected)
-    setDraft('')
-    if (isLast) finish(collected)
-    else setStep(step + 1)
+    if (isLast) {
+      finish(collected)
+    } else {
+      const nextQ = questions[step + 1]
+      const prevAns = collected[nextQ.field]
+      setDraft(prevAns != null && nextQ.type !== 'choice' ? String(prevAns) : '')
+      setStep(step + 1)
+    }
+  }
+
+  function goBack() {
+    const prevStep = Math.max(step - 1, 0)
+    const prevQ = questions[prevStep]
+    const prevAns = answers[prevQ.field]
+    setError(null)
+    setDraft(prevAns != null && prevQ.type !== 'choice' ? String(prevAns) : '')
+    setStep(prevStep)
   }
 
   // Checked HERE rather than at the end. The question carries its own bounds
@@ -121,7 +136,10 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       setError(t('quiz.notANumber'))
       return
     }
-    if (question.required && parsed === undefined) return
+    if (question.required && parsed === undefined) {
+      setError(t('quiz.notANumber'))
+      return
+    }
     const value = parsed
     if (outOfRange(value) !== null) {
       setError(t('quiz.outOfRange', { min: question.min, max: question.max }))
@@ -173,12 +191,11 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       ) : (
         <form onSubmit={submitTyped} style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <input
+            className="input"
             value={draft}
             onChange={e => setDraft(e.target.value)}
-            inputMode="numeric"
+            inputMode="decimal"
             autoFocus
-            min={question.min}
-            max={question.max}
             placeholder={question.type === 'amount' ? unit : t('quiz.yearsPlaceholder')}
             aria-label={question.title}
             style={{ flex: 1 }}
@@ -205,7 +222,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       )}
 
       {error && (
-        <p role="alert" style={{ color: 'var(--red, #f87171)', fontSize: 13, marginTop: 10 }}>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13, marginTop: 10 }}>
           {error}
         </p>
       )}
@@ -216,12 +233,13 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       }}>
         <button
           type="button"
-          onClick={() => setStep(Math.max(step - 1, 0))}
+          onClick={goBack}
           disabled={step === 0 || saving}
           style={{
             background: 'none', border: 'none', color: 'var(--text-dim)',
             cursor: step === 0 ? 'default' : 'pointer', font: 'inherit',
-            fontSize: 12, padding: 0, opacity: step === 0 ? 0.3 : 1,
+            fontSize: 'var(--t-small)', padding: '12px 8px',
+            minHeight: 'var(--touch-target)', opacity: step === 0 ? 0.35 : 1,
           }}
         >
           {t('common.back')}
@@ -231,7 +249,9 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
           onClick={onPreferChat}
           style={{
             background: 'none', border: 'none', color: 'var(--text-dim)',
-            cursor: 'pointer', font: 'inherit', fontSize: 12, padding: 0,
+            cursor: 'pointer', font: 'inherit',
+            fontSize: 'var(--t-small)', padding: '12px 8px',
+            minHeight: 'var(--touch-target)',
           }}
         >
           {t('quiz.preferChat')}

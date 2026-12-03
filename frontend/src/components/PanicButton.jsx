@@ -22,6 +22,7 @@ export default function PanicButton() {
   const [stage, setStage] = useState('pause')     // pause | coach | done
   const [coach, setCoach] = useState(null)
   const [closing, setClosing] = useState(null)
+  const [resolving, setResolving] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(10)
   const fabRef = useRef(null)
   const closeRef = useRef(null)
@@ -62,7 +63,9 @@ export default function PanicButton() {
     setOpen(true)
     setStage('pause')
     setSecondsLeft(10)
+    setCoach(null)
     setClosing(null)
+    setResolving(false)
     try {
       setAuthToken(await getToken())
       const res = await api.post('/coach/panic', {})
@@ -76,11 +79,16 @@ export default function PanicButton() {
   }
 
   async function resolve(choice) {
+    if (resolving) return
+    setResolving(true)
     try {
+      setAuthToken(await getToken())
       const res = await api.post('/coach/panic', { resolution: choice })
       setClosing(res.data.message)
     } catch {
       setClosing(t('panic.fallbackClosing'))
+    } finally {
+      setResolving(false)
     }
     setStage('done')
   }
@@ -90,6 +98,7 @@ export default function PanicButton() {
       {/* Floating panic button — left side, above the bottom nav */}
       <button
         ref={fabRef}
+        type="button"
         onClick={press}
         aria-label={t('panic.openLabel')}
         className={`fab fab-panic ${tucked ? "fab-tucked" : ""}`}
@@ -111,6 +120,7 @@ export default function PanicButton() {
             background: 'rgba(6,7,12,0.94)', backdropFilter: 'blur(6px)',
             display: 'flex', flexDirection: 'column', alignItems: 'center',
             justifyContent: 'center', padding: 24, textAlign: 'center',
+            overflowY: 'auto',
           }}
         >
           <button
@@ -141,7 +151,7 @@ export default function PanicButton() {
               <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8, maxWidth: 360, lineHeight: 1.6 }}>
                 {t('panic.pauseBody')}
               </p>
-              <button className="btn btn-ghost" style={{ marginTop: 24, fontSize: 13 }}
+              <button type="button" className="btn btn-ghost" style={{ marginTop: 24, fontSize: 13 }}
                       onClick={() => setStage('coach')}>
                 {t('panic.showNow')}
               </button>
@@ -176,10 +186,10 @@ export default function PanicButton() {
                 ))}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button className="btn btn-primary btn-full" onClick={() => resolve('held')}>
+                <button type="button" className="btn btn-primary btn-full" disabled={resolving} onClick={() => resolve('held')}>
                   {t('panic.stickToPlan')}
                 </button>
-                <button className="btn btn-ghost btn-full" onClick={() => resolve('still_worried')}>
+                <button type="button" className="btn btn-ghost btn-full" disabled={resolving} onClick={() => resolve('still_worried')}>
                   {t('panic.stillWorried')}
                 </button>
               </div>
@@ -189,7 +199,7 @@ export default function PanicButton() {
           {stage === 'done' && (
             <div style={{ maxWidth: 420 }}>
               <p style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 22 }}>{closing}</p>
-              <button className="btn btn-primary" onClick={close}>
+              <button type="button" className="btn btn-primary" onClick={close}>
                 {t('common.close')}
               </button>
             </div>

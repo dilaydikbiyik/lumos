@@ -1098,6 +1098,14 @@ _C: dict[str, dict[str, str]] = {
         "tr": "Nüfus verisi şu anda okunamadı.",
         "en": "Population data could not be read right now.",
         "de": "Bevölkerungsdaten konnten gerade nicht gelesen werden."},
+    "market.unknown": {
+        "tr": "Bu pazar desteklenmiyor.",
+        "en": "That market is not supported.",
+        "de": "Dieser Markt wird nicht unterstützt."},
+    "admin.unknownPlan": {
+        "tr": "Bu plan adı tanınmıyor.",
+        "en": "That plan name is not recognised.",
+        "de": "Dieser Tarifname ist nicht bekannt."},
 }
 
 
@@ -1130,6 +1138,10 @@ def _localised(value: Any, lang: str) -> Any:
     Integers and strings pass through unchanged.
     """
     if isinstance(value, float) and not isinstance(value, bool):
+        import math
+
+        if not math.isfinite(value):
+            return str(value)
         text = repr(round(value, 6)) if value != int(value) else f"{value:.1f}"
         if "e" in text:
             text = f"{value:.2f}"

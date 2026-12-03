@@ -79,8 +79,6 @@ def compare_rent_vs_buy(
         # Back out from rent so the two scenarios describe the same property
         home_price = (monthly_rent * 12) / assumptions.gross_rental_yield(market)
         estimated = True
-    # A down payment can't exceed the home's value
-    down_payment = min(down_payment, home_price)
 
     months = years * 12
     term_months = mortgage_term_years * 12
@@ -97,13 +95,18 @@ def compare_rent_vs_buy(
     # People think in "the money I have", not "the down payment after fees".
     # When they say the figure is all their cash, the fees come out of it —
     # which is exactly the surprise that derails first-time buyers.
-    cash_available = down_payment
+    # Cap against home_price (+ purchase_costs when cash covers both) AFTER
+    # computing purchase_costs so a cash buyer is not handed a phantom loan.
     if down_payment_includes_costs:
-        down_payment = max(down_payment - purchase_costs, 0.0)
-
-    # The renter did not spend that money, so they keep it invested. Either way
-    # both sides start from the same total outlay.
-    rent_portfolio_start = down_payment + purchase_costs
+        cash_available = min(max(down_payment, 0.0), home_price + purchase_costs)
+        down_payment = min(max(cash_available - purchase_costs, 0.0), home_price)
+        rent_portfolio_start = cash_available
+    else:
+        down_payment = min(max(down_payment, 0.0), home_price)
+        cash_available = down_payment
+        # The renter did not spend that money, so they keep it invested. Either
+        # way both sides start from the same total outlay.
+        rent_portfolio_start = down_payment + purchase_costs
 
     loan = max(home_price - down_payment, 0.0)
     installment = _mortgage_payment(loan, mortgage_m, term_months)

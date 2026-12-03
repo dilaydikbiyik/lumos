@@ -1,7 +1,7 @@
 # Lumos — Risk Register
 
 *End-to-end audit of failure-prone points, their blast radius, and current mitigations.*
-*Last reviewed: 2026-07-08. Severity: 🔴 breaks core flow · 🟡 degrades experience · 🟢 cosmetic.*
+*Last reviewed: 2026-12-03. Severity: 🔴 breaks core flow · 🟡 degrades experience · 🟢 cosmetic.*
 
 ## External data sources
 
@@ -27,11 +27,11 @@
 
 | # | Risk | Severity | Mitigation in place | Residual gap |
 |---|------|----------|--------------------|--------------|
-| 11 | **SQLite under concurrency** — single writer; fine for dev/demo | 🟡 | Async SQLAlchemy + short transactions; Alembic owns schema so Postgres swap is `DATABASE_URL` change | Not load-tested; move to Postgres before real multi-user traffic |
-| 12 | **Clerk outage / JWKS unreachable** | 🔴 | 5s timeout on JWKS fetch; clean 401/500 — no data leak | No JWKS cache → Clerk down = login down. Roadmap: cache JWKS keys with TTL |
-| 13 | **Quota race condition** — two simultaneous messages could both pass the counter check | 🟢 | Single-writer SQLite serializes in practice | On Postgres, switch `consume_quota` to an atomic UPDATE...RETURNING |
-| 14 | **create_all vs Alembic drift** (bit us once in dev) | 🟡 | `create_all` removed from lifespan; Alembic is the only schema authority; CI applies migrations to a fresh DB on every push | — |
-| 15 | **Secrets leakage** — an Anthropic key was exposed during development | 🟡 | Key rotation flagged to owner; `.env` gitignored; `detect-private-key` pre-commit hook | Rotation is manual; no secret scanning in CI yet (add gitleaks) |
+| 11 | **SQLite under concurrency** — single writer; fine for dev/demo | 🟡 | Async SQLAlchemy + `pool_pre_ping`/`pool_recycle` on Postgres + `.with_for_update()` on billing webhooks & admin role writes; Alembic owns schema | Move to Postgres before real multi-user traffic |
+| 12 | **Clerk outage / JWKS unreachable** | 🔴 | Per-loop `asyncio.Lock` JWKS cache (1h TTL) + parsed `PyJWKSet` + stale-cache fallback during Clerk outages + clean 503 if cold | Cold start during a Clerk outage still returns 503 until Clerk recovers |
+| 13 | **Quota race condition** — simultaneous messages passing counter check | 🟢 | Atomic SQL `UPDATE ... WHERE` in `consume_quota` with UTC date rollover | — |
+| 14 | **create_all vs Alembic drift** (bit us once in dev) | 🟡 | `create_all` removed from lifespan; Alembic is the only schema authority; CI and `scripts/check.sh` apply every migration to a fresh DB | — |
+| 15 | **Secrets leakage & billing/push abuse** | 🟡 | `.env` gitignored; `detect-private-key` hook; Web Push endpoint host allowlist (SSRF guard); production billing rejects sandbox/test-mode webhooks by default (`ALLOW_SANDBOX_BILLING=false`); non-root Docker user | Rotate keys manually if exposed; add gitleaks in CI |
 
 ## Product / correctness
 
@@ -42,8 +42,9 @@
 | 18 | **Manual real-estate valuations go stale** | 🟢 | "endekse göre tahmin" labeling; TCMB index drift shown at region level | Per-holding index-based revaluation is roadmap |
 | 19 | **Market pack content ages** (tax rules change) | 🟡 | Packs carry an explicit "confirm with a licensed local professional" disclaimer; content is data, not code — one-file updates | No review cadence; add a quarterly checklist |
 
-## Monitoring gaps (roadmap)
+## Monitoring status
 
-- No error aggregation (Sentry) — request-ID correlation exists, but log search is manual
-- `/health` checks liveness only; should also probe DB, cache write, EVDS freshness
-- No uptime monitoring until deployment (Render health checks planned)
+- **Sentry:** wired in `backend/main.py` (`send_default_pii=False`) and `UnhandledErrorMiddleware`; activates when `SENTRY_DSN` is set in Render.
+- **`/health`:** probes DB connectivity (returns HTTP 503 when degraded), configured AI keys, and cache status.
+- **Security headers:** pure-ASGI `SecurityHeadersMiddleware` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy` on all responses; Swagger `/docs` and `/openapi.json` are disabled in `production`.
+- **Remaining:** enable Render uptime alerts and enforce CSP (currently `Report-Only` in `vercel.json`).

@@ -50,7 +50,7 @@ export default function NewsDigest() {
           {t('news.title')}
         </h3>
         <span style={{
-          fontSize: 10, color: 'var(--firefly)', background: 'var(--firefly-dim)',
+          fontSize: 'var(--t-micro)', color: 'var(--firefly)', background: 'var(--firefly-dim)',
           padding: '2px 8px', borderRadius: 20, fontWeight: 600,
           marginLeft: 'auto',
         }}>
@@ -58,20 +58,23 @@ export default function NewsDigest() {
         </span>
       </div>
 
-      {/* Haber listesi */}
+      {/* News list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
         {items.map((item, i) => {
           const isExpanded = expanded === i
           return (
             <button
               key={i}
+              type="button"
+              aria-expanded={isExpanded}
               onClick={() => setExpanded(isExpanded ? null : i)}
               style={{
                 textAlign: 'left',
                 cursor: 'pointer',
                 padding: '12px 0',
-                borderTop: i > 0 ? '1px solid var(--border)' : 'none',
+                minHeight: 'var(--touch-target)',
                 background: 'none', border: 'none',
+                borderTop: i > 0 ? '1px solid var(--border)' : 'none',
                 color: 'var(--text)',
                 transition: 'all 0.2s ease',
                 width: '100%',

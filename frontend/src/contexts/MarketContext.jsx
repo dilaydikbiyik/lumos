@@ -22,7 +22,7 @@ import { readJSON, writeJSON } from '../utils/storage'
 const TR_FALLBACK = {
   code: 'TR', name: 'Türkiye', currency: 'TRY', currency_symbol: '₺',
   locale: 'tr-TR', live_inflation: true, live_housing_index: true,
-  regional_housing_breakdown: true, area_kind: 'province',
+  regional_housing_breakdown: true, live_population: true, area_kind: 'province',
   example_district: '', example_locality: '',
   example_ticker: '', example_asset_name: '',
   inflation_pct: 40,

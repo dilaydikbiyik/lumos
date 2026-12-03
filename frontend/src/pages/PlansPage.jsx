@@ -4,6 +4,7 @@ import { useAuth } from '@clerk/clerk-react'
 import { useTranslation } from 'react-i18next'
 import AppHeader from '../components/AppHeader'
 import api, { extractErrorMessage } from '../utils/api'
+import { shortDate } from '../utils/format'
 import { isNativeApp } from '../utils/platform'
 import {
   buyNative, configurePurchases, nativePackages, nativePurchasesAvailable, restoreNative,
@@ -33,39 +34,57 @@ export default function PlansPage() {
   const [packages, setPackages] = useState({})
   const [busy, setBusy] = useState(null)
   const [error, setError] = useState(null)
+  const [pollDone, setPollDone] = useState(false)
   const native = isNativeApp()
   const justPaid = params.get('paid') === '1'
 
   const loadMine = useCallback(() =>
     api.get('/billing/me')
-      .then(res => { setMine(res.data); setMineFailed(false) })
-      .catch(() => setMineFailed(true)), [])
+      .then(res => { setMine(res.data); setMineFailed(false); return res.data })
+      .catch(() => { setMineFailed(true); return null }), [])
 
-  useEffect(() => {
+  const loadPlans = useCallback(() =>
     api.get('/billing/plans').then(res => {
+      setError(null)
       setPlans(res.data.plans)
       setWebCheckout(Boolean(res.data.web_checkout))
-    }).catch(() => setError(t('plans.loadError')))
+    }).catch(() => setError(t('plans.loadError'))), [t])
+
+  useEffect(() => {
+    loadPlans()
     loadMine()
-  }, [loadMine, t])
+  }, [loadPlans, loadMine])
 
   // Back from a checkout: the store's webhook may land a few seconds after
-  // the reader does, so the plan is read again a few times.
+  // the reader does, so the plan is read again a few times, stopping as soon
+  // as the upgrade appears (and offering a manual Refresh if it is still slow).
   useEffect(() => {
-    if (!justPaid) return
+    if (!justPaid || (mine?.plan && mine.plan !== 'free')) return
     let tries = 0
-    const timer = setInterval(() => {
+    let active = true
+    const timer = setInterval(async () => {
       tries += 1
-      loadMine()
-      if (tries >= 6) clearInterval(timer)
+      const latest = await loadMine()
+      if (!active) return
+      if (latest?.plan && latest.plan !== 'free') {
+        clearInterval(timer)
+        return
+      }
+      if (tries >= 6) {
+        clearInterval(timer)
+        setPollDone(true)
+      }
     }, 3000)
-    return () => clearInterval(timer)
-  }, [justPaid, loadMine])
+    return () => { active = false; clearInterval(timer) }
+  }, [justPaid, mine?.plan, loadMine])
 
   useEffect(() => {
     if (!nativePurchasesAvailable() || !userId) return
-    configurePurchases(userId).then(nativePackages).then(setPackages)
-      .catch(() => setError(t('plans.storeError')))
+    let cancelled = false
+    configurePurchases(userId).then(nativePackages).then(pkgs => {
+      if (!cancelled) setPackages(pkgs)
+    }).catch(() => { if (!cancelled) setError(t('plans.storeError')) })
+    return () => { cancelled = true }
   }, [userId, t])
 
   async function buy(plan) {
@@ -77,6 +96,7 @@ export default function PlansPage() {
         await loadMine()
       } else {
         const res = await api.post('/billing/checkout', { plan })
+        if (!res.data?.url) throw new Error('missing checkout url')
         window.location.assign(res.data.url)
         return
       }
@@ -89,6 +109,7 @@ export default function PlansPage() {
 
   async function restore() {
     setBusy('restore')
+    setError(null)
     try { await restoreNative(); await loadMine() } catch { setError(t('plans.storeError')) }
     setBusy(null)
   }
@@ -127,9 +148,31 @@ export default function PlansPage() {
           <p style={{ fontSize: 13, marginTop: 4 }}>{t('plans.sameAdvice')}</p>
         </div>
 
-        {justPaid && <div className="card" role="status" style={{ fontSize: 13 }}>{t('plans.thanks')}</div>}
-        {error && <p role="alert" style={{ fontSize: 13, color: 'var(--red)' }}>{error}</p>}
-        {!plans && !error && <div className="spinner" style={{ margin: '24px auto' }} />}
+        {justPaid && (
+          <div className="card" role="status" style={{ fontSize: 13 }}>
+            <p style={{ margin: 0 }}>{t('plans.thanks')}</p>
+            {pollDone && current === 'free' && (
+              <button type="button" className="btn btn-ghost btn-full" style={{ marginTop: 10 }} onClick={loadMine}>
+                {t('common.tryAgain')}
+              </button>
+            )}
+          </div>
+        )}
+        {error && (
+          <div className="card" role="alert" style={{ fontSize: 13 }}>
+            <p style={{ margin: 0, color: 'var(--red)' }}>{error}</p>
+            {!plans && (
+              <button type="button" className="btn btn-ghost btn-full" style={{ marginTop: 10 }} onClick={loadPlans}>
+                {t('common.tryAgain')}
+              </button>
+            )}
+          </div>
+        )}
+        {!plans && !error && (
+          <div role="status" aria-label={t('common.loading')} style={{ textAlign: 'center', margin: '24px auto' }}>
+            <span className="spinner" />
+          </div>
+        )}
         {mineFailed && !mine && (
           <div className="card" role="alert" style={{ fontSize: 13 }}>
             <p style={{ margin: '0 0 10px' }}>{t('plans.mineError')}</p>
@@ -154,12 +197,12 @@ export default function PlansPage() {
             {current === p.plan ? (
               <p style={{ fontSize: 12.5, marginTop: 10, fontWeight: 600 }}>
                 {t('plans.current')}
-                {mine?.ends_at && ` · ${t('plans.endsAt', { date: new Date(mine.ends_at).toLocaleDateString(i18n.language) })}`}
+                {mine?.ends_at && ` · ${t('plans.endsAt', { date: shortDate(mine.ends_at) })}`}
               </p>
             ) : canBuy(p.plan) && (
-              <button type="button" className="btn btn-primary btn-full" style={{ marginTop: 10, minHeight: 44 }}
+              <button type="button" className="btn btn-primary btn-full" style={{ marginTop: 10 }}
                       disabled={busy !== null} onClick={() => buy(p.plan)}>
-                {busy === p.plan ? <span className="spinner" style={{ width: 16, height: 16 }} /> : t('plans.choose')}
+                {busy === p.plan ? <span className="spinner" role="status" aria-label={t('common.loading')} style={{ width: 16, height: 16 }} /> : t('plans.choose')}
               </button>
             )}
           </div>
@@ -176,8 +219,7 @@ export default function PlansPage() {
           <p style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>{t('plans.manageApple')}</p>
         )}
         {nativePurchasesAvailable() && (
-          <button type="button" className="btn btn-ghost" disabled={busy !== null} onClick={restore}
-                  style={{ minHeight: 44 }}>
+          <button type="button" className="btn btn-ghost" disabled={busy !== null} onClick={restore}>
             {t('plans.restore')}
           </button>
         )}
@@ -185,9 +227,11 @@ export default function PlansPage() {
           <p style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>{t('plans.soon')}</p>
         )}
 
-        <p style={{ fontSize: 11.5, color: 'var(--text-dim)', lineHeight: 1.6 }}>
+        <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', lineHeight: 1.6 }}>
           {t(native ? 'plans.renewalApple' : 'plans.renewalWeb')}{' '}
-          <Link to="/terms">{t('plans.terms')}</Link> · <Link to="/privacy">{t('plans.privacy')}</Link>
+          <Link to="/terms" style={{ padding: '12px 4px', display: 'inline-block' }}>{t('plans.terms')}</Link>
+          {' · '}
+          <Link to="/privacy" style={{ padding: '12px 4px', display: 'inline-block' }}>{t('plans.privacy')}</Link>
         </p>
       </div>
     </div>

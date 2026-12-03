@@ -38,6 +38,7 @@ function Layer({ title, hint, open, onToggle, children }) {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: open ? 16 : 0 }}>
       <button
+        type="button"
         onClick={onToggle}
         aria-expanded={open}
         style={{
@@ -52,7 +53,7 @@ function Layer({ title, hint, open, onToggle, children }) {
           <div style={{ fontSize: 'var(--t-lead)', fontWeight: 700, marginBottom: 2 }}>{title}</div>
           <div style={{ fontSize: 'var(--t-micro)', color: 'var(--text-muted)', lineHeight: 1.5 }}>{hint}</div>
         </div>
-        <span style={{
+        <span aria-hidden="true" style={{
           color: 'var(--firefly)', fontSize: 18, flexShrink: 0,
           transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease',
         }}>⌄</span>
@@ -74,13 +75,19 @@ export default function RecommendPage() {
   // dashboard invitation. Building them a stock portfolio anyway would
   // overrule the answer the app asked them for.
   const [realEstateOnly, setRealEstateOnly] = useState(false)
+  const [pathChecked, setPathChecked] = useState(false)
   const [overrode, setOverrode] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     getMe()
-      .then(res => { if (!cancelled) setRealEstateOnly(res.data.investment_path === 'real_estate') })
-      .catch(() => { /* showing the portfolio is the safe default */ })
+      .then(res => {
+        if (!cancelled) {
+          setRealEstateOnly(res.data.investment_path === 'real_estate')
+          setPathChecked(true)
+        }
+      })
+      .catch(() => { if (!cancelled) setPathChecked(true) })
     return () => { cancelled = true }
   }, [])
 
@@ -90,6 +97,7 @@ export default function RecommendPage() {
   const [loadFailed, setLoadFailed] = useState(false)
 
   function load() {
+    if (!pathChecked || (realEstateOnly && !overrode)) return undefined
     if (profileState?.risk_score && profileState?.answers?.budget) {
       recommend(profileState.risk_score, profileState.answers.budget)
       return undefined
@@ -115,7 +123,7 @@ export default function RecommendPage() {
   }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, [profileState?.risk_score, profileState?.answers?.budget])
+  useEffect(load, [pathChecked, realEstateOnly, overrode, profileState?.risk_score, profileState?.answers?.budget])
 
   // Fetched here, not in each card: the section is collapsed and only mounts
   // its cards when opened, so this is the only place that can count what
@@ -295,7 +303,11 @@ export default function RecommendPage() {
           <TimeMachine allocations={portfolio.allocations} budget={portfolio.budget} />
           <FutureScenarios allocations={portfolio.allocations} budget={portfolio.budget} />
           {/* The reader's total: the what-if rebuilds the plan, reserve and all. */}
-          <WhatIfAssistant riskScore={portfolio.risk_score} budget={portfolio.metadata?.plan?.total_budget ?? portfolio.budget} />
+          <WhatIfAssistant
+            riskScore={portfolio.risk_score}
+            budget={portfolio.metadata?.plan?.total_budget ?? portfolio.budget}
+            allocations={portfolio.allocations}
+          />
         </Layer>
 
         {/* "How do I actually buy this?" — reference material, fine to fold away */}

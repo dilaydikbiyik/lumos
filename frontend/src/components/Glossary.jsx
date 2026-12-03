@@ -76,14 +76,17 @@ export default function Glossary({ onClose }) {
             aria-label={t('common.close')}
             style={{
               background: 'none', border: 'none', color: 'var(--text-dim)',
-              cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: 4,
+              cursor: 'pointer', fontSize: 18, lineHeight: 1, borderRadius: 10,
+              width: 'var(--touch-target)', height: 'var(--touch-target)',
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              margin: '-10px -12px -10px 0', flexShrink: 0,
             }}
           >
             ✕
           </button>
         )}
       </div>
-      <p style={{ fontSize: 13, opacity: 0.8, marginTop: 0 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
         {t('glossaryPage.subtitle')}
       </p>
 
@@ -97,7 +100,7 @@ export default function Glossary({ onClose }) {
       />
 
       {shown.length === 0 ? (
-        <p style={{ fontSize: 13, opacity: 0.7 }}>
+        <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>
           {t('glossaryPage.noMatch', { query: query.trim() })}
         </p>
       ) : (
@@ -108,7 +111,7 @@ export default function Glossary({ onClose }) {
               borderBottom: '1px solid var(--border)',
             }}>
               <dt style={{ fontWeight: 600, color: 'var(--firefly)' }}>{entry.label}</dt>
-              <dd style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.6, opacity: 0.9 }}>
+              <dd style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.6, color: 'var(--text-muted)' }}>
                 {entry.text}
               </dd>
             </div>

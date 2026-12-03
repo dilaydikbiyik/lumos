@@ -106,15 +106,17 @@ function NavSurfaces() {
         <div className="sidebar-logo">
           <LumosLogo />
         </div>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <nav aria-label="Primary" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {sidebarItems.map(item => {
             const active = pathname === item.path
             return (
               <button
                 key={item.path}
+                type="button"
                 className={`sidebar-item${active ? ' active' : ''}`}
                 onClick={() => navigate(item.path)}
                 aria-label={t(item.label)}
+                aria-current={active ? 'page' : undefined}
               >
                 {icons[item.icon](active)}
                 <span>{t(item.label)}</span>
@@ -137,15 +139,17 @@ function NavSurfaces() {
       </aside>
 
       {/* Mobile: bottom bar */}
-      <nav className="bottom-nav">
+      <nav className="bottom-nav" aria-label="Primary">
         {items.map(item => {
           const active = pathname === item.path
           return (
             <button
               key={item.path}
+              type="button"
               className={`bottom-nav-item${active ? ' active' : ''}`}
               onClick={() => navigate(item.path)}
               aria-label={t(item.label)}
+              aria-current={active ? 'page' : undefined}
             >
               {icons[item.icon](active)}
               <span>{t(item.label)}</span>

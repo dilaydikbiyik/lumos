@@ -23,21 +23,22 @@ export default function RealEstatePathNotice({ onShowAnyway }) {
       <h3 style={{ margin: '0 0 6px', fontSize: '1rem' }}>
         🏘️ {t('realEstatePath.title')}
       </h3>
-      <p style={{ fontSize: 13, lineHeight: 1.7, opacity: 0.85, marginTop: 0 }}>
+      <p style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text-muted)', marginTop: 0 }}>
         {t('realEstatePath.body')}
       </p>
 
-      <button className="btn btn-primary btn-full" onClick={() => navigate('/explore')}>
+      <button type="button" className="btn btn-primary btn-full" onClick={() => navigate('/explore')}>
         {t('realEstatePath.toExplore')}
       </button>
       <button
+        type="button"
         className="btn btn-ghost btn-full"
         style={{ marginTop: 8 }}
         onClick={onShowAnyway}
       >
         {t('realEstatePath.showAnyway')}
       </button>
-      <p style={{ fontSize: 12, opacity: 0.6, margin: '10px 0 0', textAlign: 'center' }}>
+      <p style={{ fontSize: 12, color: 'var(--text-dim)', margin: '10px 0 0', textAlign: 'center' }}>
         {t('realEstatePath.changePath')}
       </p>
     </div>

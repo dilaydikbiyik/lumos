@@ -42,10 +42,57 @@ logger = logging.getLogger("lumos.push")
 # The push services' way of saying "this browser is gone for good".
 _GONE_STATUSES = {404, 410}
 
+# Known browser Web Push service host suffixes. Accepting arbitrary URLs as
+# push endpoints lets any signed-in user turn the server into a blind SSRF
+# client against internal services or metadata endpoints.
+ALLOWED_PUSH_HOST_SUFFIXES = (
+    "fcm.googleapis.com",
+    "android.googleapis.com",
+    "updates.push.services.mozilla.com",
+    "push.services.mozilla.com",
+    "web.push.apple.com",
+    "notify.windows.com",
+    "push.samsungosp.com",
+)
+
+
+def is_valid_push_endpoint(endpoint: str) -> bool:
+    """True only for https:// endpoints on known browser push services."""
+    import ipaddress
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(endpoint)
+    except ValueError:
+        return False
+    if parsed.scheme != "https":
+        return False
+    if parsed.username or parsed.password:
+        return False
+    if parsed.port not in (None, 443):
+        return False
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if not host:
+        return False
+    # Reject raw IP addresses (v4/v6 loopback, private, link-local, etc.)
+    try:
+        ipaddress.ip_address(host)
+        return False
+    except ValueError:
+        pass
+    return any(
+        host == suffix or host.endswith(f".{suffix}")
+        for suffix in ALLOWED_PUSH_HOST_SUFFIXES
+    )
+
 
 def is_configured() -> bool:
     """Whether this deployment can send at all."""
-    return bool(settings.VAPID_PRIVATE_KEY and settings.VAPID_SUBJECT)
+    return bool(
+        settings.VAPID_PUBLIC_KEY
+        and settings.VAPID_PRIVATE_KEY
+        and settings.VAPID_SUBJECT
+    )
 
 
 def public_key() -> Optional[str]:
@@ -53,16 +100,22 @@ def public_key() -> Optional[str]:
     return settings.VAPID_PUBLIC_KEY or None
 
 
-def _send_one(subscription: PushSubscription, payload: dict) -> Optional[int]:
+def _send_one(subscription: PushSubscription, payload: dict) -> str:
     """
-    Push to one browser. Returns the HTTP status when the subscription is
-    gone and should be retired, or None when there is nothing to do.
+    Push to one browser. Returns one of:
+      * "sent"  — push service accepted the message
+      * "gone"  — push service answered 404/410; retire this subscription
+      * "error" — transient failure; do not retire and do not count as sent
 
     Synchronous on purpose: pywebpush uses `requests`, so the caller runs
     this in a thread rather than pretending it is async and blocking the
     event loop for every subscriber in turn.
     """
     from pywebpush import WebPushException, webpush
+
+    if not is_valid_push_endpoint(subscription.endpoint):
+        logger.warning("refusing push to disallowed endpoint host")
+        return "gone"
 
     try:
         webpush(
@@ -79,30 +132,32 @@ def _send_one(subscription: PushSubscription, payload: dict) -> Optional[int]:
             # stale alarm is worse than a missed one.
             ttl=3600,
         )
-        return None
+        return "sent"
     except WebPushException as exc:
         status = getattr(getattr(exc, "response", None), "status_code", None)
         if status in _GONE_STATUSES:
             # Not an error worth alarm: this is the normal end of a browser's
             # life. Logged at info so a cleared cache does not read as a fault.
             logger.info("subscription gone (%s) — retiring", status)
-            return status
+            return "gone"
         logger.warning("push failed (%s): %s", status, exc)
-        return None
+        return "error"
     except Exception:
         # Never let one subscriber's failure reach the caller: the caller is
         # usually a market event handler serving everybody at once.
         logger.exception("push raised unexpectedly")
-        return None
+        return "error"
 
 
 async def send_to_user(
     db: AsyncSession, user_id: int, *, title: str = "", body: str = "",
     url: str = "/", tag: str = "lumos", localize=None,
+    subscriptions: Optional[list[PushSubscription]] = None,
 ) -> int:
     """
-    Notify every live browser this user has installed. Returns how many
-    were actually sent.
+    Notify live browsers this user has installed (or a pre-filtered subset
+    when `subscriptions` is supplied, e.g. outside the cooldown window).
+    Returns how many were actually sent.
 
     Retired subscriptions are marked rather than deleted, so the row still
     says this reader once granted permission — which is the difference
@@ -114,12 +169,15 @@ async def send_to_user(
 
     import asyncio
 
-    rows = (await db.execute(
-        select(PushSubscription).where(
-            PushSubscription.user_id == user_id,
-            PushSubscription.failed_at.is_(None),
-        )
-    )).scalars().all()
+    if subscriptions is None:
+        rows = (await db.execute(
+            select(PushSubscription).where(
+                PushSubscription.user_id == user_id,
+                PushSubscription.failed_at.is_(None),
+            )
+        )).scalars().all()
+    else:
+        rows = [s for s in subscriptions if s.failed_at is None]
     if not rows:
         return 0
 
@@ -132,10 +190,10 @@ async def send_to_user(
         if localize is not None:
             title, body = localize(sub.lang)
         payload = {"title": title, "body": body, "url": url, "tag": tag}
-        gone = await asyncio.to_thread(_send_one, sub, payload)
-        if gone:
+        outcome = await asyncio.to_thread(_send_one, sub, payload)
+        if outcome == "gone":
             retire.append(sub.id)
-        else:
+        elif outcome == "sent":
             sent += 1
 
     if retire:

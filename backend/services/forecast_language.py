@@ -43,7 +43,7 @@ _MARKERS = {
         r"öngör", r"hedef fiyat", r"projeksiyon",
         # Definite future claims about direction.
         r"yükselecek", r"düşecek", r"artacak", r"azalacak", r"gerileyecek",
-        r"çıkacak", r"inecek",
+        r"çıkacak", r"\binecek",
     ),
     "en": (
         r"expected to", r"analysts expect", r"forecast", r"projected",
@@ -52,7 +52,7 @@ _MARKERS = {
         r"set to rise", r"set to fall", r"poised to",
     ),
     "de": (
-        r"erwartet", r"erwartung", r"prognose", r"voraussichtlich",
+        r"\berwartet", r"\berwartung", r"prognose", r"voraussichtlich",
         r"dürfte", r"kursziel", r"aussichten für",
         r"wird steigen", r"wird fallen", r"wird sinken", r"wird klettern",
     ),
@@ -83,9 +83,9 @@ _ALL = re.compile(
 # forecast. A rule that deletes the sentence "this is not a forecast" for
 # containing the word "forecast" is worse than no rule.
 _NEGATORS_BEFORE = (
-    r"kimse", r"hiç kimse", r"değil", r"yok",
-    r"not", r"no one", r"nobody", r"cannot", r"can't", r"never", r"n't",
-    r"kein", r"keine", r"nicht", r"niemand",
+    r"\bkimse\b", r"\bhiç kimse\b", r"\bdeğil\b", r"\byok\b",
+    r"\bnot\b", r"\bno one\b", r"\bnobody\b", r"\bcannot\b", r"\bcan't\b", r"\bnever\b", r"n't\b",
+    r"\bkein\b", r"\bkeine\b", r"\bnicht\b", r"\bniemand\b",
 )
 _NEG_BEFORE_RE = re.compile("|".join(_NEGATORS_BEFORE), re.IGNORECASE)
 

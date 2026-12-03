@@ -91,6 +91,7 @@ async def get_profile(
     # so the score matches the quiz-time score exactly (consistency = trust).
     answers = RiskProfileAnswers(
         budget=user.budget,
+        monthly_contribution=user.monthly_contribution,
         time_horizon=user.time_horizon,
         loss_tolerance=user.loss_tolerance,
         goal=user.goal,

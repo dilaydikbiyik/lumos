@@ -57,18 +57,22 @@ self.addEventListener('fetch', event => {
           // whose hash survives several deploys (the vendor chunk, a locale)
           // would otherwise be the first one evicted while still current.
           const again = hit.clone()
-          caches.open(CACHE).then(c => c.put(event.request, again)).catch(() => {})
+          event.waitUntil(
+            caches.open(CACHE).then(c => c.put(event.request, again)).catch(() => {})
+          )
           return hit
         }
         return fetch(event.request).then(res => {
-        if (res.ok) {
-          const copy = res.clone()
-          caches.open(CACHE)
-            .then(c => c.put(event.request, copy).then(() => trimAssets(c)))
-            .catch(() => {})
-        }
-        return res
-      })
+          if (res.ok) {
+            const copy = res.clone()
+            event.waitUntil(
+              caches.open(CACHE)
+                .then(c => c.put(event.request, copy).then(() => trimAssets(c)))
+                .catch(() => {})
+            )
+          }
+          return res
+        })
       })
     )
     return
@@ -84,7 +88,9 @@ self.addEventListener('fetch', event => {
       .then(res => {
         if (res.ok) {
           const copy = res.clone()
-          caches.open(CACHE).then(c => c.put(event.request, copy)).catch(() => {})
+          event.waitUntil(
+            caches.open(CACHE).then(c => c.put(event.request, copy)).catch(() => {})
+          )
         }
         return res
       })
@@ -142,13 +148,19 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close()
-  const target = event.notification.data?.url || '/'
+  const raw = event.notification.data?.url
+  const target = typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')
+    ? raw
+    : '/'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       .then(list => {
         // Reuse an open tab rather than stacking another copy of the app.
         for (const client of list) {
-          if ('focus' in client) { client.navigate(target); return client.focus() }
+          if ('focus' in client) {
+            return ('navigate' in client ? client.navigate(target).catch(() => {}) : Promise.resolve())
+              .then(() => client.focus())
+          }
         }
         return self.clients.openWindow(target)
       })

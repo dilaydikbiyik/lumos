@@ -30,14 +30,14 @@ export default function ReitCard({ explanation, allocations = [] }) {
             <div style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: explanation ? 12 : 0 }}>
               <Icon name="chart" size={14} />{' '}
               {reits.map((a, i) => (
-                <span key={a.ticker}>{i > 0 && ' · '}<strong>{a.ticker}</strong> ({a.name})</span>
+                <span key={a.ticker}>{i > 0 && ' · '}<strong>{a.name}</strong> ({a.ticker})</span>
               ))}
             </div>
           )}
           {explanation && (
             <div style={{
               fontSize: 13, color: 'var(--text)', lineHeight: 1.65,
-              borderLeft: `3px solid ${REIT}`, paddingLeft: 12,
+              borderLeft: `3px solid ${REIT}`,
               background: withAlpha(REIT, 6), padding: '10px 12px',
               borderRadius: '0 var(--radius-xs) var(--radius-xs) 0',
             }}>

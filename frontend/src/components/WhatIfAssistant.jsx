@@ -10,15 +10,19 @@ const SUGGESTION_KEYS = ['whatIf.sug1', 'whatIf.sug2', 'whatIf.sug3']
  * "What if?" assistant — tool-use: the AI never invents the math; it calls
  * the real portfolio engine twice (before/after) and only narrates the diff.
  */
-export default function WhatIfAssistant({ riskScore, budget }) {
+export default function WhatIfAssistant({ riskScore, budget, allocations = [] }) {
   const { t } = useTranslation()
   const { money, unit } = useMarket()
   const [question, setQuestion] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const nameByTicker = Object.fromEntries(
+    allocations.filter(a => a?.ticker && a?.name).map(a => [a.ticker, a.name])
+  )
 
   async function ask(q) {
+    if (loading) return
     const text = q || question
     if (!text.trim()) return
     setLoading(true)
@@ -40,7 +44,7 @@ export default function WhatIfAssistant({ riskScore, budget }) {
   return (
     <div className="card">
       <h3 style={{ marginBottom: 4 }}>{t('whatIf.title')}</h3>
-      <p style={{ fontSize: 13, opacity: 0.8, marginBottom: 12 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
         {t('whatIf.subtitle')}
       </p>
 
@@ -52,9 +56,9 @@ export default function WhatIfAssistant({ riskScore, budget }) {
           placeholder={t('whatIf.placeholder', { unit })}
           value={question}
           onChange={e => setQuestion(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && ask()}
+          onKeyDown={e => { if (e.key === 'Enter' && !loading) ask() }}
         />
-        <button className="btn btn-primary" onClick={() => ask()} disabled={loading}>
+        <button type="button" className="btn btn-primary" onClick={() => ask()} disabled={loading}>
           {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : t('whatIf.ask')}
         </button>
       </div>
@@ -62,7 +66,7 @@ export default function WhatIfAssistant({ riskScore, budget }) {
       {!result && !loading && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {SUGGESTION_KEYS.map(k => (
-            <button key={k} className="btn btn-ghost" style={{ fontSize: 12 }} onClick={() => ask(t(k, { unit }))}>
+            <button key={k} type="button" className="btn btn-ghost" style={{ fontSize: 12 }} onClick={() => ask(t(k, { unit }))}>
               {t(k, { unit })}
             </button>
           ))}
@@ -73,7 +77,7 @@ export default function WhatIfAssistant({ riskScore, budget }) {
 
       <div aria-live="polite">
         {result && !result.understood && (
-          <p style={{ fontSize: 13, opacity: 0.8 }}>
+          <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>
             {t('whatIf.notUnderstood', { unit })}
           </p>
         )}
@@ -82,17 +86,17 @@ export default function WhatIfAssistant({ riskScore, budget }) {
           <>
             <p style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 10 }}>{result.answer}</p>
             {result.diff.allocation_changes.length > 0 && (
-              <div style={{ fontSize: 12, opacity: 0.8 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 {result.diff.allocation_changes.slice(0, 4).map(c => (
-                  <div key={c.ticker} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                    <span>{c.ticker}</span>
-                    <span>{percent(c.before_pct)} → {percent(c.after_pct)}</span>
+                  <div key={c.ticker} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '3px 0' }}>
+                    <span>{nameByTicker[c.ticker] ? `${nameByTicker[c.ticker]} (${c.ticker})` : c.ticker}</span>
+                    <span className="num">{percent(c.before_pct)} → {percent(c.after_pct)}</span>
                   </div>
                 ))}
               </div>
             )}
-            <p style={{ fontSize: 11, opacity: 0.55, marginTop: 8 }}>
-              {money(result.diff.before_budget)} → {money(result.diff.after_budget)} ·
+            <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 8 }}>
+              {money(result.diff.before_budget)} → {money(result.diff.after_budget)} ·{' '}
               {t('whatIf.risk')} {result.diff.before_risk_score} → {result.diff.after_risk_score}
             </p>
           </>

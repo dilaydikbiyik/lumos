@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth, useClerk } from '@clerk/clerk-react'
 import { Link } from 'react-router-dom'
-import api from '../utils/api'
+import api, { extractErrorMessage } from '../utils/api'
 import { confirmationMatches } from '../utils/confirmation'
 
 /**
@@ -25,9 +25,17 @@ export default function DeleteAccount({ compact = false }) {
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  // Post-delete notices (partial identity delete or active App Store sub)
+  // shown in-app instead of stacked window.alert dialogs (ui-audit 6.11).
+  const [notices, setNotices] = useState(null)
 
   const phrase = t('account.confirmWord')
   const armed = confirmationMatches(typed, phrase, i18n.language)
+
+  async function finishSignOut() {
+    try { window.localStorage.clear() } catch { /* private mode */ }
+    await signOut({ redirectUrl: '/' })
+  }
 
   async function remove() {
     setBusy(true)
@@ -36,17 +44,20 @@ export default function DeleteAccount({ compact = false }) {
       const { data } = await api.delete('/users/me', {
         data: { confirm_user_id: userId },
       })
+      const postNotices = []
       // The server tells us whether the login went too. If it didn't, say so
       // on the way out rather than letting them discover it at next sign-in.
-      if (!data?.identity_deleted) window.alert(data?.message || t('account.partial'))
+      if (!data?.identity_deleted) postNotices.push(data?.message || t('account.partial'))
       // Apple bills an App Store subscription; only the reader can stop it.
-      if (data?.app_store_subscription) window.alert(t('account.appStoreStillActive'))
-      // Local caches are keyed per user, but a shared device should not keep
-      // a departed account's numbers on screen for the next person.
-      try { window.localStorage.clear() } catch { /* private mode */ }
-      await signOut({ redirectUrl: '/' })
+      if (data?.app_store_subscription) postNotices.push(t('account.appStoreStillActive'))
+      if (postNotices.length > 0) {
+        setNotices(postNotices)
+        setBusy(false)
+        return
+      }
+      await finishSignOut()
     } catch (e) {
-      setError(e?.response?.data?.detail || t('account.failed'))
+      setError(extractErrorMessage(e, t('account.failed')))
       setBusy(false)
     }
   }
@@ -58,25 +69,41 @@ export default function DeleteAccount({ compact = false }) {
         marginTop: '2.5rem', padding: '1rem',
         border: '1px solid var(--border)', borderRadius: 12,
       }}>
-      {!open ? (
+      {notices ? (
+        <div role="alert" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--text)' }}>
+            {t('account.deleteTitle')}
+          </h3>
+          {notices.map((msg, i) => (
+            <p key={i} style={{ fontSize: 13, lineHeight: 1.65, margin: 0, color: 'var(--text-muted)' }}>
+              {msg}
+            </p>
+          ))}
+          <button type="button" className="btn btn-primary btn-full" onClick={finishSignOut}>
+            {t('common.continue')}
+          </button>
+        </div>
+      ) : !open ? (
         <button
+          type="button"
           className={compact ? undefined : 'btn btn-ghost btn-full'}
           style={compact
-            // Quiet while onboarding is on screen: still reachable, no longer
-            // competing with question one for a nervous reader's attention.
+            // Quiet while onboarding is on screen: still reachable with a
+            // full 48px touch target, no longer competing with question one.
             ? {
-              background: 'none', border: 'none', padding: 0, font: 'inherit',
+              background: 'none', border: 'none', padding: '14px 12px',
+              minHeight: 'var(--touch-target)', font: 'inherit',
               fontSize: 12, color: 'var(--text-dim)', cursor: 'pointer',
               textDecoration: 'underline', textUnderlineOffset: 3,
             }
-            : { color: 'var(--red, #f87171)' }}
+            : { color: 'var(--red)' }}
           onClick={() => setOpen(true)}
         >
           {t('account.deleteTitle')}
         </button>
       ) : (
         <>
-          <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem', color: 'var(--red, #f87171)' }}>
+          <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem', color: 'var(--red)' }}>
             {t('account.deleteTitle')}
           </h3>
           <p style={{ fontSize: 13, lineHeight: 1.65, marginTop: 0 }}>
@@ -92,6 +119,8 @@ export default function DeleteAccount({ compact = false }) {
           <label style={{ display: 'block', fontSize: 13, marginTop: '0.75rem' }}>
             {t('account.confirmPrompt', { word: phrase })}
             <input
+              className="input"
+              autoFocus
               value={typed}
               onChange={e => setTyped(e.target.value)}
               aria-label={t('account.confirmPrompt', { word: phrase })}
@@ -101,11 +130,12 @@ export default function DeleteAccount({ compact = false }) {
           </label>
 
           {error && (
-            <p role="alert" style={{ color: 'var(--red, #f87171)', fontSize: 13 }}>{error}</p>
+            <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
           )}
 
           <div style={{ display: 'flex', gap: 8, marginTop: '0.9rem' }}>
             <button
+              type="button"
               className="btn btn-ghost"
               style={{ flex: 1 }}
               onClick={() => { setOpen(false); setTyped(''); setError(null) }}
@@ -114,14 +144,15 @@ export default function DeleteAccount({ compact = false }) {
               {t('common.cancel')}
             </button>
             <button
+              type="button"
               className="btn btn-primary"
               // A destructive button that looks clickable while it is not is a
               // small cruelty: the user presses it, nothing happens, and they
               // cannot tell whether it failed or they mistyped.
               style={{
                 flex: 1,
-                background: 'var(--red, #f87171)',
-                borderColor: 'var(--red, #f87171)',
+                background: 'var(--red)',
+                borderColor: 'var(--red)',
                 opacity: armed && !busy ? 1 : 0.45,
                 cursor: armed && !busy ? 'pointer' : 'not-allowed',
               }}

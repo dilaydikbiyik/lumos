@@ -31,13 +31,13 @@ export default function RoleAlternatives({ role, ticker }) {
             padding: '8px 10px', borderRadius: 8, fontSize: 12, lineHeight: 1.55,
             background: r.ticker === ticker ? 'var(--firefly-dim)' : 'var(--bg-input)',
           }}>
-            <strong>{r.name}</strong> <span style={{ opacity: 0.7 }}>({r.ticker})</span>
+            <strong>{r.name}</strong> <span style={{ color: 'var(--text-dim)' }}>({r.ticker})</span>
             {r.ticker === ticker && (
-              <span style={{ marginLeft: 6, fontSize: 11, color: 'var(--firefly)' }}>
+              <span style={{ marginLeft: 6, fontSize: 'var(--t-micro)', color: 'var(--firefly)' }}>
                 · {t('rationale.inPortfolio')}
               </span>
             )}
-            <div style={{ opacity: 0.8 }}>{r.holds}</div>
+            <div style={{ color: 'var(--text-muted)' }}>{r.holds}</div>
             {r.volatility_pct != null && (
               <div className="num" style={{ marginTop: 2, color: 'var(--text-dim)' }}>
                 {t('rationale.altFacts', {

@@ -24,8 +24,9 @@ if (backend) {
   fetch(`${backend.replace(/\/+$/, '')}/api/v1/health`).catch(() => {})
 }
 
-// PWA: register service worker (production builds only — dev uses HMR)
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// PWA: register service worker (production web builds only — dev uses HMR,
+// and the native Capacitor shell already bundles dist/ locally).
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isNativeApp()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {})
   })
@@ -47,6 +48,15 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // with Apple beside it (App Store guideline 4.8). Hiding the social row in
 // the native shell removes both problems; the web keeps every method.
 const NATIVE_APPEARANCE = {
+  variables: {
+    colorPrimary: '#F5A524',
+    colorBackground: '#12141F',
+    colorText: '#E8E6F0',
+    colorTextSecondary: '#9B9DB8',
+    colorInputBackground: '#191C2B',
+    colorInputText: '#E8E6F0',
+    borderRadius: '12px',
+  },
   elements: {
     socialButtons: { display: 'none' },
     socialButtonsRoot: { display: 'none' },
@@ -84,7 +94,7 @@ function showLoadFailure() {
   const button = document.createElement('button')
   button.textContent = '↻'
   button.setAttribute('aria-label', 'Yeniden dene / Try again / Erneut versuchen')
-  button.style.cssText = 'min-width:88px;min-height:44px;border-radius:12px;border:0;background:#F5A524;color:#0C0D14;font-size:20px;cursor:pointer'
+  button.style.cssText = 'min-width:88px;min-height:48px;border-radius:12px;border:0;background:#F5A524;color:#0C0D14;font-size:20px;cursor:pointer'
   button.onclick = () => window.location.reload()
   splash.append(button)
 }

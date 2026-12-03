@@ -18,9 +18,15 @@ from starlette.requests import Request
 
 def _subject(token: str) -> str | None:
     try:
-        payload = token.split(".")[1]
+        parts = token.split(".")
+        if len(parts) != 3 or len(parts[1]) > 4096:
+            return None
+        payload = parts[1]
         payload += "=" * (-len(payload) % 4)
-        return json.loads(base64.urlsafe_b64decode(payload)).get("sub")
+        sub = json.loads(base64.urlsafe_b64decode(payload)).get("sub")
+        if isinstance(sub, str) and 1 <= len(sub) <= 128:
+            return sub
+        return None
     except Exception:
         return None
 

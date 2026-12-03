@@ -101,7 +101,7 @@ def _anthropic_chat(
         raise _ProviderUnavailable("anthropic: no API key configured")
 
     chain = model_chain or [ANTHROPIC_MODEL]
-    client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    client = Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=60.0)
     typed_messages: list[MessageParam] = [
         {"role": m["role"], "content": m["content"]} for m in messages
     ]
@@ -116,12 +116,22 @@ def _anthropic_chat(
                 system=system,
                 messages=typed_messages,
             ))
+            text = "".join(
+                block.text for block in (response.content or []) if hasattr(block, "text") and block.text
+            )
+            if not text.strip():
+                raise _EmptyResponseError(f"anthropic model={model}: empty response")
             if i > 0:
                 logger.info("anthropic_fallback served_by=%s", model)
-            block = response.content[0]
-            return block.text if hasattr(block, "text") else ""
-        except anthropic.RateLimitError as exc:
-            logger.warning("anthropic model=%s rate-limited — trying next", model)
+            return text
+        except (
+            anthropic.RateLimitError,
+            anthropic.APITimeoutError,
+            anthropic.APIConnectionError,
+            anthropic.InternalServerError,
+            _EmptyResponseError,
+        ) as exc:
+            logger.warning("anthropic model=%s failed (%s) — trying next", model, type(exc).__name__)
             last_exc = exc
             continue
         except anthropic.BadRequestError as exc:
@@ -274,8 +284,15 @@ def _openai_compatible_chat(
                 break  # network error — skip to next model immediately
 
             if resp.status_code == 200:
-                data = resp.json()
-                content = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+                try:
+                    data = resp.json()
+                except ValueError:
+                    last_status = "bad_json"
+                    break
+                choices = data.get("choices") if isinstance(data, dict) else None
+                first = choices[0] if isinstance(choices, list) and choices else {}
+                msg = first.get("message") if isinstance(first, dict) else None
+                content = (msg.get("content") if isinstance(msg, dict) else None) or ""
                 if not content:
                     last_status = "empty"
                     break

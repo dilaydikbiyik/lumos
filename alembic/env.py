@@ -27,8 +27,12 @@ import backend.models.push_subscription  # noqa: F401, E402
 
 target_metadata = Base.metadata
 
-# Use the app's DATABASE_URL (async sqlite/postgres) unless overridden
-config.set_main_option("sqlalchemy.url", normalize_db_url(settings.DATABASE_URL))
+# Use the app's DATABASE_URL (async sqlite/postgres) unless overridden.
+# Escape "%" for ConfigParser interpolation so URL-encoded DB passwords work.
+config.set_main_option(
+    "sqlalchemy.url",
+    normalize_db_url(settings.DATABASE_URL).replace("%", "%%"),
+)
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

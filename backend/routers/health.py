@@ -1,5 +1,5 @@
 import logging
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from backend.db.database import engine as async_engine
 from backend.config import settings
@@ -68,7 +68,7 @@ def _durable_cache_enabled() -> bool:
 
 
 @router.get("/health", response_model=HealthResponse)
-async def health_check():
+async def health_check(response: Response):
     """
     Uptime monitoring endpoint — genuinely probes DB and AI provider access.
     """
@@ -86,13 +86,20 @@ async def health_check():
         # reason the database is unreachable has to reach the logs.
         logger.error("health_check db unreachable: %s: %s", type(exc).__name__, exc)
         db_status = "error"
+        response.status_code = 503
 
     # AI provider configuration check (config only, not an access test)
     ai_status = "ok"
     provider = settings.AI_PROVIDER
+    gemini_any = any((
+        settings.GEMINI_API_KEY,
+        settings.GEMINI_API_KEY_2,
+        settings.GEMINI_API_KEY_3,
+        settings.GEMINI_API_KEY_4,
+    ))
     if provider == "anthropic" and not settings.ANTHROPIC_API_KEY:
         ai_status = "not_configured"
-    elif provider == "gemini" and not settings.GEMINI_API_KEY:
+    elif provider == "gemini" and not gemini_any:
         ai_status = "not_configured"
 
     overall = "ok" if db_status == "ok" and ai_status == "ok" else "degraded"

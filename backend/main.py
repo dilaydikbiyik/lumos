@@ -80,8 +80,12 @@ async def lifespan(app: FastAPI):
             removed = cache_store.sweep()
             _sweep_logging.getLogger("lumos.startup").info(
                 "durable cache: swept %s expired rows", removed)
-    except Exception:  # never let cache maintenance stop the app booting
-        pass
+    except Exception as exc:  # never let cache maintenance stop the app booting
+        import logging as _sweep_err_log
+
+        _sweep_err_log.getLogger("lumos.startup").warning(
+            "durable cache sweep failed (%s)", type(exc).__name__
+        )
 
     import asyncio as _asyncio
     import logging as _logging
@@ -145,17 +149,56 @@ async def lifespan(app: FastAPI):
 
     yield
 
-    for task in (warm_task, housing_task):
-        if task is not None:
-            task.cancel()
+    pending = [task for task in (warm_task, housing_task) if task is not None]
+    for task in pending:
+        task.cancel()
+    if pending:
+        await _asyncio.gather(*pending, return_exceptions=True)
 
+
+_is_prod = settings.APP_ENV == "production"
 
 app = FastAPI(
     title="Lumos — Smart Investment Assistant",
     description="AI-powered portfolio recommendation API",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
 )
+
+
+class SecurityHeadersMiddleware:
+    """Attach standard HTTP security headers on every API response."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers") or [])
+                existing = {k.lower() for k, _ in headers}
+                extras = [
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"x-frame-options", b"DENY"),
+                    (b"referrer-policy", b"no-referrer"),
+                ]
+                if _is_prod:
+                    extras.append(
+                        (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
+                    )
+                for name, value in extras:
+                    if name not in existing:
+                        headers.append((name, value))
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
 
 # ── Rate Limiting ─────────────────────────────────────────────────────────────
 app.state.limiter = limiter
@@ -217,6 +260,7 @@ app.add_exception_handler(RequestValidationError, _validation_error)
 # Innermost: a crash becomes the 500 envelope before CORS and the request id
 # are applied, so the browser can read it. See UnhandledErrorMiddleware.
 app.add_middleware(UnhandledErrorMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(LanguageMiddleware)
 

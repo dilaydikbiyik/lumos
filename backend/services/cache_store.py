@@ -205,8 +205,10 @@ def set(key: str, value: Any, ttl: Optional[int]) -> bool:
     engine = _get_engine()
     if engine is None:
         return False
+    if ttl is not None and ttl <= 0:
+        return False
     try:
-        payload = json.dumps({"v": _encode(value)})
+        payload = json.dumps({"v": _encode(value)}, allow_nan=False)
     except (TypeError, ValueError):
         # Not everything cached locally is JSON — pickled objects stay local
         # rather than failing the write that was only ever a nice-to-have.
@@ -218,7 +220,7 @@ def set(key: str, value: Any, ttl: Optional[int]) -> bool:
         logger.warning("durable cache skip: %s is %d bytes", key, len(payload))
         return False
 
-    expires_at = (datetime.now(timezone.utc) + timedelta(seconds=ttl)) if ttl else None
+    expires_at = (datetime.now(timezone.utc) + timedelta(seconds=ttl)) if ttl is not None else None
     try:
         from sqlalchemy import text
 
@@ -271,4 +273,9 @@ def sweep() -> int:
 def _reset_for_tests() -> None:
     global _engine, _ready, _disabled
     with _lock:
+        if _engine is not None:
+            try:
+                _engine.dispose()
+            except Exception:
+                pass
         _engine, _ready, _disabled = None, False, False

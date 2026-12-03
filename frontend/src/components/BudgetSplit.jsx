@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import api from '../utils/api'
+import api, { extractErrorMessage } from '../utils/api'
 import useMarket from '../hooks/useMarket'
 import { percent } from '../utils/format'
 import { parseAmount } from '../utils/number'
@@ -27,7 +27,9 @@ export default function BudgetSplit() {
   const { money, pack } = useMarket()
   const [plan, setPlan] = useState(null)
   const [outgoings, setOutgoings] = useState('')
+  const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(null)
 
   const load = useCallback(() => {
     return api.get('/planning/budget-split')
@@ -39,19 +41,27 @@ export default function BudgetSplit() {
 
   // The reserve is six months of SPENDING. Without that figure the engine
   // falls back to a flat 10% and says so — this is where the reader can
-  // replace the assumption with the real number.
+  // replace (or later update) the assumption with the real number.
   async function saveOutgoings(e) {
     e.preventDefault()
+    setSaveError(null)
     // Market notation, and 0 is an answer (no outgoings), not "empty".
     const value = parseAmount(outgoings, pack.locale)
-    if (!Number.isFinite(value) || value < 0 || saving) return
+    if (!Number.isFinite(value) || value < 0 || saving) {
+      setSaveError(t('common.error'))
+      return
+    }
     setSaving(true)
     try {
       await api.patch('/users/me/outgoings', { monthly_outgoings: value })
       await load()
       setOutgoings('')
-    } catch { /* the assumed reserve stays; nothing is lost */ }
-    finally { setSaving(false) }
+      setEditing(false)
+    } catch (err) {
+      setSaveError(extractErrorMessage(err, t('common.error')))
+    } finally {
+      setSaving(false)
+    }
   }
 
   if (!plan) return null
@@ -109,22 +119,38 @@ export default function BudgetSplit() {
         {plan.reasons.map((reason, i) => <li key={i} style={{ marginBottom: 6 }}>{reason}</li>)}
       </ul>
 
-      {plan.reserve_is_assumed && (
-        <form onSubmit={saveOutgoings} style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+      {(plan.reserve_is_assumed || editing) ? (
+        <form onSubmit={saveOutgoings} style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <input
             className="input"
+            type="text"
             value={outgoings}
             onChange={e => setOutgoings(e.target.value)}
-            inputMode="numeric"
+            inputMode="decimal"
             placeholder={t('budgetSplit.outgoingsPlaceholder')}
             aria-label={t('budgetSplit.outgoingsPlaceholder')}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 160 }}
           />
           <button className="btn btn-ghost" type="submit" disabled={saving}>
             {saving ? '…' : t('common.save')}
           </button>
+          {editing && (
+            <button type="button" className="btn btn-ghost" onClick={() => { setEditing(false); setSaveError(null) }}>
+              {t('common.cancel')}
+            </button>
+          )}
         </form>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => setEditing(true)}
+          style={{ marginTop: 10, fontSize: 'var(--t-micro)', color: 'var(--text-dim)', minHeight: 'var(--touch-target)' }}
+        >
+          {t('budgetSplit.outgoingsPlaceholder')}
+        </button>
       )}
+      {saveError && <p role="alert" style={{ color: 'var(--red)', fontSize: 12.5, marginTop: 6 }}>{saveError}</p>}
 
       <p style={{ fontSize: 11.5, color: 'var(--text-dim)', margin: '10px 0 0' }}>
         {t('budgetSplit.disclaimer')}

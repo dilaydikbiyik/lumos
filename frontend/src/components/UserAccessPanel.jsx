@@ -118,17 +118,17 @@ export default function UserAccessPanel({ canWriteRoles }) {
       )}
 
       {error && (
-        <p style={{ color: 'var(--red)', fontSize: 13, marginBottom: 10 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13, marginBottom: 10 }}>{error}</p>
       )}
 
       {!users && !error && (
-        <div style={{ textAlign: 'center', padding: 16 }}>
+        <div role="status" aria-label={t('common.loading')} style={{ textAlign: 'center', padding: 16 }}>
           <span className="spinner" style={{ width: 22, height: 22 }} />
         </div>
       )}
 
       {users && users.length === 0 && (
-        <p style={{ fontSize: 13, opacity: 0.7 }}>{t('admin.noUsers')}</p>
+        <p style={{ fontSize: 13, color: 'var(--text-dim)' }}>{t('admin.noUsers')}</p>
       )}
 
       {users && users.map(u => (
@@ -140,14 +140,14 @@ export default function UserAccessPanel({ canWriteRoles }) {
             <div style={{ fontSize: 13, fontWeight: 600 }}>
               {u.email || t('admin.noEmail')}
             </div>
-            <code style={{ fontSize: 10, color: 'var(--text-dim)', wordBreak: 'break-all' }}>
+            <code style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', wordBreak: 'break-all' }}>
               {u.clerk_user_id}
             </code>
           </div>
 
           <span className="badge" style={{
             background: 'var(--bg-input)', border: '1px solid var(--border)',
-            color: 'var(--text-muted)', fontSize: 11,
+            color: 'var(--text-muted)', fontSize: 'var(--t-micro)',
           }}>
             {u.plan} · {u.market}
           </span>

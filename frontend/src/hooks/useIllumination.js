@@ -16,7 +16,10 @@ export default function useIllumination() {
   const { getToken, isSignedIn } = useAuth()
 
   useEffect(() => {
-    if (!isSignedIn) return
+    if (!isSignedIn) {
+      document.body.classList.remove('illumination-1', 'illumination-2', 'illumination-3')
+      return
+    }
     let cancelled = false
 
     async function illuminate() {

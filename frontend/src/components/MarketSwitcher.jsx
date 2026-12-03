@@ -33,9 +33,9 @@ export default function MarketSwitcher({ compact = false }) {
     </HeaderSelect>
     {marketError && (
       <span role="alert" style={{
-        position: 'fixed', left: 16, right: 16, bottom: 88, zIndex: 50,
+        position: 'fixed', left: 16, right: 16, bottom: 88, zIndex: 210,
         padding: '10px 12px', borderRadius: 10, fontSize: 12.5, lineHeight: 1.5,
-        background: 'var(--bg-card, #16182a)', border: '1px solid var(--red)', color: 'var(--text)',
+        background: 'var(--bg-card)', border: '1px solid var(--red)', color: 'var(--text)',
       }}>
         {marketError === true ? t('market.switchFailed') : marketError}
       </span>

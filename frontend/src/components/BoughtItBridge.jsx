@@ -21,7 +21,6 @@ const CATEGORY_TO_TYPE = {
   // dollars — shown as lira that never moved. It is tracked like what it is.
   cash: 'fund',
 }
-const NO_TICKER_TYPES = new Set()
 
 /**
  * "I bought it" bridge — the last link of our execution model: the user
@@ -69,6 +68,10 @@ export default function BoughtItBridge({ allocations, budget }) {
   }, [allocations, userId])
 
   const saved = useRef(new Set())
+  useEffect(() => {
+    saved.current = new Set()
+  }, [allocations, budget])
+
   async function transfer() {
     setSaving(true)
     setError(null)
@@ -83,11 +86,11 @@ export default function BoughtItBridge({ allocations, budget }) {
         const body = {
           asset_type: type,
           name: a.name,
+          ticker: a.ticker,
           purchase_amount: amount,
           // purchase date = today → live price tracking kicks in automatically
           purchase_date: localToday(),
         }
-        if (!NO_TICKER_TYPES.has(type)) body.ticker = a.ticker
         await api.post('/holdings', body)
         saved.current.add(a.ticker)
       }
@@ -100,8 +103,8 @@ export default function BoughtItBridge({ allocations, budget }) {
 
   if (alreadyRecorded === null) {
     return (
-      <div className="card" style={{ opacity: 0.6 }}>
-        <p style={{ fontSize: 'var(--t-small)' }}>{t('bridge.checking')}</p>
+      <div className="card" role="status">
+        <p style={{ fontSize: 'var(--t-small)', color: 'var(--text-dim)' }}>{t('bridge.checking')}</p>
       </div>
     )
   }
@@ -110,17 +113,18 @@ export default function BoughtItBridge({ allocations, budget }) {
     return (
       <div className="card">
         <h3 style={{ marginBottom: 4 }}>{t('bridge.recordedTitle')}</h3>
-        <p style={{ fontSize: 'var(--t-small)', opacity: 0.8, marginBottom: 12 }}>
+        <p style={{ fontSize: 'var(--t-small)', color: 'var(--text-muted)', marginBottom: 12 }}>
           {t('bridge.recordedBody')}
         </p>
-        <button className="btn btn-ghost btn-full" onClick={() => navigate('/holdings')}>
+        <button type="button" className="btn btn-ghost btn-full" onClick={() => navigate('/holdings')}>
           {t('bridge.goHoldings')}
         </button>
         {/* Regular investors buy the same mix again every month; "already
             recorded" must inform, never block. */}
         <button
+          type="button"
           className="btn btn-ghost btn-full"
-          style={{ marginTop: 8, fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}
+          style={{ marginTop: 8, fontSize: 'var(--t-micro)', color: 'var(--text-dim)', minHeight: 'var(--touch-target)' }}
           onClick={() => setAddingMore(true)}
         >
           {t('bridge.addAnother')}
@@ -134,10 +138,10 @@ export default function BoughtItBridge({ allocations, budget }) {
       <h3 style={{ marginBottom: 4 }}>
         {addingMore ? t('bridge.newPurchaseTitle') : t('bridge.boughtTitle')}
       </h3>
-      <p style={{ fontSize: 13, opacity: 0.8, marginBottom: 12 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
         {t('bridge.body')}
       </p>
-      <button className="btn btn-primary btn-full" onClick={transfer} disabled={saving}>
+      <button type="button" className="btn btn-primary btn-full" onClick={transfer} disabled={saving}>
         {saving
           ? <span className="spinner" style={{ width: 18, height: 18 }} />
           : t('bridge.recordCta', { amount: money(budget) })}

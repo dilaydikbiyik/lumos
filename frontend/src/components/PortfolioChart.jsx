@@ -53,47 +53,52 @@ export default function PortfolioChart({ allocations = [], onSliceClick }) {
   return (
     <div className="card">
       <h3 style={{ marginBottom: 16 }}>{t('bridge.chartTitle')}</h3>
-      <ResponsiveContainer width="100%" height={240}>
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%" cy="50%"
-            innerRadius={60} outerRadius={95}
-            paddingAngle={3}
-            dataKey="value"
-            animationDuration={500}
-            onClick={handleClick}
-            cursor="pointer"
-          >
-            {data.map((entry, i) => (
-              <Cell
-                key={entry.ticker}
-                fill={colors[i]}
-                opacity={active && active !== entry.ticker ? 0.4 : 1}
-                stroke={active === entry.ticker ? '#fff' : 'transparent'}
-                strokeWidth={2}
-              />
-            ))}
-          </Pie>
-          <Tooltip
-            formatter={(v) => [percent(v, { decimals: 1 })]}
-            contentStyle={{ background: '#13141F', border: '1px solid #2A2B3D', borderRadius: 8, fontSize: 13 }}
-          />
-        </PieChart>
-      </ResponsiveContainer>
+      <div role="img" aria-label={t('bridge.chartTitle')}>
+        <ResponsiveContainer width="100%" height={240}>
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%" cy="50%"
+              innerRadius={60} outerRadius={95}
+              paddingAngle={3}
+              dataKey="value"
+              animationDuration={500}
+              onClick={handleClick}
+              cursor="pointer"
+            >
+              {data.map((entry, i) => (
+                <Cell
+                  key={entry.ticker}
+                  fill={colors[i]}
+                  opacity={active && active !== entry.ticker ? 0.4 : 1}
+                  stroke={active === entry.ticker ? '#fff' : 'transparent'}
+                  strokeWidth={2}
+                />
+              ))}
+            </Pie>
+            <Tooltip
+              formatter={(v) => [percent(v, { decimals: 1 })]}
+              contentStyle={{
+                background: 'var(--bg-card)', border: '1px solid var(--border)',
+                borderRadius: 8, fontSize: 13, color: 'var(--text)',
+              }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
 
       {/* Legend rows */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
         {data.map((d, i) => (
-          <div
+          <button
             key={d.ticker}
-            // A keyboard can reach it too: it opens the asset's rationale.
-            role="button" tabIndex={0} aria-pressed={active === d.ticker}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleClick(d) } }}
+            type="button"
+            aria-pressed={active === d.ticker}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,
-              cursor: 'pointer',
-              padding: '4px 8px', borderRadius: 6,
+              cursor: 'pointer', width: '100%', textAlign: 'left',
+              minHeight: 'var(--touch-target)', padding: '6px 10px',
+              borderRadius: 8, border: 'none', fontFamily: 'inherit',
               background: active === d.ticker ? 'var(--bg-input)' : 'transparent',
             }}
             onClick={() => handleClick(d)}
@@ -101,16 +106,15 @@ export default function PortfolioChart({ allocations = [], onSliceClick }) {
             {/* Another row selected: fade the dot (a graphic), mute the text (ui-audit rule: no opacity on text). */}
             <span style={{ width: 10, height: 10, borderRadius: '50%', background: colors[i], flexShrink: 0, opacity: active && active !== d.ticker ? 0.4 : 1 }} />
             <span style={{ fontSize: 13, flex: 1, color: active && active !== d.ticker ? 'var(--text-muted)' : 'var(--text)' }}>{d.name}</span>
-            {/* Percentage in the exact slice colour — the legend and pie read as one */}
-            <span style={{ fontSize: 13, fontWeight: 700, color: colors[i] }}>{percent(d.value, { decimals: 1 })}</span>
-          </div>
+            <span className="num" style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>{percent(d.value, { decimals: 1 })}</span>
+          </button>
         ))}
       </div>
 
       {/* Quick glance card — appears right under the chart, in the slice colour */}
       {selectedAllocation && (
         <AssetCard allocation={selectedAllocation} index={selectedIndex}
-                   color={colors[selectedIndex]} onClose={() => setActive(null)} />
+                   color={colors[selectedIndex]} onClose={() => { setActive(null); onSliceClick?.(null) }} />
       )}
 
     </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -6,6 +6,11 @@ import LanguageSwitcher from './LanguageSwitcher'
 export default function DisclaimerModal({ onAccept }) {
   const { t } = useTranslation()
   const [checked, setChecked] = useState(false)
+  const checkboxRef = useRef(null)
+
+  useEffect(() => {
+    checkboxRef.current?.focus()
+  }, [])
 
   return (
     <div style={{
@@ -43,12 +48,17 @@ export default function DisclaimerModal({ onAccept }) {
           {t('disclaimerModal.detail')}
         </div>
 
-        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer', marginBottom: 20, fontSize: 14, color: 'var(--text-muted)' }}>
+        <label style={{
+          display: 'flex', gap: 10, alignItems: 'flex-start', cursor: 'pointer',
+          marginBottom: 16, minHeight: 'var(--touch-target)', padding: '6px 0',
+          fontSize: 14, color: 'var(--text-muted)',
+        }}>
           <input
+            ref={checkboxRef}
             type="checkbox"
             checked={checked}
             onChange={e => setChecked(e.target.checked)}
-            style={{ marginTop: 2, accentColor: 'var(--accent)', width: 16, height: 16 }}
+            style={{ marginTop: 2, accentColor: 'var(--accent)', width: 18, height: 18, flexShrink: 0 }}
           />
           {t('disclaimerModal.checkbox')}
         </label>
@@ -56,19 +66,20 @@ export default function DisclaimerModal({ onAccept }) {
         {/* The terms this text refers to must be readable before agreeing. */}
         <nav style={{
           display: 'flex', justifyContent: 'center', gap: '0.5rem',
-          marginTop: -12, marginBottom: 8, fontSize: 12, flexWrap: 'wrap',
+          marginTop: -8, marginBottom: 8, fontSize: 12, flexWrap: 'wrap',
         }}>
           <Link to="/privacy" style={{
-            color: 'var(--text-dim)', padding: '14px 12px',
-            display: 'inline-flex', alignItems: 'center', minHeight: 44,
+            color: 'var(--text-dim)', padding: '0 12px',
+            display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
           }}>{t('legal.privacy.title')}</Link>
           <Link to="/terms" style={{
-            color: 'var(--text-dim)', padding: '14px 12px',
-            display: 'inline-flex', alignItems: 'center', minHeight: 44,
+            color: 'var(--text-dim)', padding: '0 12px',
+            display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
           }}>{t('legal.terms.title')}</Link>
         </nav>
 
         <button
+          type="button"
           className="btn btn-primary"
           style={{ width: '100%', justifyContent: 'center' }}
           disabled={!checked}

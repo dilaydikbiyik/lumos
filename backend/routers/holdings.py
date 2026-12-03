@@ -1,5 +1,6 @@
 import asyncio
-from datetime import date
+import re
+from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request
@@ -28,6 +29,9 @@ from backend.services.holdings_valuation import current_value, enrich_holdings, 
 router = APIRouter()
 
 
+_SAFE_TICKER = re.compile(r"^[A-Za-z0-9._^-]{1,20}$")
+
+
 @router.get("/lookup")
 @limiter.limit("30/minute")
 async def lookup_ticker(
@@ -45,10 +49,11 @@ async def lookup_ticker(
     filled "quantity × price" into an amount field labelled in lira while the
     price was in dollars, storing a 48x-wrong number.
     """
-    if not ticker or len(ticker) > 20:
+    cleaned = ticker.strip()
+    if not cleaned or not _SAFE_TICKER.match(cleaned):
         raise HTTPException(status_code=422, detail=t("error.invalid_symbol", lang))
     # yfinance is blocking HTTP — keep the event loop free
-    result = await asyncio.to_thread(ticker_lookup.lookup, ticker)
+    result = await asyncio.to_thread(ticker_lookup.lookup, cleaned)
     if result is None:
         # Deliberately not "this symbol does not exist": the upstream quote
         # service rate-limits us intermittently, so a failure here is often a
@@ -269,7 +274,9 @@ async def portfolio_summary(
     enrichment = await asyncio.to_thread(enrich_holdings, holdings, _currency_of(user),
                                          user.market or "TR")
     ccy = _currency_of(user)
-    total_invested = sum(purchase_in(h, ccy) for h in holdings)
+    total_invested = await asyncio.to_thread(
+        lambda: sum(purchase_in(h, ccy) for h in holdings)
+    )
     total_value = sum(current_value(h, enrichment) for h in holdings)
     by_type: dict[str, float] = {}
     for h in holdings:
@@ -289,8 +296,11 @@ async def portfolio_summary(
         # per month when the German figure is 548. A frightening number
         # that is 3.7x too large is worse than no number, and this one sits
         # under a heading that asks "is my money melting?".
-        erosion = inflation_service.monthly_cash_erosion(
-            idle_cash, market=user.market or "TR")
+        erosion = await asyncio.to_thread(
+            inflation_service.monthly_cash_erosion,
+            idle_cash,
+            market=user.market or "TR",
+        )
         cash_erosion = CashErosion(
             **erosion,
             idle_cash=round(idle_cash, 2),
@@ -299,12 +309,14 @@ async def portfolio_summary(
         )
 
     # Monthly-plan tracking: what entered the portfolio this calendar month
-    today = date.today()
-    invested_this_month = sum(
-        purchase_in(h, ccy) for h in holdings
-        if (h.purchase_date or (h.created_at.date() if h.created_at else None))
-        and (h.purchase_date or h.created_at.date()).year == today.year
-        and (h.purchase_date or h.created_at.date()).month == today.month
+    today = datetime.now(timezone.utc).date()
+    invested_this_month = await asyncio.to_thread(
+        lambda: sum(
+            purchase_in(h, ccy) for h in holdings
+            if (h.purchase_date or (h.created_at.date() if h.created_at else None))
+            and (h.purchase_date or h.created_at.date()).year == today.year
+            and (h.purchase_date or h.created_at.date()).month == today.month
+        )
     )
 
     return PortfolioSummary(

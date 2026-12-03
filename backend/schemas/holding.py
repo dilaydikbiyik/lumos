@@ -27,11 +27,19 @@ def _not_in_the_future(value):
     """A purchase cannot be dated after today. One day of slack covers a
     reader whose local date is already tomorrow in UTC terms; anything later
     was accepted, then left out of every chart point but counted in totals."""
-    from datetime import date as _date, timedelta
+    from datetime import timedelta, timezone
 
-    if value is not None and value > _date.today() + timedelta(days=1):
+    today_utc = datetime.now(timezone.utc).date()
+    if value is not None and value > today_utc + timedelta(days=1):
         raise ValueError("purchase_date is in the future")
     return value
+
+
+def _strip_name(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("name must not be blank")
+    return cleaned
 
 
 class HoldingCreate(BaseModel):
@@ -50,6 +58,21 @@ class HoldingCreate(BaseModel):
     note: Optional[str] = Field(None, max_length=1000)
     emotion_tag: Optional[EmotionTag] = None
 
+    @field_validator("name")
+    @classmethod
+    def _clean_name(cls, v: str) -> str:
+        return _strip_name(v)
+
+    @field_validator("currency")
+    @classmethod
+    def _clean_currency(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        code = v.strip().upper()
+        if len(code) != 3 or not code.isalpha():
+            raise ValueError("currency must be a 3-letter ISO code")
+        return code
+
 
 class HoldingUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=120)
@@ -59,6 +82,20 @@ class HoldingUpdate(BaseModel):
     quantity: Optional[float] = Field(None, gt=0, le=MAX_AMOUNT)
     manual_current_value: Optional[float] = Field(None, gt=0, le=MAX_AMOUNT)
     note: Optional[str] = Field(None, max_length=1000)
+
+    @field_validator("name")
+    @classmethod
+    def _clean_update_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            raise ValueError("name cannot be null")
+        return _strip_name(v)
+
+    @field_validator("purchase_amount")
+    @classmethod
+    def _reject_null_amount(cls, v: Optional[float]) -> Optional[float]:
+        if v is None:
+            raise ValueError("purchase_amount cannot be null")
+        return v
 
 
 class HoldingRead(BaseModel):

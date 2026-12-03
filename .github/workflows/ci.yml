@@ -30,7 +30,7 @@ jobs:
       ANTHROPIC_API_KEY: ""
       GROQ_API_KEY: ""
       OPENROUTER_API_KEY: ""
-      CLERK_JWT_ISSUER: "https://example.clerk.accounts.dev"
+      CLERK_JWT_ISSUER: "https://example.clerk.accounts.dev/.well-known/jwks.json"
       CLERK_SECRET_KEY: ""
       CLERK_PUBLISHABLE_KEY: ""
       ADMIN_CLERK_IDS: ""
@@ -107,9 +107,7 @@ jobs:
         run: npm run lint
 
       - name: Tests (vitest)
-        # --passWithNoTests: vitest exits 0 when no test files exist yet.
-        # Remove this flag once real test files are added.
-        run: npm test -- --passWithNoTests
+        run: npm test
 
       - name: Build (vite)
         run: npm run build

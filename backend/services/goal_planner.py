@@ -26,6 +26,7 @@ def required_monthly_contribution(
     """
     if annual_growth_pct is None:
         annual_growth_pct = assumptions.portfolio_growth_pct(market)
+    annual_growth_pct = max(float(annual_growth_pct), -99.0)
     inflation_pct = assumptions.annual_inflation_pct(market)
     months = max(round(years * 12), 1)
     monthly_rate = (1 + annual_growth_pct / 100) ** (1 / 12) - 1
@@ -85,6 +86,7 @@ def progress_and_drift(
     """
     if annual_growth_pct is None:
         annual_growth_pct = assumptions.portfolio_growth_pct(market)
+    annual_growth_pct = max(float(annual_growth_pct), -99.0)
     inflation_pct = assumptions.annual_inflation_pct(market)
     months = max(round(years_remaining * 12), 1)
     monthly_rate = (1 + annual_growth_pct / 100) ** (1 / 12) - 1
@@ -95,7 +97,11 @@ def progress_and_drift(
         balance = balance * (1 + monthly_rate) + actual_monthly_contribution
     projected_at_deadline = balance
 
-    progress_pct = round(min(current_savings / target_amount, 1.0) * 100, 1) if target_amount > 0 else 0.0
+    progress_pct = (
+        round(max(min(current_savings / target_amount, 1.0), 0.0) * 100, 1)
+        if target_amount > 0
+        else 0.0
+    )
 
     delay_months = 0
     reachable = True

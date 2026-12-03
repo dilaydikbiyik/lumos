@@ -17,36 +17,40 @@ import { percent } from '../utils/format'
 const VERDICT_STYLE = {
   comfortable: { color: 'var(--green)', icon: '🙂' },
   demanding: { color: 'var(--firefly)', icon: '😐' },
-  mismatch: { color: 'var(--red, #f87171)', icon: '⚠️' },
+  mismatch: { color: 'var(--red)', icon: '⚠️' },
   unknown: { color: 'var(--text-dim)', icon: '·' },
 }
 
-export default function AssetCharacter({ perAsset }) {
+export default function AssetCharacter({ perAsset, allocations = [] }) {
   const { t } = useTranslation()
   const entries = Object.entries(perAsset || {})
   if (!entries.length) return null
+  const nameByTicker = Object.fromEntries(
+    allocations.filter(a => a?.ticker && a?.name).map(a => [a.ticker, a.name])
+  )
 
   return (
     <div style={{ marginTop: 14 }}>
       <h4 style={{ margin: '0 0 2px', fontSize: 14 }}>{t('character.title')}</h4>
-      <p style={{ fontSize: 12, opacity: 0.75, marginTop: 0 }}>{t('character.subtitle')}</p>
+      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 0 }}>{t('character.subtitle')}</p>
 
       {entries.map(([ticker, data]) => {
         const character = data.character || {}
         const style = VERDICT_STYLE[character.verdict] || VERDICT_STYLE.unknown
+        const displayName = nameByTicker[ticker] ? `${nameByTicker[ticker]} (${ticker})` : ticker
         return (
           <div key={ticker} style={{
             padding: '10px 12px', borderRadius: 10, marginBottom: 8,
             border: `1px solid ${style.color}`,
           }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-              <strong style={{ fontSize: 13 }}>{ticker}</strong>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+              <strong style={{ fontSize: 13 }}>{displayName}</strong>
               <span style={{ fontSize: 12, color: style.color }}>
                 {style.icon} {t(`character.verdict.${character.verdict || 'unknown'}`)}
               </span>
             </div>
 
-            <div style={{ fontSize: 11.5, opacity: 0.75, margin: '4px 0 6px' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)', margin: '4px 0 6px' }}>
               {/* Both numbers, side by side — the flat stretch is the one
                   nobody quotes, so it does not get hidden behind the fall. */}
               {t('character.worstFall', { pct: percent(data.max_drawdown_pct) })}

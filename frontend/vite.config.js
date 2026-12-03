@@ -28,6 +28,13 @@ export default defineConfig(({ mode }) => {
         + 'a blank app on a phone.',
       )
     }
+    const clerkKey = (env.VITE_CLERK_PUBLISHABLE_KEY || '').trim()
+    if (!clerkKey || clerkKey === 'pk_test_your_key_here') {
+      throw new Error(
+        `Production build refused: VITE_CLERK_PUBLISHABLE_KEY is "${clerkKey || 'unset'}". `
+        + 'Set your Clerk publishable key in the environment or in frontend/.env.production.',
+      )
+    }
   }
   return {
     plugins: [react()],

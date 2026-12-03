@@ -1,20 +1,24 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
 import FireflyMark from './components/FireflyMark'
-import { Fragment, Suspense, lazy, useEffect, useRef } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { ClerkLoading, SignedIn, SignedOut, RedirectToSignIn, SignIn, useAuth } from '@clerk/clerk-react'
 import AppNav from './components/AppNav'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import FeedbackButton from './components/FeedbackButton'
 import PanicButton from './components/PanicButton'
 import AdvisorChat from './components/AdvisorChat'
+import DisclaimerModal from './components/DisclaimerModal'
+import LumosLogo from './components/LumosLogo'
 import { MarketProvider } from './contexts/MarketContext'
 import useMarket from './hooks/useMarket'
 import ErrorBoundary from './utils/errorBoundary'
 import useIllumination from './hooks/useIllumination'
 import { registerTokenGetter } from './utils/api'
 import OnboardingPage from './pages/OnboardingPage'
-import { forgetEveryUser, forgetUser } from './utils/storage'
+import { forgetEveryUser, forgetUser, readFlag, writeFlag } from './utils/storage'
 import { isNativeApp } from './utils/platform'
+import { isInAppBrowser } from './utils/inAppBrowser'
+import { resetPurchases } from './utils/purchases'
 
 // The landing page is what a first-time visitor loads, so it stays in the
 // main bundle. Everything behind sign-in is split: the whole app was one
@@ -61,32 +65,42 @@ function AuthBridge() {
   const previous = useRef(null)
   useEffect(() => {
     if (!isLoaded) return
-    if (previous.current && previous.current !== userId) forgetUser(previous.current)
-    if (!userId) forgetEveryUser()
+    if (previous.current && previous.current !== userId) {
+      forgetUser(previous.current)
+      resetPurchases()
+    }
+    if (!userId) {
+      forgetEveryUser()
+      resetPurchases()
+    }
     previous.current = userId || null
   }, [userId, isLoaded])
   return null
 }
 
-/** Visible state while Clerk loads and during the sign-in redirect —
-    a signed-out visitor on a protected link never sees a black screen. */
-function AuthPending() {
+/** Visible state while Clerk loads, chunks download, or sign-in redirects —
+    a visitor never sees a black screen, and signed-in loaders never falsely
+    say "redirecting to sign-in". */
+function AuthPending({ redirecting = false }) {
   const { t } = useTranslation()
   return (
     <div className="page" style={{ alignItems: 'center', justifyContent: 'center', minHeight: '100dvh' }}>
       <FireflyMark size={40} />
-      <p style={{ marginTop: 14, fontSize: 13, color: 'var(--text-muted)' }}>
-        {t('common.redirecting')}
+      <p role="status" style={{ marginTop: 14, fontSize: 'var(--t-small)', color: 'var(--text-muted)' }}>
+        {redirecting ? t('common.redirecting') : t('common.loading')}
       </p>
     </div>
   )
 }
 
-/** Panic + advisor floating buttons. Hidden on /profile: the quiz screen is
-    itself a chat, and on small screens the FABs sat on top of its input. */
+/** Panic + advisor floating buttons. Hidden on onboarding intro steps and
+    /profile: the quiz screen is itself a chat, and a panic button before a
+    reader owns anything makes no sense. */
+const HIDE_FAB_ROUTES = new Set(['/profile', '/path', '/fear-check-in'])
+
 function FloatingHelpers() {
   const { pathname } = useLocation()
-  if (pathname === '/profile') return null
+  if (HIDE_FAB_ROUTES.has(pathname)) return null
   return (
     <>
       <SignedIn><PanicButton /></SignedIn>
@@ -98,19 +112,64 @@ function FloatingHelpers() {
 /**
  * What a signed-out visitor meets on a protected page.
  *
- * On the web: Clerk's hosted sign-in page, then back. Inside the store
- * build that redirect leaves the app — the web view navigates to another
- * site, and nothing brings it back to the bundled app — so sign-in (and
- * sign-up, in the same form) is rendered in place instead. Apple also
- * expects an app to sign people in itself, not send them to a website.
+ * On the web: Clerk's hosted sign-in page, then back (with an in-app browser
+ * warning when opened inside Instagram/LinkedIn/TikTok webviews so Google
+ * sign-in does not hit a wall without explanation). Inside the store build
+ * that redirect leaves the app, so sign-in is rendered in place with Lumos
+ * framing and legal links.
  */
 function SignedOutGate() {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
-  if (!isNativeApp()) return <><RedirectToSignIn /><AuthPending /></>
+  if (!isNativeApp()) {
+    if (isInAppBrowser()) {
+      return (
+        <div className="page" style={{ alignItems: 'center', justifyContent: 'center', minHeight: '100dvh', padding: 24, textAlign: 'center', gap: 16 }}>
+          <LumosLogo />
+          <p className="card" style={{ maxWidth: 420, fontSize: 'var(--t-small)', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+            <Trans i18nKey="onboarding.inAppBrowser" components={[null, <strong key="s" />]} />
+          </p>
+          <Link to="/" className="btn btn-primary" style={{ maxWidth: 280 }}>
+            {t('legal.backHome')}
+          </Link>
+        </div>
+      )
+    }
+    return <><RedirectToSignIn /><AuthPending redirecting /></>
+  }
   return (
-    <div className="page" style={{ alignItems: 'center', justifyContent: 'center', minHeight: '100dvh', padding: 16 }}>
+    <div className="page" style={{ alignItems: 'center', justifyContent: 'center', minHeight: '100dvh', padding: 'max(24px, env(safe-area-inset-top)) 16px 32px', gap: 16 }}>
+      <LumosLogo />
+      <p style={{ maxWidth: 380, textAlign: 'center', fontSize: 'var(--t-small)', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+        {t('onboarding.expectation')}
+      </p>
       <SignIn routing="hash" withSignUp fallbackRedirectUrl={pathname} signUpFallbackRedirectUrl={pathname} />
+      <nav aria-label={t('legal.privacy.title')} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Link to="/privacy" style={{ padding: '12px 10px', minHeight: 'var(--touch-target)', display: 'inline-flex', alignItems: 'center', fontSize: 'var(--t-small)', color: 'var(--text-dim)' }}>
+          {t('legal.privacy.title')}
+        </Link>
+        <Link to="/terms" style={{ padding: '12px 10px', minHeight: 'var(--touch-target)', display: 'inline-flex', alignItems: 'center', fontSize: 'var(--t-small)', color: 'var(--text-dim)' }}>
+          {t('legal.terms.title')}
+        </Link>
+      </nav>
     </div>
+  )
+}
+
+function DisclaimerGate({ children }) {
+  const [accepted, setAccepted] = useState(() => readFlag('lumos-disclaimer-ok') === '1')
+  return (
+    <>
+      {!accepted && (
+        <DisclaimerModal
+          onAccept={() => {
+            writeFlag('lumos-disclaimer-ok', '1')
+            setAccepted(true)
+          }}
+        />
+      )}
+      {children}
+    </>
   )
 }
 
@@ -120,7 +179,11 @@ function ProtectedRoute({ children }) {
       <ClerkLoading><AuthPending /></ClerkLoading>
       {/* The same pending screen covers the chunk download, so a split route
           never flashes a blank page between auth and render. */}
-      <SignedIn><Suspense fallback={<AuthPending />}>{children}</Suspense></SignedIn>
+      <SignedIn>
+        <DisclaimerGate>
+          <Suspense fallback={<AuthPending />}>{children}</Suspense>
+        </DisclaimerGate>
+      </SignedIn>
       <SignedOut>
         <SignedOutGate />
       </SignedOut>
@@ -174,9 +237,10 @@ export default function App() {
           <Route path="/plans"     element={<ProtectedRoute><PlansPage /></ProtectedRoute>} />
           {/* Public on purpose: both app stores fetch these from a
               signed-out crawler during review, and a policy you must log in
-              to read has not actually been published. */}
-          <Route path="/privacy"   element={<LegalPage doc="privacy" />} />
-          <Route path="/terms"     element={<LegalPage doc="terms" />} />
+              to read has not actually been published. Wrapped in Suspense
+              because LegalPage is lazy-loaded. */}
+          <Route path="/privacy"   element={<Suspense fallback={<AuthPending />}><LegalPage doc="privacy" /></Suspense>} />
+          <Route path="/terms"     element={<Suspense fallback={<AuthPending />}><LegalPage doc="terms" /></Suspense>} />
           <Route path="*"          element={<Navigate to="/" replace />} />
         </Routes>
         </MarketScoped>

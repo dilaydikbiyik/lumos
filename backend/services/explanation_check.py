@@ -53,7 +53,7 @@ _TICKER_RE = re.compile(r"\b[A-Z]{2,6}(?:\.[A-Z]{2})?\b")
 # SILENTLY: the check returns "consistent" because it found no figures to
 # compare, and the test asserting that real figures pass goes green for the
 # wrong reason. That is exactly how a vacuous test looks from the outside.
-_PERCENT_RE = re.compile(r"%\s*(\d{1,3}(?:[.,]\d{1,2})?)|(\d{1,3}(?:[.,]\d{1,2})?)\s*%")
+_PERCENT_RE = re.compile(r"%\s*(\d{1,3}(?:[.,]\d{1,2})?)(?!\d)|(?<!\d)(\d{1,3}(?:[.,]\d{1,2})?)\s*%")
 
 # "6/10", the risk score as the prompt states it.
 _SCORE_RE = re.compile(r"\b(\d{1,2}(?:[.,]\d)?)\s*/\s*10\b")

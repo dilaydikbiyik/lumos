@@ -1,9 +1,9 @@
-from datetime import date
-
 import asyncio
 import logging
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,7 +30,7 @@ async def admin_stats(
     )).scalar()
     total_holdings = (await db.execute(select(func.count(Holding.id)))).scalar()
 
-    today = date.today().isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
     messages_today = (await db.execute(
         select(func.coalesce(func.sum(User.quota_used), 0)).where(User.quota_date == today)
     )).scalar()
@@ -50,15 +50,12 @@ async def admin_stats(
     }
 
 
-from pydantic import BaseModel  # noqa: E402
-
-
 class PlanUpdate(BaseModel):
-    plan: str
+    plan: str = Field(min_length=1, max_length=32)
 
 
 class RoleUpdate(BaseModel):
-    role: str
+    role: str = Field(min_length=1, max_length=32)
 
 
 @router.patch("/users/{clerk_user_id}/plan")
@@ -75,25 +72,33 @@ async def set_user_plan(
     """
     from fastapi import HTTPException
 
+    from backend.i18n import t
+    from backend.middleware.language import get_language
     from backend.repositories import user_repository
     from backend.services.ai_tiers import AI_TIERS
 
+    lang = get_language(request)
     if body.plan not in AI_TIERS:
-        raise HTTPException(status_code=422, detail=f"Unknown plan '{body.plan}'. Available: {list(AI_TIERS)}")
-
-    from backend.i18n import t
-    from backend.middleware.language import get_language
+        raise HTTPException(status_code=422, detail=t("admin.unknownPlan", lang))
 
     # Look up, never create: a typo in the id used to make a new account.
     user = await user_repository.get_by_clerk_id(db, clerk_user_id)
     if user is None:
-        raise HTTPException(status_code=404, detail=t("admin.userNotFound", get_language(request)))
+        raise HTTPException(status_code=404, detail=t("admin.userNotFound", lang))
+    previous = user.plan
     user.plan = body.plan
     # Recorded so a store event cannot lower an admin grant (and so a later
     # store "expired" cannot drop it to free) — services/billing.py.
     user.plan_source = None if body.plan == "free" else "admin"
     user.plan_ends_at = None
+    if body.plan == "free":
+        user.subscription_id = None
+        user.billing_portal_url = None
     await db.flush()
+    logger.info(
+        "plan_changed actor=%s target=%s from=%s to=%s",
+        admin_id, clerk_user_id, previous, body.plan,
+    )
     return {"clerk_user_id": clerk_user_id, "plan": user.plan}
 
 
@@ -115,8 +120,8 @@ async def list_roles(
 
 @router.get("/users")
 async def list_users(
-    q: str = "",
-    limit: int = Query(50, ge=1, le=500),
+    q: str = Query("", max_length=200),
+    limit: int = Query(50, ge=1, le=200),
     user_id: str = Depends(require_permission(perms.USERS_READ)),
     db: AsyncSession = Depends(get_db),
 ):
@@ -204,10 +209,12 @@ async def set_user_role(
             raise HTTPException(
                 status_code=409, detail=t("error.self_demote", lang)
             )
-        admin_count = (await db.execute(
-            select(func.count(User.id)).where(User.role == perms.ADMIN)
-        )).scalar()
-        if admin_count <= 1:
+        # Lock admin rows before counting so two admins demoting each other
+        # concurrently cannot both commit and leave zero admins.
+        admin_ids = (await db.execute(
+            select(User.id).where(User.role == perms.ADMIN).with_for_update()
+        )).scalars().all()
+        if len(admin_ids) <= 1:
             raise HTTPException(
                 status_code=409, detail=t("error.last_admin", lang)
             )

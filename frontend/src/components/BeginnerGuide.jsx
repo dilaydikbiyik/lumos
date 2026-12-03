@@ -54,24 +54,27 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
     <div className="card" style={{ border: '1px solid var(--firefly-dim)' }}>
       {/* Header — tap to expand */}
       <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
         style={{
           width: '100%', background: 'none', border: 'none',
           cursor: 'pointer', padding: 0, textAlign: 'left',
           display: 'flex', alignItems: 'center', gap: 10,
+          minHeight: 'var(--touch-target)',
         }}
       >
-        <span style={{ fontSize: 20 }}>🎓</span>
+        <span aria-hidden="true" style={{ fontSize: 20 }}>🎓</span>
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
             {t('guide.title')}
           </p>
-          <p style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 2 }}>
+          <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 2 }}>
             {t('guide.subtitle', facts)}
           </p>
         </div>
-        <span style={{
-          fontSize: 11, color: 'var(--firefly)', fontWeight: 600,
+        <span aria-hidden="true" style={{
+          fontSize: 'var(--t-micro)', color: 'var(--firefly)', fontWeight: 600,
           transform: expanded ? 'rotate(180deg)' : 'none',
           transition: 'transform 0.2s ease',
         }}>▼</span>
@@ -84,10 +87,13 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
             {STEPS.map((s, i) => (
               <button
                 key={s.id}
+                type="button"
+                aria-current={activeStep === i ? 'step' : undefined}
                 onClick={() => setActiveStep(i)}
                 style={{
-                  flexShrink: 0, padding: '6px 12px', borderRadius: 20,
-                  border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+                  flexShrink: 0, padding: '6px 14px', borderRadius: 20,
+                  minHeight: 'var(--touch-target)',
+                  border: 'none', cursor: 'pointer', fontSize: 'var(--t-micro)', fontWeight: 600,
                   background: activeStep === i ? 'var(--firefly)' : 'var(--bg)',
                   color: activeStep === i ? '#000' : 'var(--text-dim)',
                   transition: 'all 0.2s ease',
@@ -124,6 +130,7 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
           {/* Next/back */}
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
             <button
+              type="button"
               className="btn btn-ghost"
               style={{ flex: 1, fontSize: 12 }}
               disabled={activeStep === 0}
@@ -132,6 +139,7 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
               {t('guide.prev')}
             </button>
             <button
+              type="button"
               className="btn btn-ghost"
               style={{ flex: 1, fontSize: 12 }}
               disabled={activeStep === STEPS.length - 1}

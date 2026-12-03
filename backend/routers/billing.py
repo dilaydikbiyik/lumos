@@ -18,6 +18,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.config import settings
@@ -26,6 +27,7 @@ from backend.i18n import t
 from backend.limiter import limiter
 from backend.middleware.language import language
 from backend.middleware.verify_clerk import get_current_user
+from backend.models.user import User
 from backend.repositories import user_repository
 from backend.services import billing
 from backend.services.ai_tiers import public_tiers
@@ -42,8 +44,18 @@ async def plans():
 @router.get("/me")
 async def my_plan(user_id: str = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     user = await user_repository.get_or_create(db, user_id)
+    portal_url = user.billing_portal_url
+    if (
+        user.plan != "free"
+        and user.plan_source == billing.LEMONSQUEEZY
+        and user.subscription_id
+        and settings.LEMONSQUEEZY_API_KEY
+    ):
+        fresh = await asyncio.to_thread(billing.fetch_portal_url, user.subscription_id)
+        if fresh:
+            portal_url = fresh
     return {"plan": user.plan, "source": user.plan_source, "ends_at": user.plan_ends_at,
-            "portal_url": user.billing_portal_url}
+            "portal_url": portal_url}
 
 
 class CheckoutRequest(BaseModel):
@@ -66,6 +78,10 @@ async def checkout(request: Request, body: CheckoutRequest,
         # A second checkout is a second subscription, charged alongside the
         # first. Changing plan goes through the store's customer portal.
         raise HTTPException(status_code=409, detail=t("billing.alreadyWeb", lang))
+    if user.plan_source == "admin" and user.plan != "free":
+        order = {"free": 0, "plus": 1, "pro": 2}
+        if order.get(body.plan, 0) <= order.get(user.plan, 0):
+            raise HTTPException(status_code=409, detail=t("billing.alreadyWeb", lang))
     return_url = f"{settings.FRONTEND_URL.rstrip('/')}/plans?paid=1"
     try:
         url = await asyncio.to_thread(billing.create_checkout, user_id, user.email,
@@ -76,10 +92,17 @@ async def checkout(request: Request, body: CheckoutRequest,
     return {"url": url}
 
 
+async def _get_locked_user(db: AsyncSession, clerk_user_id: str) -> User | None:
+    res = await db.execute(
+        select(User).where(User.clerk_user_id == clerk_user_id).with_for_update()
+    )
+    return res.scalar_one_or_none()
+
+
 async def _apply(db: AsyncSession, change: dict | None) -> dict:
     if not change:
         return {"handled": False}
-    user = await user_repository.get_by_clerk_id(db, change["user_id"])
+    user = await _get_locked_user(db, change["user_id"])
     if user is None:
         logger.warning("billing event for unknown user")
         return {"handled": False}
@@ -89,7 +112,43 @@ async def _apply(db: AsyncSession, change: dict | None) -> dict:
     return {"handled": changed}
 
 
+async def _apply_many(db: AsyncSession, changes: list[dict]) -> dict:
+    if not changes:
+        return {"handled": False}
+
+    # On RevenueCat TRANSFER events without entitlement_ids, inherit the active
+    # RevenueCat plan from the source account(s) before revoking them.
+    inherited_plan: str | None = None
+    inherited_sub: str | None = None
+    order = {"free": 0, "plus": 1, "pro": 2}
+    if any(c.get("plan") == "__inherit__" for c in changes):
+        for c in changes:
+            if c.get("transfer_role") != "from":
+                continue
+            src_user = await _get_locked_user(db, c["user_id"])
+            if src_user and src_user.plan_source == billing.REVENUECAT and src_user.plan != "free":
+                if order.get(src_user.plan, 0) > order.get(inherited_plan or "free", 0):
+                    inherited_plan = src_user.plan
+                    inherited_sub = src_user.subscription_id
+
+    any_changed = False
+    for change in changes:
+        effective = change
+        if change.get("plan") == "__inherit__":
+            if not inherited_plan:
+                continue
+            effective = {
+                **change,
+                "plan": inherited_plan,
+                "subscription_id": change.get("subscription_id") or inherited_sub,
+            }
+        res = await _apply(db, effective)
+        any_changed = any_changed or res["handled"]
+    return {"handled": any_changed}
+
+
 @router.post("/webhook/lemonsqueezy")
+@limiter.limit("60/minute")
 async def lemonsqueezy_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     raw = await request.body()
     if not billing.lemonsqueezy_signature_ok(raw, request.headers.get("X-Signature", "")):
@@ -102,6 +161,7 @@ async def lemonsqueezy_webhook(request: Request, db: AsyncSession = Depends(get_
 
 
 @router.post("/webhook/revenuecat")
+@limiter.limit("60/minute")
 async def revenuecat_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     if not billing.revenuecat_auth_ok(request.headers.get("Authorization", "")):
         raise HTTPException(status_code=401)
@@ -109,4 +169,4 @@ async def revenuecat_webhook(request: Request, db: AsyncSession = Depends(get_db
         payload = await request.json()
     except ValueError:
         return {"handled": False}
-    return await _apply(db, billing.revenuecat_change(payload))
+    return await _apply_many(db, billing.revenuecat_changes(payload))

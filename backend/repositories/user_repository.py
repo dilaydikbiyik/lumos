@@ -2,7 +2,7 @@
 User data access — all SQLAlchemy queries for the users table live here.
 Routers depend on this layer, never on raw queries.
 """
-from datetime import date
+from datetime import datetime, timezone
 from typing import Optional
 
 from sqlalchemy import select
@@ -142,7 +142,12 @@ async def set_market(db: AsyncSession, clerk_user_id: str, market: str,
         for name in MONEY_FIELDS:
             value = getattr(user, name, None)
             if value is not None:
-                setattr(user, name, round(value * rate))
+                converted = round(value * rate)
+                # Keep a positive budget strictly positive after conversion so
+                # RiskProfileAnswers (gt=0) never fails on GET /profile.
+                if name == "budget" and value > 0 and converted < 1:
+                    converted = 1
+                setattr(user, name, converted)
     user.market = market
     await db.flush()
     return user
@@ -162,7 +167,7 @@ async def consume_quota(db: AsyncSession, clerk_user_id: str, daily_limit: int) 
     from sqlalchemy import or_, update
 
     user = await get_or_create(db, clerk_user_id)
-    today = date.today().isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
 
     # A new day starts the count again — only if it is still yesterday's.
     await db.execute(

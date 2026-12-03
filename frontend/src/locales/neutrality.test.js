@@ -145,7 +145,7 @@ describe('components never hardcode a country', () => {
     // placeholder, and a fallback missing `currency_symbol` prints nothing.
     const required = [
       'code', 'name', 'currency', 'currency_symbol', 'locale',
-      'live_inflation', 'live_housing_index', 'regional_housing_breakdown',
+      'live_inflation', 'live_housing_index', 'regional_housing_breakdown', 'live_population',
       'area_kind', 'example_district', 'example_locality',
       'example_ticker', 'example_asset_name',
     ]

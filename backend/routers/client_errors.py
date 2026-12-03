@@ -33,7 +33,7 @@ router = APIRouter()
 
 
 class ClientError(BaseModel):
-    message: str = Field(max_length=500)
+    message: str = Field(min_length=1, max_length=500)
     # Truncated rather than rejected: a stack that arrives shortened is still
     # the line that crashed, and refusing it would lose the only report.
     stack: str = Field(default="", max_length=4000)
@@ -41,6 +41,11 @@ class ClientError(BaseModel):
     # them. Path only — the query string can carry identifiers.
     path: str = Field(default="", max_length=200)
     component: str = Field(default="", max_length=200)
+
+
+def _one_line(value: str) -> str:
+    """Collapse newlines/control chars so user input cannot forge log lines."""
+    return " ".join(value.replace("\r", " ").replace("\n", " ").split())
 
 
 @router.post("", status_code=204)
@@ -60,8 +65,11 @@ async def report_client_error(
     allowed to cause one — the reader is already looking at a broken screen.
     """
     logger.error(
-        "client crash on %s [%s]: %s\n%s",
-        body.path or "?", body.component or "?", body.message, body.stack,
+        "client crash on %s [%s]: %s | stack=%s",
+        _one_line(body.path) or "?",
+        _one_line(body.component) or "?",
+        _one_line(body.message),
+        _one_line(body.stack),
         extra={"clerk_user_id": user_id},
     )
     return None

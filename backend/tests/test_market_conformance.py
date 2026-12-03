@@ -370,7 +370,7 @@ def test_the_client_is_told_everything_it_needs_about_each_market():
                       "example_district", "example_locality"):
             assert row.get(field), (code, field)
         for field in ("live_inflation", "live_housing_index",
-                      "regional_housing_breakdown"):
+                      "regional_housing_breakdown", "live_population"):
             assert isinstance(row[field], bool), (code, field)
 
 

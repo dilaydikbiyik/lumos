@@ -1,4 +1,5 @@
 import axios from 'axios'
+import i18next from 'i18next'
 
 // The API is versioned. Every call goes through /api/v1 so that a future
 // breaking change can ship as /api/v2 without stranding this client. The
@@ -29,6 +30,7 @@ let tokenGetter = null
 
 export function registerTokenGetter(fn) {
   tokenGetter = fn
+  if (!fn) setAuthToken(null)
   forgetMe()          // another account may be signing in on this device
 }
 
@@ -76,12 +78,9 @@ api.interceptors.request.use(async (config) => {
     }
   }
   // The backend also speaks to the user (quiz, advisor, engine explanations) —
-  // it needs to know which language this device is set to. Imported lazily to
-  // keep api.js free of a hard i18n dependency for tests.
-  try {
-    const { default: i18n } = await import('../i18n')
-    config.headers['X-Lumos-Lang'] = i18n.language || 'tr'
-  } catch { /* i18n not initialised (tests) — backend defaults to tr */ }
+  // it needs to know which language this device is set to. Reading i18next
+  // directly avoids an ineffective dynamic import of src/i18n.js.
+  config.headers['X-Lumos-Lang'] = i18next.language || 'tr'
   return config
 })
 
@@ -213,7 +212,8 @@ const inFlight = new Map()
 
 function coalesceKey(config) {
   const params = config.params ? JSON.stringify(config.params) : ''
-  return `${config.url}?${params}`
+  const lang = i18next.language || 'tr'
+  return `${lang}|${config.url}?${params}`
 }
 
 const rawGet = api.get.bind(api)

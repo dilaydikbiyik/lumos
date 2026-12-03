@@ -106,23 +106,78 @@ def create_checkout(clerk_user_id: str, email: Optional[str], plan: str,
     return res.json()["data"]["attributes"]["url"]
 
 
+def _is_production_billing() -> bool:
+    """True when sandbox/test-mode billing events must be refused."""
+    return settings.APP_ENV == "production" and not settings.ALLOW_SANDBOX_BILLING
+
+
+def fetch_portal_url(subscription_id: str) -> Optional[str]:
+    """Fetch a fresh Lemon Squeezy customer portal URL (their pre-signed URLs
+    expire after 24 hours). Cached for 6 hours so a live click always lands
+    within the valid window without hitting Lemon Squeezy on every page load."""
+    import httpx
+
+    from backend.services import cache as cache_service
+
+    if not (settings.LEMONSQUEEZY_API_KEY and subscription_id):
+        return None
+    cache_key = f"ls_portal:{subscription_id}"
+    cached = cache_service.get(cache_key)
+    if isinstance(cached, str) and cached:
+        return cached
+    try:
+        res = httpx.get(
+            f"{_LS_API}/subscriptions/{subscription_id}",
+            timeout=10,
+            headers={
+                "Accept": "application/vnd.api+json",
+                "Authorization": f"Bearer {settings.LEMONSQUEEZY_API_KEY}",
+            },
+        )
+        if res.status_code != 200:
+            return None
+        url = (res.json().get("data") or {}).get("attributes", {}).get("urls", {}).get("customer_portal")
+        if isinstance(url, str) and url:
+            cache_service.set(cache_key, url, ttl=6 * 3600)
+            return url
+    except Exception as exc:
+        logger.warning("portal url refresh failed (%s)", type(exc).__name__)
+    return None
+
+
 def cancel_web_subscription(subscription_id: str) -> bool:
     """Cancel a Lemon Squeezy subscription (account deletion). True when the
-    store confirmed, or the subscription no longer exists there."""
+    store confirmed, the subscription no longer exists, or it is already
+    cancelled/expired there."""
     import httpx
 
     if not (settings.LEMONSQUEEZY_API_KEY and subscription_id):
         return False
+    headers = {
+        "Accept": "application/vnd.api+json",
+        "Authorization": f"Bearer {settings.LEMONSQUEEZY_API_KEY}",
+    }
     try:
-        res = httpx.delete(f"{_LS_API}/subscriptions/{subscription_id}", timeout=20, headers={
-            "Accept": "application/vnd.api+json",
-            "Authorization": f"Bearer {settings.LEMONSQUEEZY_API_KEY}",
-        })
+        res = httpx.delete(f"{_LS_API}/subscriptions/{subscription_id}", timeout=20, headers=headers)
     except httpx.HTTPError as exc:
         logger.warning("subscription cancel failed (%s)", type(exc).__name__)
         return False
     if res.status_code == 404:
         return True
+    if res.status_code in (400, 422):
+        # Lemon Squeezy refuses DELETE on an already-cancelled subscription.
+        # Check current status so a reader who cancelled first is not blocked
+        # from deleting their account.
+        try:
+            check = httpx.get(f"{_LS_API}/subscriptions/{subscription_id}", timeout=10, headers=headers)
+            if check.status_code == 200:
+                status = (check.json().get("data") or {}).get("attributes", {}).get("status")
+                if status in ("cancelled", "expired"):
+                    return True
+        except Exception:
+            pass
+        logger.warning("subscription cancel refused (%s)", res.status_code)
+        return False
     if res.status_code >= 400:
         logger.warning("subscription cancel refused (%s)", res.status_code)
         return False
@@ -166,12 +221,19 @@ def lemonsqueezy_change(payload: dict) -> Optional[dict]:
         return None
     meta = payload.get("meta") or {}
     data = payload.get("data") or {}
+    if not isinstance(meta, dict) or not isinstance(data, dict):
+        return None
     if data.get("type") != "subscriptions":
         return None
-    user_id = (meta.get("custom_data") or {}).get("user_id")
     attrs = data.get("attributes") or {}
+    if not isinstance(attrs, dict):
+        return None
+    if _is_production_billing() and (meta.get("test_mode") is True or attrs.get("test_mode") is True):
+        logger.info("ignoring Lemon Squeezy test_mode webhook in production")
+        return None
+    user_id = (meta.get("custom_data") or {}).get("user_id")
     status = attrs.get("status")
-    if not user_id or not status:
+    if not isinstance(user_id, str) or not user_id or not status:
         return None
     change = {"user_id": user_id, "source": LEMONSQUEEZY,
               "subscription_id": str(data.get("id") or ""),
@@ -186,32 +248,110 @@ def lemonsqueezy_change(payload: dict) -> Optional[dict]:
     return None
 
 
-def revenuecat_change(payload: dict) -> Optional[dict]:
-    """What a RevenueCat event means for the plan, or None to ignore it."""
-    if not isinstance(payload, dict):
-        return None
-    event = payload.get("event") or {}
-    kind = event.get("type")
-    user_id = event.get("app_user_id")
-    if not kind or not user_id:
-        return None
+def _rc_entitlement_plan(event: dict) -> Optional[str]:
     entitlements = set(event.get("entitlement_ids") or [])
-    plan = "pro" if "pro" in entitlements else "plus" if "plus" in entitlements else None
-    change = {"user_id": user_id, "source": REVENUECAT,
-              "subscription_id": event.get("original_transaction_id") or event.get("id"),
-              "portal_url": None, "ends_at": None,
-              "event_ms": (event.get("event_timestamp_ms")
-                           if isinstance(event.get("event_timestamp_ms"), int) else None)}
+    return "pro" if "pro" in entitlements else "plus" if "plus" in entitlements else None
+
+
+def revenuecat_changes(payload: dict) -> list[dict]:
+    """What a RevenueCat event means for one or more users' plans.
+
+    Most events affect one `app_user_id`. A `TRANSFER` (iOS Restore Purchases
+    onto another account) carries `transferred_from` and `transferred_to` lists
+    and moves the entitlement from the old account(s) to the new one(s).
+    """
+    if not isinstance(payload, dict):
+        return []
+    event = payload.get("event") or {}
+    if not isinstance(event, dict):
+        return []
+    if _is_production_billing() and event.get("environment") == "SANDBOX":
+        logger.info("ignoring RevenueCat SANDBOX webhook in production")
+        return []
+    kind = event.get("type")
+    if not kind:
+        return []
+
+    event_ms = (
+        event.get("event_timestamp_ms")
+        if isinstance(event.get("event_timestamp_ms"), int)
+        else None
+    )
+    sub_id = event.get("original_transaction_id") or event.get("id")
+    plan = _rc_entitlement_plan(event)
+
+    if kind == "TRANSFER":
+        from_ids = [
+            u for u in (event.get("transferred_from") or [])
+            if isinstance(u, str) and u and not u.startswith("$RCAnonymousID:")
+        ]
+        to_ids = [
+            u for u in (event.get("transferred_to") or [])
+            if isinstance(u, str) and u and not u.startswith("$RCAnonymousID:")
+        ]
+        if not from_ids and not to_ids:
+            return []
+        changes: list[dict] = []
+        for uid in from_ids:
+            changes.append({
+                "user_id": uid,
+                "source": REVENUECAT,
+                "subscription_id": sub_id,
+                "portal_url": None,
+                "ends_at": None,
+                "event_ms": event_ms,
+                "plan": "free",
+                "force_transfer": True,
+                "transfer_role": "from",
+            })
+        for uid in to_ids:
+            changes.append({
+                "user_id": uid,
+                "source": REVENUECAT,
+                "subscription_id": sub_id,
+                "portal_url": None,
+                "ends_at": None,
+                "event_ms": event_ms,
+                "plan": plan or "__inherit__",
+                "force_transfer": True,
+                "transfer_role": "to",
+            })
+        return changes
+
+    user_id = event.get("app_user_id")
+    if not isinstance(user_id, str) or not user_id:
+        return []
+    change = {
+        "user_id": user_id,
+        "source": REVENUECAT,
+        "subscription_id": sub_id,
+        "portal_url": None,
+        "ends_at": None,
+        "event_ms": event_ms,
+    }
     if kind in _RC_END:
-        return {**change, "plan": "free"}
-    if kind in _RC_CANCEL and plan:
+        return [{**change, "plan": "free"}]
+    if kind in _RC_CANCEL:
         ms = event.get("expiration_at_ms")
-        ends = (datetime.fromtimestamp(ms / 1000, tz=timezone.utc).isoformat()
-                if isinstance(ms, (int, float)) else None)
-        return {**change, "plan": plan, "ends_at": ends}
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        if isinstance(ms, (int, float)) and ms <= now_ms:
+            # Immediate refund / already-elapsed cancellation: drop to free now.
+            return [{**change, "plan": "free"}]
+        ends = (
+            datetime.fromtimestamp(ms / 1000, tz=timezone.utc).isoformat()
+            if isinstance(ms, (int, float))
+            else None
+        )
+        return [{**change, "plan": plan or "__keep__", "ends_at": ends}]
     if kind in _RC_GRANT and plan:
-        return {**change, "plan": plan}
-    return None
+        return [{**change, "plan": plan}]
+    return []
+
+
+def revenuecat_change(payload: dict) -> Optional[dict]:
+    """Single-user convenience wrapper around `revenuecat_changes`."""
+    changes = revenuecat_changes(payload)
+    return changes[0] if changes else None
 
 
 def apply_change(user, change: dict) -> bool:
@@ -224,13 +364,25 @@ def apply_change(user, change: dict) -> bool:
     if event_ms is not None and event_ms < (marks.get(source) or 0):
         return False
 
-    ends = change["plan"] == "free" or change.get("ends_at") is not None
-    if (ends and user.plan_source == source and user.subscription_id
-            and change.get("subscription_id")
-            and change["subscription_id"] != user.subscription_id):
+    target_plan = change["plan"]
+    if target_plan == "__keep__":
+        if user.plan_source == source and user.plan != "free":
+            target_plan = user.plan
+        else:
+            return False
+
+    ends = target_plan == "free" or change.get("ends_at") is not None
+    if (
+        not change.get("force_transfer")
+        and ends
+        and user.plan_source == source
+        and user.subscription_id
+        and change.get("subscription_id")
+        and change["subscription_id"] != user.subscription_id
+    ):
         return False  # an old subscription ending; the current one is untouched
 
-    if change["plan"] == "free":
+    if target_plan == "free":
         if user.plan_source not in (None, source):
             return False
         user.plan = "free"
@@ -241,16 +393,31 @@ def apply_change(user, change: dict) -> bool:
     else:
         if user.plan_source not in (None, source) and user.plan != "free":
             # Paying in the other store, or granted by an admin: keep the
-            # better of the two.
+            # better of the two. If the other store's plan is already cancelled
+            # (ends_at set) and not admin-granted, allow a same-tier switch to
+            # the new store so access does not drop when the old store expires.
             order = {"free": 0, "plus": 1, "pro": 2}
-            if order.get(change["plan"], 0) <= order.get(user.plan, 0):
+            cur_rank = order.get(user.plan, 0)
+            new_rank = order.get(target_plan, 0)
+            same_tier_after_cancel = (
+                new_rank == cur_rank
+                and user.plan_source != "admin"
+                and user.plan_ends_at is not None
+                and change.get("ends_at") is None
+            )
+            if new_rank < cur_rank or (new_rank == cur_rank and not same_tier_after_cancel):
                 return False
-        user.plan = change["plan"]
+        switching_source = user.plan_source != source
+        user.plan = target_plan
         user.plan_source = source
         user.plan_ends_at = change.get("ends_at")
-        user.subscription_id = change.get("subscription_id") or user.subscription_id
-        if change.get("portal_url"):
-            user.billing_portal_url = change["portal_url"]
+        if switching_source:
+            user.subscription_id = change.get("subscription_id")
+            user.billing_portal_url = change.get("portal_url") or None
+        else:
+            user.subscription_id = change.get("subscription_id") or user.subscription_id
+            if change.get("portal_url"):
+                user.billing_portal_url = change["portal_url"]
 
     if event_ms is not None:
         marks[source] = event_ms

@@ -16,6 +16,8 @@ import { readJSON, writeJSON, userKey } from '../utils/storage'
 import { Trans, useTranslation } from 'react-i18next'
 import { percent } from '../utils/format'
 import { localToday } from '../utils/date'
+import { parseAmount } from '../utils/number'
+import { withAlpha } from '../utils/palette'
 
 const TYPE_KEYS = ['stock', 'fund', 'etf', 'real_estate', 'land', 'vehicle', 'gold', 'crypto', 'cash', 'other']
 const OFF_EXCHANGE = ['real_estate', 'land', 'vehicle', 'cash', 'other']
@@ -68,8 +70,10 @@ export default function HoldingsPage() {
   const [showForm, setShowForm] = useState(!!prefill)
   const [firstOfType, setFirstOfType] = useState(null)
   const [error, setError] = useState(null)
+  const [loadFailed, setLoadFailed] = useState(false)
   // "Empty portfolio" and "still fetching" must never look the same
   const [loaded, setLoaded] = useState(!!cached)
+  const lookupSeq = useRef(0)
 
   const refresh = useCallback(async () => {
     setAuthToken(await getToken())
@@ -82,6 +86,7 @@ export default function HoldingsPage() {
     setHealth(hs.data)
     setProfile(p.data)
     setLoaded(true)
+    setLoadFailed(false)
     writeJSON(cacheKey, {
       holdings: h.data, summary: s.data, health: hs.data, profile: p.data,
     })
@@ -93,7 +98,11 @@ export default function HoldingsPage() {
       try {
         await refresh()
       } catch {
-        if (!cancelled) setError(t('holdings.loadError'))
+        if (!cancelled) {
+          setLoaded(true)
+          setLoadFailed(true)
+          setError(t('holdings.loadError'))
+        }
       }
     }
     load()
@@ -108,9 +117,11 @@ export default function HoldingsPage() {
   async function lookupTicker() {
     const symbol = form.ticker.trim()
     if (!symbol || lookup.state === 'loading') return
+    const seq = ++lookupSeq.current
     setLookup({ state: 'loading', data: null })
     try {
       const res = await api.get('/holdings/lookup', { params: { ticker: symbol } })
+      if (seq !== lookupSeq.current) return
       setLookup({ state: 'found', data: res.data })
       setForm(f => ({
         ...f,
@@ -121,6 +132,7 @@ export default function HoldingsPage() {
         name: f.name.trim() || res.data.name || '',
       }))
     } catch {
+      if (seq !== lookupSeq.current) return
       setLookup({ state: 'notfound', data: null })
     }
   }
@@ -132,8 +144,9 @@ export default function HoldingsPage() {
   const lookedUpPrice = lookup.state === 'found'
     ? lookup.data.price_in_user_currency
     : null
-  const computedAmount = lookedUpPrice && Number(form.quantity) > 0
-    ? lookedUpPrice * Number(form.quantity)
+  const parsedQty = parseAmount(form.quantity, pack.locale)
+  const computedAmount = lookedUpPrice && parsedQty > 0
+    ? lookedUpPrice * parsedQty
     : null
 
   const [submitting, setSubmitting] = useState(false)
@@ -141,18 +154,30 @@ export default function HoldingsPage() {
     e.preventDefault()
     // One holding per tap: a double tap during a cold start posted twice.
     if (submitting) return
+    const parsedAmount = parseAmount(form.purchase_amount, pack.locale)
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setError(t('holdings.addError'))
+      return
+    }
+    const parsedCurrent = form.manual_current_value
+      ? parseAmount(form.manual_current_value, pack.locale)
+      : null
+    if (form.manual_current_value && (!Number.isFinite(parsedCurrent) || parsedCurrent <= 0)) {
+      setError(t('holdings.addError'))
+      return
+    }
     setSubmitting(true)
     setError(null)
     try {
       const body = {
         asset_type: form.asset_type,
-        name: form.name,
-        purchase_amount: Number(form.purchase_amount),
+        name: form.name.trim(),
+        purchase_amount: parsedAmount,
       }
-      if (form.ticker) body.ticker = form.ticker.toUpperCase()
+      if (form.ticker.trim()) body.ticker = form.ticker.trim().toUpperCase()
       // Quantity unlocks live tracking, so keep it when the user gave one.
-      if (Number(form.quantity) > 0) body.quantity = Number(form.quantity)
-      if (form.manual_current_value) body.manual_current_value = Number(form.manual_current_value)
+      if (Number.isFinite(parsedQty) && parsedQty > 0) body.quantity = parsedQty
+      if (parsedCurrent != null) body.manual_current_value = parsedCurrent
       if (form.note) body.note = form.note
       if (form.emotion_tag) body.emotion_tag = form.emotion_tag
       await api.post('/holdings', body)
@@ -199,8 +224,13 @@ export default function HoldingsPage() {
   async function remove(id) {
     clearTimeout(confirmTimer.current)
     setConfirmingId(null)
-    await api.delete(`/holdings/${id}`)
-    await refresh()
+    setError(null)
+    try {
+      await api.delete(`/holdings/${id}`)
+      await refresh()
+    } catch (err) {
+      setError(extractErrorMessage(err, t('holdings.loadError')))
+    }
   }
 
   useEffect(() => () => clearTimeout(confirmTimer.current), [])
@@ -249,7 +279,7 @@ export default function HoldingsPage() {
             </div>
             <div>
               <div className="num-label">{t('holdings.remainingBudget')}</div>
-              <div className="num-lead" style={{ color: 'var(--green, #4ade80)' }}>
+              <div className="num-lead" style={{ color: 'var(--green)' }}>
                 {summary.remaining_budget != null ? money(summary.remaining_budget) : '—'}
               </div>
             </div>
@@ -258,9 +288,9 @@ export default function HoldingsPage() {
 
         {/* Param eriyor mu? — idle cash real erosion */}
         {summary?.cash_erosion && (
-          <div className="card" style={{ borderColor: 'var(--red)' }}>
+          <div className="card" style={{ borderColor: 'rgba(245, 165, 36, 0.35)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <Icon name="droplet" size={18} color="var(--red)" />
+              <Icon name="droplet" size={18} color="var(--amber)" />
               <strong style={{ fontSize: 14 }}>{t('holdings.erosionTitle')}</strong>
             </div>
             <p style={{ fontSize: 'var(--t-small)', lineHeight: 1.6 }}>
@@ -363,15 +393,18 @@ export default function HoldingsPage() {
               </div>
               {confirmingId === h.id ? (
                 <button
+                  type="button"
+                  autoFocus
                   className="btn btn-ghost"
                   onClick={() => remove(h.id)}
                   aria-label={t('holdings.deleteLabel2')}
-                  style={{ padding: '4px 10px', fontSize: 12, color: 'var(--red, #f87171)', whiteSpace: 'nowrap' }}
+                  style={{ padding: '4px 10px', fontSize: 12, color: 'var(--red)', whiteSpace: 'nowrap' }}
                 >
                   {t('holdings.confirmDelete')}
                 </button>
               ) : (
                 <button
+                  type="button"
                   className="btn btn-ghost"
                   onClick={() => askRemove(h.id)}
                   aria-label={t('holdings.deleteLabel')}
@@ -381,25 +414,42 @@ export default function HoldingsPage() {
             </div>
           ))}
           {!loaded && holdings.length === 0 && (
-            <div className="card" style={{ textAlign: 'center', padding: '36px 24px' }}>
-              <span className="spinner" style={{ width: 22, height: 22, display: 'inline-block' }} />
+            <div className="card" role="status" style={{ textAlign: 'center', padding: '36px 24px' }}>
+              <span className="spinner" style={{ width: 22, height: 22 }} />
               <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 10 }}>
                 {t('holdings.loading')}
               </p>
             </div>
           )}
-          {loaded && holdings.length === 0 && (
+          {loaded && loadFailed && holdings.length === 0 && (
+            <div className="card" role="alert" style={{ textAlign: 'center', padding: '24px' }}>
+              <p style={{ fontSize: 13, color: 'var(--red)', marginBottom: 12 }}>
+                {error || t('holdings.loadError')}
+              </p>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setError(null)
+                  setLoaded(false)
+                  refresh().catch(() => { setLoaded(true); setLoadFailed(true); setError(t('holdings.loadError')) })
+                }}
+              >
+                {t('common.tryAgain')}
+              </button>
+            </div>
+          )}
+          {loaded && !loadFailed && holdings.length === 0 && (
             <div className="card" style={{
               textAlign: 'center', padding: '36px 24px',
               position: 'relative', overflow: 'hidden',
             }}>
               {/* Background glow */}
-              <div style={{
+              <div aria-hidden="true" style={{
                 position: 'absolute', top: '40%', left: '50%',
                 width: 140, height: 140, borderRadius: '50%',
                 background: 'radial-gradient(circle, rgba(245,165,36,0.10) 0%, transparent 70%)',
                 transform: 'translate(-50%, -50%)',
-                animation: 'pulse 3s ease-in-out infinite',
               }} />
               <div style={{ position: 'relative', zIndex: 1 }}>
                 <FireflyMark size={46} />
@@ -420,16 +470,20 @@ export default function HoldingsPage() {
             <label style={FIELD}>
               {t('holdings.selectType')}
               <select className="input" value={form.asset_type}
-                      onChange={e => setForm({ ...form, asset_type: e.target.value })}>
+                      onChange={e => {
+                        lookupSeq.current += 1
+                        setLookup({ state: 'idle', data: null })
+                        setForm({ ...form, asset_type: e.target.value })
+                      }}>
                 {TYPE_KEYS.map(v => <option key={v} value={v}>{t('holdings.types.' + v)}</option>)}
               </select>
             </label>
-            {/* 🚗 Vehicle warning — "is your car wealth or an expense?" */}
+            {/* Vehicle warning — "is your car wealth or an expense?" */}
             {isVehicle && (
               <div style={{
                 padding: '12px 14px', borderRadius: 'var(--radius-xs)',
-                background: 'rgba(248,113,113,0.06)',
-                border: '1px solid rgba(248,113,113,0.2)',
+                background: withAlpha('var(--red)', 6),
+                border: `1px solid ${withAlpha('var(--red)', 20)}`,
                 fontSize: 12, lineHeight: 1.65,
               }}>
                 <p style={{ fontWeight: 700, marginBottom: 6, color: 'var(--text)' }}>
@@ -450,7 +504,11 @@ export default function HoldingsPage() {
                     {t('holdings.tickerPlaceholder', { example: pack.example_ticker })}
                     <input className="input" required={!tickerOptional}
                            value={form.ticker}
-                           onChange={e => { setForm({ ...form, ticker: e.target.value }); setLookup({ state: 'idle', data: null }) }}
+                           onChange={e => {
+                             lookupSeq.current += 1
+                             setForm({ ...form, ticker: e.target.value })
+                             setLookup({ state: 'idle', data: null })
+                           }}
                            onBlur={lookupTicker}
                            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); lookupTicker() } }} />
                   </label>
@@ -465,6 +523,7 @@ export default function HoldingsPage() {
 
                 {/* What the symbol resolved to — proof it will track live, and
                     the price the quantity field multiplies against. */}
+                <div aria-live="polite">
                 {lookup.state === 'found' && (
                   <div style={{
                     padding: '10px 12px', borderRadius: 'var(--radius-xs)',
@@ -487,21 +546,23 @@ export default function HoldingsPage() {
                   </div>
                 )}
                 {lookup.state === 'notfound' && (
-                  <p style={{ fontSize: 12.5, color: 'var(--red)', lineHeight: 1.6 }}>
+                  <p role="alert" style={{ fontSize: 12.5, color: 'var(--red)', lineHeight: 1.6 }}>
                     {t('holdings.lookupNotFound')}
                   </p>
                 )}
+                </div>
 
                 <label style={FIELD}>
                 {t('holdings.quantityPlaceholder')}
-                <input className="input" type="number" step="any" min="0" inputMode="decimal"
+                <input className="input" type="text" inputMode="decimal"
                        value={form.quantity}
                        onChange={e => {
                          const quantity = e.target.value
+                         const q = parseAmount(quantity, pack.locale)
                          // Filling the amount for them is the point; they can
                          // still overwrite it if they paid a different price.
-                         const auto = lookedUpPrice && Number(quantity) > 0
-                           ? String(Math.round(lookedUpPrice * Number(quantity) * 100) / 100)
+                         const auto = lookedUpPrice && Number.isFinite(q) && q > 0
+                           ? new Intl.NumberFormat(pack.locale, { maximumFractionDigits: 2, useGrouping: false }).format(Math.round(lookedUpPrice * q * 100) / 100)
                            : form.purchase_amount
                          setForm({ ...form, quantity, purchase_amount: auto })
                        }} />
@@ -520,13 +581,13 @@ export default function HoldingsPage() {
             </label>
             <label style={FIELD}>
               {t('holdings.amountPlaceholder', { unit })}
-              <input className="input" type="number" required min="1" step="any" inputMode="decimal"
+              <input className="input" type="text" required inputMode="decimal"
                      value={form.purchase_amount} onChange={e => setForm({ ...form, purchase_amount: e.target.value })} />
             </label>
             {computedAmount != null && (
               <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: -4, lineHeight: 1.5 }}>
                 {t('holdings.computedNote', {
-                  quantity: new Intl.NumberFormat(pack.locale, { maximumFractionDigits: 6 }).format(Number(form.quantity)),
+                  quantity: new Intl.NumberFormat(pack.locale, { maximumFractionDigits: 6 }).format(parsedQty),
                   price: exact(lookedUpPrice, lookup.data.user_currency || undefined),
                   total: exact(computedAmount, lookup.data.user_currency || undefined),
                 })}
@@ -539,7 +600,7 @@ export default function HoldingsPage() {
             )}
             <label style={FIELD}>
               {t('holdings.currentPlaceholder')}
-              <input className="input" type="number" min="1" step="any" inputMode="decimal"
+              <input className="input" type="text" inputMode="decimal"
                      required={valueRequired}
                      value={form.manual_current_value} onChange={e => setForm({ ...form, manual_current_value: e.target.value })} />
             </label>
@@ -554,12 +615,14 @@ export default function HoldingsPage() {
             </div>
           </form>
         ) : (
-          <button className="btn btn-primary btn-full" onClick={() => setShowForm(true)}>
+          <button type="button" className="btn btn-primary btn-full" onClick={() => setShowForm(true)}>
             {t('holdings.addCta')}
           </button>
         )}
 
-        {error && <p style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
+        {error && !(loadFailed && holdings.length === 0) && (
+          <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
+        )}
         </Section>
 
         {/* This screen values somebody's property and tells them their mix
@@ -573,19 +636,12 @@ export default function HoldingsPage() {
           <div className="card">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <Icon name="bulb" size={22} glow />
-              {/* The 0-100 "Fener Skoru" is gone. Its arithmetic was real —
-                  a Herfindahl concentration measure and the liquid share —
-                  but collapsing two different facts into one invented number
-                  hid both: a reader could not tell whether 32 meant
-                  "everything in one thing" or "nothing sellable", and could
-                  act on neither. The sentences underneath always carried the
-                  answer; they are the card now. */}
               <strong>{t('holdings.healthTitle')}</strong>
             </div>
             <p style={{ fontSize: 11.5, color: 'var(--text-dim)', lineHeight: 1.5, marginBottom: 8 }}>
               {t('holdings.healthBody')}
             </p>
-            {health.notes.map((n, i) => (
+            {(health.notes || []).map((n, i) => (
               <p key={i} style={{ fontSize: 13, lineHeight: 1.6 }}>{n}</p>
             ))}
           </div>

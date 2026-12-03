@@ -15,6 +15,7 @@ Two properties beyond "the signature is valid":
   * The reason a token failed is logged, never returned: the response says
     only that verification failed.
 """
+import asyncio
 import logging
 import time
 from typing import Optional
@@ -37,29 +38,70 @@ _JWKS_URL = settings.CLERK_JWT_ISSUER
 _JWKS_TTL_SECONDS = 3600
 _JWKS_MIN_REFETCH_SECONDS = 60
 _jwks_cache: dict | None = None
+_jwks_keyset_cache: PyJWKSet | None = None
 _jwks_fetched_at: float = 0.0
+_jwks_lock: asyncio.Lock | None = None
+_jwks_lock_loop: asyncio.AbstractEventLoop | None = None
+
+
+def _get_lock() -> asyncio.Lock:
+    """One asyncio.Lock per running event loop (safe across pytest's asyncio.run calls)."""
+    global _jwks_lock, _jwks_lock_loop
+    loop = asyncio.get_running_loop()
+    if _jwks_lock is None or _jwks_lock_loop is not loop:
+        _jwks_lock = asyncio.Lock()
+        _jwks_lock_loop = loop
+    return _jwks_lock
 
 
 async def _get_jwks(force: bool = False) -> dict:
-    global _jwks_cache, _jwks_fetched_at
+    global _jwks_cache, _jwks_keyset_cache, _jwks_fetched_at
     now = time.monotonic()
     fresh = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_TTL_SECONDS
     recently = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_MIN_REFETCH_SECONDS
     if (fresh and not force) or (force and recently):
         return _jwks_cache
-    async with httpx.AsyncClient() as client:
-        r = await client.get(_JWKS_URL, timeout=5)
-        r.raise_for_status()
-        _jwks_cache = r.json()
+
+    async with _get_lock():
+        now = time.monotonic()
+        fresh = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_TTL_SECONDS
+        recently = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_MIN_REFETCH_SECONDS
+        if (fresh and not force) or (force and recently):
+            return _jwks_cache
+        url = settings.CLERK_JWT_ISSUER or _JWKS_URL
+        try:
+            async with httpx.AsyncClient() as client:
+                r = await client.get(url, timeout=5)
+                r.raise_for_status()
+                data = r.json()
+        except httpx.HTTPError as exc:
+            logger.warning("JWKS fetch failed (%s)", type(exc).__name__)
+            if _jwks_cache is not None:
+                return _jwks_cache
+            raise HTTPException(status_code=503, detail="Authentication service unavailable")
+        _jwks_cache = data
+        _jwks_keyset_cache = None
         _jwks_fetched_at = now
         return _jwks_cache
+
+
+def _keyset_for(jwks: dict) -> PyJWKSet:
+    global _jwks_keyset_cache
+    if jwks is _jwks_cache and _jwks_keyset_cache is not None:
+        return _jwks_keyset_cache
+    parsed = PyJWKSet.from_dict(jwks)
+    if jwks is _jwks_cache:
+        _jwks_keyset_cache = parsed
+    return parsed
 
 
 def _decode(token: str, jwks: dict) -> dict:
     """Verify `token` against the key its header names. RS256 only."""
     kid = jwt.get_unverified_header(token).get("kid")
+    if not isinstance(kid, str) or not kid:
+        raise jwt.InvalidTokenError("missing signing key id")
     key: Optional[PyJWK] = None
-    for candidate in PyJWKSet.from_dict(jwks).keys:
+    for candidate in _keyset_for(jwks).keys:
         if candidate.key_id == kid:
             key = candidate
             break
@@ -86,14 +128,18 @@ async def get_current_user(request: Request) -> str:
     try:
         try:
             payload = _decode(token, await _get_jwks())
+        except jwt.ExpiredSignatureError:
+            # An expired token will still be expired after a JWKS refresh;
+            # reject immediately without hitting Clerk.
+            raise
         except jwt.InvalidTokenError as exc:
             # The signing key may have rotated since we cached the JWKS —
             # refresh (at most once a minute) before rejecting. Log the reason
             # only: the token itself must never reach a log stream.
             logger.info("jwt verification failed (%s) — retrying with fresh JWKS", type(exc).__name__)
             payload = _decode(token, await _get_jwks(force=True))
-        user_id: str = payload.get("sub")
-        if not user_id:
+        user_id = payload.get("sub")
+        if not isinstance(user_id, str) or not user_id:
             raise HTTPException(status_code=401, detail="Invalid token payload")
         return user_id
     except jwt.InvalidTokenError as exc:

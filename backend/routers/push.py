@@ -11,13 +11,14 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.config import settings
 from backend.i18n import t
+from backend.limiter import limiter
 from backend.services.behavior_coach import drop_message, rise_message
 
 from backend.db.database import get_db
@@ -31,6 +32,9 @@ from backend.services import push_service
 router = APIRouter()
 logger = logging.getLogger("lumos.push")
 
+# Cap active push subscriptions per reader to prevent outbound amplification.
+MAX_SUBSCRIPTIONS_PER_USER = 10
+
 
 class SubscriptionKeys(BaseModel):
     p256dh: str = Field(min_length=1, max_length=255)
@@ -40,6 +44,13 @@ class SubscriptionKeys(BaseModel):
 class SubscribeRequest(BaseModel):
     endpoint: str = Field(min_length=1, max_length=2000)
     keys: SubscriptionKeys
+
+    @field_validator("endpoint")
+    @classmethod
+    def _check_endpoint(cls, value: str) -> str:
+        if not push_service.is_valid_push_endpoint(value):
+            raise ValueError("Invalid push service endpoint")
+        return value
 
 
 @router.get("/public-key")
@@ -56,7 +67,9 @@ async def get_public_key():
 
 
 @router.post("/subscribe")
+@limiter.limit("10/minute")
 async def subscribe(
+    request: Request,
     body: SubscribeRequest,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -87,9 +100,25 @@ async def subscribe(
         # permanently silent after one lapsed grant.
         existing.failed_at = None
     else:
+        # Cap active subscriptions per reader so nobody can accumulate
+        # unbounded fan-out rows; evict the oldest row if at the cap.
+        active_ids = (await db.execute(
+            select(PushSubscription.id)
+            .where(
+                PushSubscription.user_id == user.id,
+                PushSubscription.failed_at.is_(None),
+            )
+            .order_by(PushSubscription.id.asc())
+        )).scalars().all()
+        if len(active_ids) >= MAX_SUBSCRIPTIONS_PER_USER:
+            evict = active_ids[: len(active_ids) - MAX_SUBSCRIPTIONS_PER_USER + 1]
+            await db.execute(
+                delete(PushSubscription).where(PushSubscription.id.in_(evict))
+            )
+
         # In a savepoint: a double tap or a retried request can insert the
         # same endpoint twice, and the unique constraint then failed the
-        # second one with a 500. The loser of that race is already subscribed.
+        # second one with a 500. Update the winning row with the latest keys.
         from sqlalchemy.exc import IntegrityError
 
         try:
@@ -99,15 +128,25 @@ async def subscribe(
                     p256dh=body.keys.p256dh, auth=body.keys.auth, lang=lang,
                 ))
         except IntegrityError:
-            pass
+            winner = (await db.execute(
+                select(PushSubscription).where(PushSubscription.endpoint == body.endpoint)
+            )).scalar_one_or_none()
+            if winner:
+                winner.user_id = user.id
+                winner.p256dh = body.keys.p256dh
+                winner.auth = body.keys.auth
+                winner.lang = lang
+                winner.failed_at = None
 
     await db.commit()
     return {"subscribed": True}
 
 
 @router.delete("/subscribe")
+@limiter.limit("10/minute")
 async def unsubscribe(
-    endpoint: str,
+    request: Request,
+    endpoint: str = Query(..., min_length=1, max_length=2000),
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -220,16 +259,19 @@ async def market_sweep(
             # rather than stacks, so a second notification about the same
             # move cannot pile up on their lock screen.
             tag="lumos-market-move",
+            subscriptions=rows,
         )
         if sent:
             notified += 1
-
-        await db.execute(
-            update(PushSubscription)
-            .where(PushSubscription.id.in_([r.id for r in rows]))
-            .values(last_notified_at=datetime.now(timezone.utc))
-        )
-        await db.commit()
+            await db.execute(
+                update(PushSubscription)
+                .where(
+                    PushSubscription.id.in_([r.id for r in rows]),
+                    PushSubscription.failed_at.is_(None),
+                )
+                .values(last_notified_at=datetime.now(timezone.utc))
+            )
+            await db.commit()
 
     return {"checked": checked, "notified": notified}
 

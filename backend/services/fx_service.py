@@ -13,6 +13,7 @@ backed by a last-known-good copy, because a missing rate must degrade to
 """
 
 import logging
+import math
 from datetime import date
 from typing import Optional
 
@@ -58,7 +59,7 @@ def _series(base: str, quote: str) -> Optional[dict]:
         series = {}
         for stamp, value in closes.items():
             value = float(value)
-            if value <= 0:
+            if not math.isfinite(value) or value <= 0:
                 continue
             day = stamp.date() if hasattr(stamp, "date") else stamp
             series[day.isoformat()] = (1.0 / value) if inverted else value

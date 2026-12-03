@@ -115,17 +115,20 @@ export default function InstallHint() {
     if (!canAsk) return null
     return (
       <div className="card" style={{ borderColor: 'var(--firefly-dim)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <strong style={{ fontSize: '0.95rem' }}>🔔 {t('install.notifyTitle')}</strong>
           <button type="button" onClick={close} aria-label={t('install.dismiss')}
                   style={{
                     background: 'none', border: 'none', cursor: 'pointer',
                     color: 'var(--text-dim)', font: 'inherit', padding: 0, lineHeight: 1,
+                    width: 'var(--touch-target)', height: 'var(--touch-target)',
+                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    margin: '-10px -12px -10px 0', borderRadius: 10, flexShrink: 0,
                   }}>
             ✕
           </button>
         </div>
-        <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '6px 0 0', opacity: 0.88 }}>
+        <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '6px 0 0', color: 'var(--text-muted)' }}>
           {t('install.notifyWhy')}
         </p>
         {/* From a CLICK, never an effect. The permission prompt must follow a
@@ -146,7 +149,7 @@ export default function InstallHint() {
 
   return (
     <div className="card" style={{ borderColor: 'var(--firefly-dim)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <strong style={{ fontSize: '0.95rem' }}>📲 {t('install.title')}</strong>
         <button
           type="button"
@@ -155,13 +158,16 @@ export default function InstallHint() {
           style={{
             background: 'none', border: 'none', cursor: 'pointer',
             color: 'var(--text-dim)', font: 'inherit', padding: 0, lineHeight: 1,
+            width: 'var(--touch-target)', height: 'var(--touch-target)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            margin: '-10px -12px -10px 0', borderRadius: 10, flexShrink: 0,
           }}
         >
           ✕
         </button>
       </div>
 
-      <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '6px 0 0', opacity: 0.88 }}>
+      <p style={{ fontSize: 12.5, lineHeight: 1.65, margin: '6px 0 0', color: 'var(--text-muted)' }}>
         {t('install.why')}
       </p>
 

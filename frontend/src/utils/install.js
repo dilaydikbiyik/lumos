@@ -17,6 +17,8 @@
  *   not there.
  */
 
+import { isInAppBrowser } from './inAppBrowser'
+
 /** Already running as an installed app, so there is nothing to suggest. */
 export function isStandaloneDisplay(matchMedia, nav) {
   try {
@@ -50,5 +52,6 @@ export function isIosSafari(nav) {
   if (!/iPhone|iPad|iPod/.test(ua) && !iPadAsMac) return false
   if (!/Safari\//.test(ua)) return false
   // WebKit-wrapped third-party browsers and in-app browsers, by their tokens.
-  return !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|LinkedInApp|Line\//.test(ua)
+  if (isInAppBrowser(ua)) return false
+  return !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)
 }

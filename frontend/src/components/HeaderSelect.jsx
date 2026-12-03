@@ -28,9 +28,10 @@ export default function HeaderSelect({
           background: 'var(--bg-input, rgba(255,255,255,0.05))',
           color: 'var(--text)', border: '1px solid var(--border)',
           borderRadius: 'var(--radius-xs, 8px)',
-          // `compact` used to change only the label, so the control itself
-          // stayed full size and ate a third of a 375px header.
-          padding: compact ? '4px 6px' : '7px 10px',
+          // `compact` keeps the select narrow while preserving the minimum
+          // touch target height so header pickers are easy to tap on mobile.
+          padding: compact ? '0 8px' : '0 10px',
+          minHeight: 'var(--touch-target)',
           fontFamily: 'var(--font)', fontSize: compact ? 12 : 13,
           cursor: 'pointer',
           width: compact ? 'auto' : '100%',

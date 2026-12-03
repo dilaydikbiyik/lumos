@@ -76,6 +76,14 @@ body {
   transition: background 1.2s ease;
 }
 
+/* Readable link defaults on the dark canvas — browser blue/visited purple
+   drop under 2.5:1 on --bg. */
+a {
+  color: var(--firefly-soft);
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--firefly-bright); }
+
 /* ── Mobile-First Layout ─────────────────────────────────────────────────── */
 .page {
   min-height: 100dvh;
@@ -131,8 +139,8 @@ body {
   z-index: 100;
 }
 .bottom-nav-item {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 6px 16px; cursor: pointer; border: none; background: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 14px; min-height: var(--touch-target); cursor: pointer; border: none; background: none;
   color: var(--text-dim); font-family: var(--font);
   transition: color 0.2s, transform 0.15s;
   border-radius: var(--radius-xs);
@@ -147,7 +155,7 @@ body {
   transition: transform 0.15s;
 }
 .bottom-nav-item.active span:first-child { transform: scale(1.1); }
-.bottom-nav-item span:last-child { font-size: 10px; font-weight: 600; letter-spacing: 0.02em; }
+.bottom-nav-item span:last-child { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0.02em; }
 
 /* ── Sidebar Nav (desktop ≥768px) ────────────────────────────────────────── */
 /* Bottom bar on mobile, left sidebar on desktop — they swap at the same
@@ -194,7 +202,7 @@ body {
 
   /* The logo already lives in the sidebar — hide the navbar copy to avoid
      double branding. (!important: LumosLogo carries inline display:flex) */
-  body.has-sidebar .navbar button[aria-label="Lumos anasayfa"] { display: none !important; }
+  body.has-sidebar .navbar .lumos-logo { display: none !important; }
   body.has-sidebar .navbar { justify-content: flex-end; }
 
   /* Anything that sits OUTSIDE .page still has to clear the sidebar, or it
@@ -378,6 +386,7 @@ select.input { cursor: pointer; }
 /* ── Spinner ─────────────────────────────────────────────────────────────── */
 @keyframes spin { to { transform: rotate(360deg); } }
 .spinner {
+  display: inline-block;
   width: 22px; height: 22px; border-radius: 50%;
   border: 2px solid var(--border-light);
   border-top-color: var(--firefly);
@@ -434,6 +443,15 @@ select.input { cursor: pointer; }
   .grid-2 { grid-template-columns: 1fr 1fr; }
 }
 
+.rvb-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 420px) {
+  .rvb-grid { grid-template-columns: 1fr 1fr; }
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: 1fr;
@@ -457,7 +475,7 @@ select.input { cursor: pointer; }
    bottom-right control (the risk-quiz input) hides these entirely. */
 .fab {
   position: fixed; right: 14px; z-index: 40;
-  width: 46px; height: 46px; border-radius: 50%;
+  width: var(--touch-target); height: var(--touch-target); border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; font-size: 22px;
   opacity: 0.92;
@@ -545,9 +563,9 @@ body::after {
 body.illumination-1 { background: var(--bg-dusk); }
 body.illumination-2 { background: var(--bg-predawn); }
 body.illumination-3 { background: var(--bg-dawn); }
-body.illumination-1::after { opacity: 0.5; }
-body.illumination-2::after { opacity: 0.78; }
-body.illumination-3::after { opacity: 1; }
+body.illumination-1::after { opacity: 0.35; }
+body.illumination-2::after { opacity: 0.45; }
+body.illumination-3::after { opacity: 0.55; }
 @media (prefers-reduced-motion: reduce) {
   body::after { transition: none; }
 }
@@ -742,11 +760,23 @@ body.illumination-3::after { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body,
+  body::after,
+  .fab,
+  .bottom-nav-item,
+  .bottom-nav-item span:first-child { transition: none; }
   .lumos-firefly,
   .firefly-particle,
   .fireflies span,
   .fireflies .firefly-particle { animation: none; opacity: 0.75; }
-  .lumos-wordmark { animation: none; }
+  .lumos-wordmark,
+  .light-loader,
+  .number-warmup,
+  .number-warm,
+  .illuminate-flash,
+  .shimmer { animation: none; }
+  .typing-dot { animation: none; opacity: 0.7; }
+  .spinner { animation-duration: 2.5s; }
   .btn::after { display: none; }
 }
 
@@ -759,19 +789,6 @@ body.illumination-3::after { opacity: 1; }
 
 .number-warm {
   animation: number-warm 0.8s ease-out forwards;
-}
-
-/* ── Loading: a growing light dot instead of a spinner ── */
-@keyframes light-grow {
-  0%   { width: 4px; height: 4px; opacity: 0.3; box-shadow: 0 0 4px var(--firefly-dim); }
-  50%  { width: 16px; height: 16px; opacity: 1; box-shadow: 0 0 24px var(--firefly-glow); }
-  100% { width: 4px; height: 4px; opacity: 0.3; box-shadow: 0 0 4px var(--firefly-dim); }
-}
-
-.light-loader {
-  background: var(--firefly);
-  border-radius: 50%;
-  animation: light-grow 1.6s ease-in-out infinite;
 }
 
 /* ── Shimmer loading placeholder ── */

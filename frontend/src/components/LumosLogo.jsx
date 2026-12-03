@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import FireflyMark from './FireflyMark'
 
 /**
@@ -17,16 +18,10 @@ const FIREFLIES = [
 
 export default function LumosLogo({ size = 22, hero = false }) {
   const navigate = useNavigate()
+  const { t } = useTranslation()
 
-  return (
-    <button
-      onClick={() => navigate('/')}
-      aria-label="Lumos anasayfa"
-      style={{
-        display: 'flex', alignItems: 'center', gap: 8,
-        background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0',
-      }}
-    >
+  const content = (
+    <>
       {/* Firefly icon — alignItems:center puts icon mid-point at div mid-point.
           A small marginTop nudges the icon down to the cap-height centre of "L"
           (the wordmark div is taller than one line because it holds firefly
@@ -65,6 +60,32 @@ export default function LumosLogo({ size = 22, hero = false }) {
           />
         ))}
       </div>
+    </>
+  )
+
+  if (hero) {
+    return (
+      <div
+        className="lumos-logo"
+        style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 0' }}
+      >
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      className="lumos-logo"
+      onClick={() => navigate('/')}
+      aria-label={`Lumos — ${t('legal.backHome')}`}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0',
+      }}
+    >
+      {content}
     </button>
   )
 }

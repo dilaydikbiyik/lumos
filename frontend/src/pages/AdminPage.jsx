@@ -21,7 +21,7 @@ import UserAccessPanel from '../components/UserAccessPanel'
 const CATEGORY_COLORS = {
   bug: 'var(--red)',
   confusing: 'var(--firefly)',
-  idea: 'var(--accent, #7C5CFF)',
+  idea: 'var(--accent)',
   other: 'var(--text-dim)',
 }
 
@@ -108,7 +108,7 @@ export default function AdminPage() {
         </div>
 
         {error && (
-          <div className="card">
+          <div className="card" role="alert">
             <p style={{ fontSize: 14 }}>
               {error === 'forbidden' ? t('admin.forbidden') : t('admin.loadError')}
             </p>
@@ -124,7 +124,7 @@ export default function AdminPage() {
                 }}>{ownId}</code>
               </>
             )}
-            <button className="btn btn-ghost" style={{ marginTop: 12 }}
+            <button type="button" className="btn btn-ghost" style={{ marginTop: 12 }}
                     onClick={() => navigate('/dashboard')}>
               {t('admin.backToDashboard')}
             </button>
@@ -146,8 +146,10 @@ export default function AdminPage() {
               {['all', 'bug', 'confusing', 'idea', 'other'].map(key => (
                 <button
                   key={key}
+                  type="button"
+                  aria-pressed={filter === key}
                   className={`btn ${filter === key ? 'btn-primary' : 'btn-ghost'}`}
-                  style={{ fontSize: 12, padding: '6px 12px' }}
+                  style={{ fontSize: 12, padding: '6px 12px', minHeight: 'var(--touch-target)' }}
                   onClick={() => setFilter(key)}
                 >
                   {t(`admin.filter.${key}`)}
@@ -192,7 +194,7 @@ export default function AdminPage() {
         )}
 
         {!error && !feedback && (
-          <div style={{ textAlign: 'center', padding: 24 }}>
+          <div role="status" aria-label={t('common.loading')} style={{ textAlign: 'center', padding: 24 }}>
             <span className="spinner" style={{ width: 28, height: 28 }} />
           </div>
         )}

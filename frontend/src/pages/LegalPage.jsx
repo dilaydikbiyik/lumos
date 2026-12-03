@@ -22,17 +22,21 @@ export default function LegalPage({ doc }) {
   const other = key === 'privacy' ? 'terms' : 'privacy'
 
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto', padding: '1.5rem 1rem 5rem' }}>
+    <div style={{
+      maxWidth: 760,
+      margin: '0 auto',
+      padding: 'max(1.5rem, calc(env(safe-area-inset-top) + 12px)) 1rem 5rem',
+    }}>
       <header style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         gap: '1rem', flexWrap: 'wrap', marginBottom: '2rem',
       }}>
-        <Link to="/" style={{ textDecoration: 'none' }}><LumosLogo /></Link>
+        <LumosLogo />
         <LanguageSwitcher />
       </header>
 
       <h1 style={{ marginBottom: '0.35rem' }}>{t(`legal.${key}.title`)}</h1>
-      <p style={{ opacity: 0.7, fontSize: '0.9rem', marginTop: 0 }}>
+      <p style={{ color: 'var(--text-dim)', fontSize: 'var(--t-small)', marginTop: 0 }}>
         {t('legal.updated', { date: t('legal.updatedDate') })}
       </p>
 
@@ -43,19 +47,17 @@ export default function LegalPage({ doc }) {
         </section>
       ))}
 
-      <p style={{ marginTop: '2.5rem', fontSize: '0.9rem', opacity: 0.85 }}>
+      <p style={{ marginTop: '2.5rem', fontSize: 'var(--t-small)', color: 'var(--text-muted)' }}>
         {t('legal.contact')}
       </p>
 
-      {/* Same 44pt minimum as the onboarding footer: these were 20px tall
-          with no padding, and they are how a reader gets back out of a
-          policy page on a phone. */}
-      <nav style={{ marginTop: '2rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      {/* 48px touch target minimum so a reader can always get back out on a phone. */}
+      <nav aria-label={t(`legal.${key}.title`)} style={{ marginTop: '2rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
         <Link to={`/${other}`} style={{
-          padding: '12px 10px', display: 'inline-flex', alignItems: 'center', minHeight: 44,
+          padding: '12px 10px', display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
         }}>{t(`legal.${other}.title`)}</Link>
         <Link to="/" style={{
-          padding: '12px 10px', display: 'inline-flex', alignItems: 'center', minHeight: 44,
+          padding: '12px 10px', display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
         }}>{t('legal.backHome')}</Link>
       </nav>
     </div>

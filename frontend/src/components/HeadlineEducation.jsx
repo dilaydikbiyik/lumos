@@ -1,3 +1,7 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
+
 /**
  * HeadlineEducation — headline-language training.
  * Micro-education card: "what actually happens when you see a MARKET
@@ -18,21 +22,19 @@ function getSeenHeadlines() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') } catch { return [] }
 }
 
-import { useState } from 'react'
-import Icon from './Icon'
-import { useTranslation } from 'react-i18next'
-
 function markHeadlineSeen(id) {
   const seen = getSeenHeadlines()
   if (!seen.includes(id)) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...seen, id]))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...seen, id]))
+    } catch {
+      // Private browsing / quota errors should not break the card
+    }
   }
 }
 
 export default function HeadlineEducation() {
   const { t } = useTranslation()
-  // Tap the card to mark the current headline learned and move to the next —
-  // a mini-carousel over the 4 scenarios.
   const [idx, setIdx] = useState(() => {
     const seen = getSeenHeadlines()
     const firstUnseen = SCENARIOS.findIndex(s => !seen.includes(s.id))
@@ -52,8 +54,7 @@ export default function HeadlineEducation() {
     forceRender(n => n + 1)
   }
 
-  function dismiss(e) {
-    e.stopPropagation()
+  function dismiss() {
     markHeadlineSeen(scenario.id)
     setDismissed(true)
   }
@@ -61,32 +62,32 @@ export default function HeadlineEducation() {
   return (
     <div
       className="card"
-      onClick={advance}
-      role="button"
-      aria-label={t('headlines.nextLabel')}
       style={{
         background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(248,113,113,0.03) 100%)',
         border: '1px solid rgba(248,113,113,0.15)',
-        position: 'relative', cursor: 'pointer',
       }}
     >
-      <button
-        onClick={dismiss}
-        style={{
-          position: 'absolute', top: 10, right: 12,
-          background: 'none', border: 'none', color: 'var(--text-dim)',
-          cursor: 'pointer', fontSize: 16, padding: '2px 6px',
-        }}
-        aria-label={t('common.close')}
-      >✕</button>
-
-      <span style={{
-        display: 'inline-block', fontSize: 10, fontWeight: 700,
-        color: 'var(--red)', textTransform: 'uppercase', letterSpacing: '0.08em',
-        marginBottom: 10,
-      }}>
-        <Icon name="news" size={12} color="var(--red)" /> {t('headlines.title')}
-      </span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+        <span style={{
+          display: 'inline-flex', alignItems: 'center', gap: 4,
+          fontSize: 'var(--t-micro)', fontWeight: 700,
+          color: 'var(--red)', textTransform: 'uppercase', letterSpacing: '0.08em',
+        }}>
+          <Icon name="news" size={12} color="var(--red)" /> {t('headlines.title')}
+        </span>
+        <button
+          type="button"
+          onClick={dismiss}
+          style={{
+            marginLeft: 'auto', marginRight: -12, marginTop: -10, marginBottom: -10,
+            background: 'none', border: 'none', color: 'var(--text-dim)',
+            cursor: 'pointer', fontSize: 16, borderRadius: 10,
+            width: 'var(--touch-target)', height: 'var(--touch-target)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          }}
+          aria-label={t('common.close')}
+        >✕</button>
+      </div>
 
       <p style={{ fontSize: 18, fontWeight: 800, marginBottom: 10 }}>
         {t('headlines.' + scenario.id + '.headline')}
@@ -104,20 +105,20 @@ export default function HeadlineEducation() {
         {t('headlines.' + scenario.id + '.action')}
       </p>
 
-      {/* Progress */}
-      <div style={{
-        marginTop: 12, height: 3, background: 'var(--bg)',
-        borderRadius: 2, overflow: 'hidden',
-      }}>
-        <div style={{
-          width: `${(seen.length / SCENARIOS.length) * 100}%`,
-          height: '100%', background: 'var(--red)',
-          borderRadius: 2, transition: 'width 0.4s ease',
-        }} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 10 }}>
+        <span style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}>
+          {t('headlines.progress', { seen: seen.length, total: SCENARIOS.length })}
+        </span>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={advance}
+          aria-label={t('headlines.nextLabel')}
+          style={{ fontSize: 'var(--t-small)', minHeight: 'var(--touch-target)', padding: '0 14px' }}
+        >
+          {t('dailyTip.next')}
+        </button>
       </div>
-      <p style={{ fontSize: 10, color: 'var(--text-dim)', marginTop: 4 }}>
-        {t('headlines.progress', { seen: seen.length, total: SCENARIOS.length })}
-      </p>
     </div>
   )
 }

@@ -103,8 +103,6 @@ async def behavior_mirror_check(
     Compare stated loss tolerance against actual emotion-tagged purchases —
     a gentle mirror, not a judgment.
     """
-    from backend.services.behavior_coach import behavior_mirror
-
     user = await user_repository.get_or_create(db, user_id)
     holdings = await holding_repository.list_for_user(db, user.id)
 
@@ -112,13 +110,19 @@ async def behavior_mirror_check(
     fomo_count = sum(1 for h in tagged if h.emotion_tag == "fomo")
     panik_count = sum(1 for h in tagged if h.emotion_tag == "panik")
     plan_count = sum(1 for h in tagged if h.emotion_tag == "plan")
+    tuyo_count = sum(1 for h in tagged if h.emotion_tag == "tuyo")
 
     note = None
     if user.loss_tolerance == "low" and fomo_count > plan_count:
-        note = behavior_mirror("low", "bought_dip", lang) or t("coach.mirror.fomo", lang)
+        note = t("coach.mirror.fomo", lang)
 
     return {
         "tagged_count": len(tagged),
-        "by_emotion": {"plan": plan_count, "fomo": fomo_count, "panik": panik_count},
+        "by_emotion": {
+            "plan": plan_count,
+            "fomo": fomo_count,
+            "panik": panik_count,
+            "tuyo": tuyo_count,
+        },
         "note": note,
     }

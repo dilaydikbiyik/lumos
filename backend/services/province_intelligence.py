@@ -173,7 +173,9 @@ def rank_provinces(horizon_years: int = 3, market: str = "TR",
         row = _row(code, area["name"], area["series"], periods, market, price_level)
         if row is None:
             continue
-        latest_month = row.pop("_latest_month")
+        row_latest = row.pop("_latest_month")
+        if row_latest and (latest_month is None or row_latest > latest_month):
+            latest_month = row_latest
         rows.append(row)
 
     if not rows:

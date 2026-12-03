@@ -30,10 +30,13 @@ def _max_drawdown(series: pd.Series) -> dict:
     depth = float(drawdown.min())
 
     # Recovery: first index after trough where the previous peak is regained
-    peak_value = running_max.loc[trough_idx]
-    after = series.loc[trough_idx:]
-    recovered = after[after >= peak_value]
-    recovery_days = int(len(after.loc[:recovered.index[0]])) if not recovered.empty else None
+    if depth >= 0.0:
+        recovery_days: int | None = 0
+    else:
+        peak_value = running_max.loc[trough_idx]
+        after = series.loc[trough_idx:]
+        recovered = after[after >= peak_value]
+        recovery_days = int(len(after.loc[:recovered.index[0]])) if not recovered.empty else None
 
     return {
         "max_drawdown_pct": round(depth * 100, 2),
@@ -47,12 +50,14 @@ def _longest_stagnation_months(series: pd.Series) -> float:
     the stretch's starting price — "the asset went nowhere".
     """
     values = series.to_numpy()
+    if len(values) == 0:
+        return 0.0
     longest = 0
     start = 0
     anchor = values[0]
 
     for i, value in enumerate(values):
-        if abs(value / anchor - 1.0) > STAGNATION_BAND:
+        if anchor <= 0 or abs(value / anchor - 1.0) > STAGNATION_BAND:
             longest = max(longest, i - start)
             start = i
             anchor = value
@@ -100,9 +105,11 @@ def run_backtest(weights: dict[str, float], budget: float, period: str = "5y",
             "total_return_pct": round((float(s.iloc[-1] / s.iloc[0]) - 1) * 100, 2),
         }
 
-    # Downsample to ~120 points for the frontend chart
+    # Downsample to ~120 points for the frontend chart, always keeping the final close
     step = max(len(value_series) // 120, 1)
     sampled = value_series.iloc[::step]
+    if len(value_series) > 0 and sampled.index[-1] != value_series.index[-1]:
+        sampled = pd.concat([sampled, value_series.iloc[[-1]]])
     chart = [
         {"date": str(idx.date() if hasattr(idx, "date") else idx), "value": round(float(v), 2)}
         for idx, v in sampled.items()

@@ -119,7 +119,7 @@ def test_deleting_an_account_removes_its_push_subscriptions(client):
     from backend.main import app
     from backend.models.push_subscription import PushSubscription
 
-    sub = client.post("/push/subscribe", json={"endpoint": "https://push.example/abc",
+    sub = client.post("/push/subscribe", json={"endpoint": "https://fcm.googleapis.com/fcm/send/abc",
                                                "keys": {"p256dh": "k", "auth": "a"}})
     assert sub.status_code in (200, 201), sub.text
     with patch("backend.services.clerk_service.delete_user", return_value=True):

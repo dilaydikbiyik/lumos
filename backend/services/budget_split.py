@@ -145,7 +145,8 @@ def split(*, budget: float,
         # Allocating to something the reader cannot buy is advice that cannot
         # be followed. Name the instrument that works at this size instead.
         reasons.append("split.reason.below_entry_reit")
-        reit_share = 0.15 if risk_score is None else min(0.25, 0.10 + risk_score / 100)
+        clamped_score = None if risk_score is None else max(0.0, min(10.0, float(risk_score)))
+        reit_share = 0.15 if clamped_score is None else min(0.25, 0.10 + clamped_score / 100)
         property_amount = investable * reit_share
         return BudgetSplit(reserve, property_amount,
                            investable - property_amount, "reit", reasons, assumed)

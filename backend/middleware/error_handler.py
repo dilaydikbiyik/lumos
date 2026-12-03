@@ -36,7 +36,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(MarketDataError)
     async def market_data_error_handler(request: Request, exc: MarketDataError):
         logger.error("[%s] Market data unavailable on %s %s: %s",
-                     request_id_var.get(), request.method, request.url, exc)
+                     request_id_var.get(), request.method, request.url.path, exc)
         return _error_response(
             503, "market_data_unavailable",
             t("error.market_data", get_language(request)),
@@ -45,7 +45,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AIServiceError)
     async def ai_service_error_handler(request: Request, exc: AIServiceError):
         logger.error("[%s] AI service failure on %s %s: %s",
-                     request_id_var.get(), request.method, request.url, exc)
+                     request_id_var.get(), request.method, request.url.path, exc)
         return _error_response(
             503, "ai_unavailable",
             t("error.ai_unavailable", get_language(request)),
@@ -72,7 +72,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def generic_exception_handler(request: Request, exc: Exception):
         logger.exception("[%s] Unhandled error on %s %s",
-                         request_id_var.get(), request.method, request.url)
+                         request_id_var.get(), request.method, request.url.path)
         return _error_response(
             500, "internal_error",
             t("error.internal", get_language(request)),
@@ -112,9 +112,15 @@ class UnhandledErrorMiddleware:
 
         try:
             await self.app(scope, receive, tracking_send)
-        except Exception:
+        except Exception as exc:
             if started:
                 raise  # half a response is already out; nothing clean to send
+            from backend.config import settings
+
+            if settings.SENTRY_DSN:
+                import sentry_sdk
+
+                sentry_sdk.capture_exception(exc)
             request = Request(scope)
             logger.exception("[%s] Unhandled error on %s %s",
                              request_id_var.get(), request.method, request.url.path)

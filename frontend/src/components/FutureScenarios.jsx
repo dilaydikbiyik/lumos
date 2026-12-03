@@ -8,11 +8,11 @@ import { signedPercent } from '../utils/format'
 function BandRow({ label, tone, data, amount, real }) {
   const { fmt, money } = useMarket()
   const { t } = useTranslation()
-  const colors = { bad: 'var(--red)', mid: 'var(--firefly, #F5A524)', good: 'var(--green, #3DD68C)' }
+  const colors = { bad: 'var(--red)', mid: 'var(--firefly)', good: 'var(--green)' }
   const gain = data.value - amount
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0' }}>
-      <span style={{ fontSize: 12, width: 76, opacity: 0.75 }}>{label}</span>
+      <span style={{ fontSize: 12, width: 76, color: 'var(--text-muted)' }}>{label}</span>
       <div style={{ flex: 1, height: 6, borderRadius: 3, background: 'var(--bg-input)', overflow: 'hidden' }}>
         <div style={{
           width: `${Math.min(Math.max((data.return_pct + 100) / 3, 4), 100)}%`,
@@ -20,13 +20,13 @@ function BandRow({ label, tone, data, amount, real }) {
         }} />
       </div>
       <div style={{ textAlign: 'right', minWidth: 120 }}>
-        <span style={{ fontSize: 14, fontWeight: 700, color: colors[tone] }}>{money(data.value)}</span>
-        <span style={{ fontSize: 11, opacity: 0.65, display: 'block' }}>
+        <span className="num" style={{ fontSize: 14, fontWeight: 700, color: colors[tone] }}>{money(data.value)}</span>
+        <span className="num" style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', display: 'block' }}>
           {gain >= 0 ? '+' : ''}{fmt(gain)} ({signedPercent(data.return_pct, { decimals: 1 })})
         </span>
         {/* After inflation — the number that says what the money buys. */}
         {real != null && (
-          <span style={{ fontSize: 11, display: 'block', color: real < 0 ? 'var(--red)' : 'var(--text-muted)' }}>
+          <span style={{ fontSize: 'var(--t-micro)', display: 'block', color: real < 0 ? 'var(--red)' : 'var(--text-muted)' }}>
             {t('scenarios.afterInflation', { pct: signedPercent(real, { decimals: 1 }) })}
           </span>
         )}
@@ -73,7 +73,7 @@ export default function FutureScenarios({ allocations, budget }) {
   return (
     <div className="card">
       <h3 style={{ marginBottom: 4 }}>{t('scenarios.title')}</h3>
-      <p style={{ fontSize: 13, opacity: 0.8, marginBottom: 12 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
         <Trans i18nKey="scenarios.subtitle" values={{ years }}
                components={[<IsikTut key="a" term="volatilite" />]} />
       </p>
@@ -92,49 +92,57 @@ export default function FutureScenarios({ allocations, budget }) {
                 onChange={e => { setYears(Number(e.target.value)); setResult(null) }}>
           {[1, 3, 5].map(y => <option key={y} value={y}>{t('timeMachine.years', { n: y })}</option>)}
         </select>
-        <button className="btn btn-primary" onClick={run} disabled={loading || !ticker}>
+        <button type="button" className="btn btn-primary" onClick={run} disabled={loading || !ticker}>
           {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : t('scenarios.show')}
         </button>
       </div>
 
       {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
 
-      {result && !result.available && (
-        <p style={{ fontSize: 13, opacity: 0.8 }}>{result.reason}</p>
-      )}
+      <div aria-live="polite">
+        {result && !result.available && (
+          <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{result.reason}</p>
+        )}
 
-      {result?.available && (
-        <>
-          <p style={{ fontSize: 13, marginBottom: 4 }}>
-            <Trans i18nKey="scenarios.resultIntro"
-                   values={{
-                     amount: money(budget),
-                     target: result.isPortfolio ? t('scenarios.inWholePortfolio') : result.ticker,
-                     years, history: result.history_years, windows: result.windows_analysed,
-                   }}
-                   components={[<strong key="a" />]} />
-          </p>
-          <BandRow label={t('scenarios.bad')}  tone="bad"  data={result.pessimistic} amount={budget} real={result.real_band?.pessimistic_pct} />
-          <BandRow label={t('scenarios.typical')} tone="mid"  data={result.typical}     amount={budget} real={result.real_band?.typical_pct} />
-          <BandRow label={t('scenarios.good')}   tone="good" data={result.optimistic}  amount={budget} real={result.real_band?.optimistic_pct} />
-          <p style={{ fontSize: 12, opacity: 0.6, marginTop: 8, lineHeight: 1.5 }}>
-            {result.honesty_note}
-          </p>
+        {result?.available && (() => {
+          const matched = allocations?.find(a => a.ticker === result.ticker)
+          const targetLabel = result.isPortfolio
+            ? t('scenarios.inWholePortfolio')
+            : (matched?.name ? `${matched.name} (${result.ticker})` : result.ticker)
+          return (
+            <>
+              <p style={{ fontSize: 13, marginBottom: 4 }}>
+                <Trans i18nKey="scenarios.resultIntro"
+                       values={{
+                         amount: money(budget),
+                         target: targetLabel,
+                         years, history: result.history_years, windows: result.windows_analysed,
+                       }}
+                       components={[<strong key="a" />]} />
+              </p>
+              <BandRow label={t('scenarios.bad')}  tone="bad"  data={result.pessimistic} amount={budget} real={result.real_band?.pessimistic_pct} />
+              <BandRow label={t('scenarios.typical')} tone="mid"  data={result.typical}     amount={budget} real={result.real_band?.typical_pct} />
+              <BandRow label={t('scenarios.good')}   tone="good" data={result.optimistic}  amount={budget} real={result.real_band?.optimistic_pct} />
+              <p style={{ fontSize: 12, color: 'var(--text-dim)', marginTop: 8, lineHeight: 1.5 }}>
+                {result.honesty_note}
+              </p>
 
-          {/* What is going on right now, BESIDE the band and visually
-              separated from it. The bands are measured from history; this is
-              commentary, and the two must not read as one thing. */}
-          {result.context && (
-            <p style={{
-              fontSize: 12, lineHeight: 1.6, marginTop: 10, paddingTop: 10,
-              borderTop: '1px solid var(--border)', opacity: 0.8,
-            }}>
-              <span style={{ opacity: 0.6 }}>{t('scenarios.rightNow')} </span>
-              {result.context}
-            </p>
-          )}
-        </>
-      )}
+              {/* What is going on right now, BESIDE the band and visually
+                  separated from it. The bands are measured from history; this is
+                  commentary, and the two must not read as one thing. */}
+              {result.context && (
+                <p style={{
+                  fontSize: 12, lineHeight: 1.6, marginTop: 10, paddingTop: 10,
+                  borderTop: '1px solid var(--border)', color: 'var(--text-muted)',
+                }}>
+                  <span style={{ color: 'var(--text-dim)' }}>{t('scenarios.rightNow')} </span>
+                  {result.context}
+                </p>
+              )}
+            </>
+          )
+        })()}
+      </div>
     </div>
   )
 }

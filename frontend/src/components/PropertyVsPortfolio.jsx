@@ -49,10 +49,14 @@ export default function PropertyVsPortfolio({ regions = [] }) {
 
   async function run(e) {
     e.preventDefault()
+    if (loading) return
     // In the market's notation: stripping every non-digit read "250.000,50"
     // as 25,000,050 — a hundred times the amount.
     const value = parseAmount(amount, pack.locale)
-    if (!region || !value || loading) return
+    if (!region || !(value > 0)) {
+      setError(t('common.error'))
+      return
+    }
     setLoading(true)
     setError(null)
     setResult(null)
@@ -76,7 +80,7 @@ export default function PropertyVsPortfolio({ regions = [] }) {
   return (
     <div className="card">
       <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>⚖️ {t('vsCompare.title')}</h3>
-      <p style={{ fontSize: 13, opacity: 0.8, marginTop: 0 }}>{t('vsCompare.subtitle')}</p>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>{t('vsCompare.subtitle')}</p>
 
             {/* Fields carry `className="input"` and the form is a column with the
           same gap as the rent-vs-buy card above. Written without them, these
@@ -99,9 +103,10 @@ export default function PropertyVsPortfolio({ regions = [] }) {
 
         <input
           className="input"
+          type="text"
           value={amount}
           onChange={e => setAmount(e.target.value)}
-          inputMode="numeric"
+          inputMode="decimal"
           placeholder={t('vsCompare.amountPlaceholder')}
           aria-label={t('vsCompare.amountPlaceholder')}
         />
@@ -130,42 +135,44 @@ export default function PropertyVsPortfolio({ regions = [] }) {
       </form>
 
       {error && (
-        <p role="alert" style={{ color: 'var(--text-dim)', fontSize: 13, marginTop: 10 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13, marginTop: 10 }}>{error}</p>
       )}
 
-      {result && (
-        <div style={{ marginTop: 14 }}>
-          {[
-            { key: 'property', data: result.property, icon: '🏘️' },
-            { key: 'portfolio', data: result.portfolio, icon: '📈' },
-          ].map(({ key, data, icon }) => (
-            <div key={key} style={{
-              padding: '10px 12px', borderRadius: 10, marginBottom: 8,
-              border: `1px solid ${winner === key ? 'var(--firefly)' : 'var(--border)'}`,
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                <strong style={{ fontSize: 14 }}>{icon} {t(`vsCompare.${key}`)}</strong>
-                <span style={{ fontSize: 14, fontWeight: 600 }}>{money(data.real_value)}</span>
+      <div aria-live="polite">
+        {result && (
+          <div style={{ marginTop: 14 }}>
+            {[
+              { key: 'property', data: result.property, icon: '🏘️' },
+              { key: 'portfolio', data: result.portfolio, icon: '📈' },
+            ].map(({ key, data, icon }) => (
+              <div key={key} style={{
+                padding: '10px 12px', borderRadius: 10, marginBottom: 8,
+                border: `1px solid ${winner === key ? 'var(--firefly)' : 'var(--border)'}`,
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <strong style={{ fontSize: 14 }}>{icon} {t(`vsCompare.${key}`)}</strong>
+                  <span className="num" style={{ fontSize: 14, fontWeight: 600 }}>{money(data.real_value)}</span>
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                  {t('vsCompare.realReturn', { pct: signedPercent(data.real_return_pct, { decimals: 1 }) })}
+                  {' · '}
+                  {t('vsCompare.nominal', { value: money(data.value) })}
+                </div>
               </div>
-              <div style={{ fontSize: 12, opacity: 0.75, marginTop: 2 }}>
-                {t('vsCompare.realReturn', { pct: signedPercent(data.real_return_pct, { decimals: 1 }) })}
-                {' · '}
-                {t('vsCompare.nominal', { value: money(data.value) })}
-              </div>
-            </div>
-          ))}
+            ))}
 
-          {/* The costs only one side pays, itemised rather than buried. */}
-          <ul style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.7, opacity: 0.85 }}>
-            <li>{t('vsCompare.entryCosts', { value: money(result.property.entry_costs) })}</li>
-            <li>{t('vsCompare.upkeep', { value: money(result.property.upkeep_paid) })}</li>
-            <li>{t('vsCompare.rent', { value: money(result.property.rent_received) })}</li>
-            <li>{t('vsCompare.inflation', { pct: result.inflation_pct, years: result.years })}</li>
-          </ul>
+            {/* The costs only one side pays, itemised rather than buried. */}
+            <ul style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: 12, lineHeight: 1.7, color: 'var(--text-muted)' }}>
+              <li>{t('vsCompare.entryCosts', { value: money(result.property.entry_costs) })}</li>
+              <li>{t('vsCompare.upkeep', { value: money(result.property.upkeep_paid) })}</li>
+              <li>{t('vsCompare.rent', { value: money(result.property.rent_received) })}</li>
+              <li>{t('vsCompare.inflation', { pct: result.inflation_pct, years: result.years })}</li>
+            </ul>
 
-          <p style={{ fontSize: 11.5, opacity: 0.65, marginTop: 10 }}>{result.note}</p>
-        </div>
-      )}
+            <p style={{ fontSize: 11.5, color: 'var(--text-dim)', marginTop: 10 }}>{result.note}</p>
+          </div>
+        )}
+      </div>
 
       {yields && (
         <div style={{
@@ -173,12 +180,12 @@ export default function PropertyVsPortfolio({ regions = [] }) {
         }}>
           <h4 style={{ fontSize: 13, margin: '0 0 6px' }}>{t('vsCompare.yieldTitle')}</h4>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5 }}>
-            <span style={{ opacity: 0.75 }}>{t('vsCompare.grossRent')}</span>
-            <span>{percent(yields.gross_rental_yield_pct, { decimals: 1 })}</span>
+            <span style={{ color: 'var(--text-muted)' }}>{t('vsCompare.grossRent')}</span>
+            <span className="num">{percent(yields.gross_rental_yield_pct, { decimals: 1 })}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, marginTop: 2 }}>
-            <span style={{ opacity: 0.75 }}>{t('vsCompare.upkeepCost')}</span>
-            <span>−{percent(yields.annual_upkeep_pct, { decimals: 1 })}</span>
+            <span style={{ color: 'var(--text-muted)' }}>{t('vsCompare.upkeepCost')}</span>
+            <span className="num">−{percent(yields.annual_upkeep_pct, { decimals: 1 })}</span>
           </div>
           <div style={{
             display: 'flex', justifyContent: 'space-between', gap: 8,
@@ -186,15 +193,15 @@ export default function PropertyVsPortfolio({ regions = [] }) {
             borderTop: '1px solid var(--border)', fontWeight: 600,
           }}>
             <span>{t('vsCompare.netRent')}</span>
-            <span>{percent(yields.net_rental_yield_pct, { decimals: 1 })}</span>
+            <span className="num">{percent(yields.net_rental_yield_pct, { decimals: 1 })}</span>
           </div>
           {yields.dividend_yield_pct != null && (
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, marginTop: 4 }}>
-              <span style={{ opacity: 0.75 }}>{t('vsCompare.dividendYield')}</span>
-              <span>{percent(yields.dividend_yield_pct, { decimals: 1 })}</span>
+              <span style={{ color: 'var(--text-muted)' }}>{t('vsCompare.dividendYield')}</span>
+              <span className="num">{percent(yields.dividend_yield_pct, { decimals: 1 })}</span>
             </div>
           )}
-          <p style={{ fontSize: 11.5, opacity: 0.65, marginTop: 8, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 11.5, color: 'var(--text-dim)', marginTop: 8, lineHeight: 1.6 }}>
             {yields.note}
           </p>
         </div>

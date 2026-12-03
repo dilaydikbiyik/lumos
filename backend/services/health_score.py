@@ -39,7 +39,7 @@ def _liquidity_score(by_type: dict[str, float]) -> int:
 
 
 def compute_health(by_type: dict[str, float], lang: str = "tr") -> dict:
-    if not by_type:
+    if not by_type or sum(by_type.values()) <= 0:
         return {
             "components": {},
             "notes": [_t("health.none", lang)],

@@ -44,18 +44,21 @@ function markSeen(tipId) {
   const seen = getSeenTips()
   if (!seen.includes(tipId)) {
     seen.push(tipId)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(seen))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seen))
+    } catch {
+      // Private browsing / quota errors should not break the card
+    }
   }
 }
 
 export default function DailyTip() {
   const { t } = useTranslation()
   const { pack, unit } = useMarket()
-  // Start at the first unseen tip; tapping the card (or "Sonraki") marks it
-  // learned and advances — the card is a mini-carousel, not a one-shot.
+  // Start at the first unseen tip; tapping "Next" marks it learned and advances.
   const [idx, setIdx] = useState(() => {
     const seen = getSeenTips()
-    const firstUnseen = TIPS.findIndex(t => !seen.includes(t.id))
+    const firstUnseen = TIPS.findIndex(item => !seen.includes(item.id))
     return firstUnseen === -1 ? 0 : firstUnseen
   })
   const [dismissed, setDismissed] = useState(false)
@@ -76,41 +79,39 @@ export default function DailyTip() {
   return (
     <div
       className="card"
-      onClick={advance}
-      role="button"
-      aria-label={t('dailyTip.nextLabel')}
       style={{
         background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(245,165,36,0.04) 100%)',
         border: '1px solid var(--firefly-dim)',
-        position: 'relative', overflow: 'hidden', cursor: 'pointer',
+        position: 'relative', overflow: 'hidden',
       }}
     >
-      {/* Header. The close button used to be absolutely positioned with a
-          right padding on this row to clear it — which only worked until the
-          padding and the button's real width disagreed, and then the counter
-          sat underneath the ✕. Putting it in the flex row means the layout
-          cannot overlap at any width or font size. */}
+      {/* Header: label, count, and full-size close button in one flex row so
+          nothing overlaps at any font size or viewport width. */}
       <div style={{
-        display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10,
+        display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8,
       }}>
         <span style={{
-          fontSize: 11, fontWeight: 700, color: 'var(--firefly)',
+          fontSize: 'var(--t-micro)', fontWeight: 700, color: 'var(--firefly)',
           textTransform: 'uppercase', letterSpacing: '0.08em',
+          display: 'inline-flex', alignItems: 'center', gap: 4,
         }}>
           <Icon name="bulb" size={13} /> {t('dailyTip.label')}
         </span>
         <span style={{
-          fontSize: 10, color: 'var(--text-dim)', marginLeft: 'auto',
+          fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginLeft: 'auto',
           flexShrink: 0,
         }}>
           {progress}/{total}
         </span>
         <button
-          onClick={(e) => { e.stopPropagation(); markSeen(tip.id); setDismissed(true) }}
+          type="button"
+          onClick={() => { markSeen(tip.id); setDismissed(true) }}
           style={{
             background: 'none', border: 'none', color: 'var(--text-dim)',
             cursor: 'pointer', fontSize: 16, lineHeight: 1,
-            padding: 0, marginLeft: 2, flexShrink: 0,
+            width: 'var(--touch-target)', height: 'var(--touch-target)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            margin: '-10px -12px -10px 0', flexShrink: 0, borderRadius: 10,
           }}
           aria-label={t('common.close')}
         >
@@ -120,7 +121,7 @@ export default function DailyTip() {
 
       {/* Content */}
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <span style={{
+        <span aria-hidden="true" style={{
           fontSize: 28, flexShrink: 0,
           filter: 'drop-shadow(0 0 6px rgba(245,165,36,0.3))',
         }}>{tip.emoji}</span>
@@ -130,20 +131,17 @@ export default function DailyTip() {
         </div>
       </div>
 
-      {/* Progress bar */}
-      <div style={{
-        marginTop: 12, height: 3, background: 'var(--bg)',
-        borderRadius: 2, overflow: 'hidden',
-      }}>
-        <div style={{
-          width: `${(progress / total) * 100}%`,
-          height: '100%', background: 'var(--firefly)',
-          borderRadius: 2, transition: 'width 0.4s ease',
-        }} />
+      <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={advance}
+          aria-label={t('dailyTip.nextLabel')}
+          style={{ fontSize: 'var(--t-small)', minHeight: 'var(--touch-target)', padding: '0 14px' }}
+        >
+          {t('dailyTip.next')}
+        </button>
       </div>
-      <p style={{ fontSize: 10, color: 'var(--text-dim)', marginTop: 6 }}>
-        {t('dailyTip.next')}
-      </p>
     </div>
   )
 }

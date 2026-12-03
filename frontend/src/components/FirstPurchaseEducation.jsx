@@ -28,7 +28,7 @@ export default function FirstPurchaseEducation({ assetType, onClose }) {
 
   return (
     <div className="card" style={{ border: '1px solid var(--firefly)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <strong ref={titleRef} tabIndex={-1} style={{ fontSize: '1rem' }}>
           🎉 {t('firstPurchase.title', {
             type: t(`holdings.types.${assetType}`, { defaultValue: assetType }),
@@ -40,7 +40,10 @@ export default function FirstPurchaseEducation({ assetType, onClose }) {
           aria-label={t('common.close')}
           style={{
             background: 'none', border: 'none', color: 'var(--text-dim)',
-            cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: 4,
+            cursor: 'pointer', fontSize: 18, lineHeight: 1, borderRadius: 10,
+            width: 'var(--touch-target)', height: 'var(--touch-target)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            margin: '-10px -12px -10px 0', flexShrink: 0,
           }}
         >
           ✕

@@ -3994,3 +3994,12 @@ Full findings: `docs/ui-audit.md` (inventory, 6 batches, Rules). Copy drafts: `d
   section when none did. `ReferenceFacts` now takes `data`.
 - [x] **4.13** FutureScenarios row wraps; asset select on its own line.
 - `scripts/check.sh` green again. Not checked live (sign-in needed).
+
+## Session log — 2026-12-01 (quick mediums 4.12, 5.5, 5.9)
+
+- Confirmed the 4.8/4.10/4.13 commit is on `origin/main` (`5714017`).
+- [x] **4.12** `/stocks`: one "What these words mean" row under the index card, Işık Tut on
+  worst drop / price swings / after inflation (not in the row toggles: no button in a button).
+- [x] **5.5** Rent-or-buy income label says it is remembered (TR/EN/DE).
+- [x] **5.9** New public pack flag `live_population`; Explore "Background" hidden when false (US).
+- `scripts/check.sh` green (1347 backend, 242 frontend). Not checked live (sign-in needed).

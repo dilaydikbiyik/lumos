@@ -4,7 +4,8 @@ import { bandColor } from '../utils/riskBand'
 /* SVG arc gauge showing risk score 1-10, in the reader's number format (6,6 / 6.6). */
 export default function RiskGauge({ score = 5, band, label }) {
   const { t, i18n } = useTranslation()
-  const pct = (score - 1) / 9          // 0–1
+  const clamped = Math.max(1, Math.min(10, Number(score) || 5))
+  const pct = (clamped - 1) / 9        // 0–1
   const angle = pct * 180              // 0–180 degrees arc
   const r = 70, cx = 100, cy = 90
   const startAngle = Math.PI           // left
@@ -18,14 +19,22 @@ export default function RiskGauge({ score = 5, band, label }) {
   const y2 = cy + r * Math.sin(endAngle)
 
   const color = bandColor(band)
+  const formatted = new Intl.NumberFormat(i18n.language, {
+    minimumFractionDigits: 1, maximumFractionDigits: 1,
+  }).format(clamped)
 
   return (
     <div className="card" style={{ textAlign: 'center' }}>
-      <svg viewBox="0 0 200 110" style={{ width: '100%', maxWidth: 240, margin: '0 auto' }}>
+      <svg
+        viewBox="0 0 200 110"
+        role="img"
+        aria-label={`${formatted} / 10${label ? ` — ${label}` : ''}`}
+        style={{ width: '100%', maxWidth: 240, margin: '0 auto' }}
+      >
         {/* Track */}
         <path
           d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-          fill="none" stroke="#2A2B3D" strokeWidth={12} strokeLinecap="round"
+          fill="none" style={{ stroke: 'var(--border)' }} strokeWidth={12} strokeLinecap="round"
         />
         {/* Fill — sweep=1: clockwise over the top, same direction as the track */}
         {angle > 0 && (
@@ -36,9 +45,9 @@ export default function RiskGauge({ score = 5, band, label }) {
         )}
         {/* Score text */}
         <text x={cx} y={cy - 4} textAnchor="middle" fontSize={28} fontWeight={700} style={{ fill: 'var(--text)' }}>
-          {new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(score)}
+          {formatted}
         </text>
-        <text x={cx} y={cy + 18} textAnchor="middle" fontSize={12} fill="#8B8CA8">
+        <text x={cx} y={cy + 18} textAnchor="middle" fontSize={12} style={{ fill: 'var(--text-dim)' }}>
           / 10
         </text>
       </svg>
