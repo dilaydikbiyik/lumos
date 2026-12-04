@@ -18,6 +18,8 @@ import PracticeMode from '../components/PracticeMode'
 import BoughtItBridge from '../components/BoughtItBridge'
 import BeginnerGuide from '../components/BeginnerGuide'
 import Glossary from '../components/Glossary'
+import BudgetSplit from '../components/BudgetSplit'
+import GoalPlanner from '../components/GoalPlanner'
 import RealEstatePathNotice from '../components/RealEstatePathNotice'
 import api, { getMe } from '../utils/api'
 import usePortfolio from '../hooks/usePortfolio'
@@ -261,6 +263,11 @@ export default function RecommendPage() {
           </div>
         )}
 
+        {/* The whole-budget split (reserve → property → market) lives on Plan
+            right beside the market allocation it feeds into, rather than
+            cluttering Home. */}
+        <BudgetSplit />
+
         {portfolio.includes_reits && <ReitCard explanation={portfolio.metadata?.reit_explanation} allocations={portfolio.allocations} />}
 
         {/* Right after the funds: the question a reader has on seeing fund
@@ -303,6 +310,7 @@ export default function RecommendPage() {
           <PracticeMode key={`practice-${market}`} allocations={portfolio.allocations} />
           <TimeMachine key={`tm-${market}`} allocations={portfolio.allocations} budget={portfolio.budget} />
           <FutureScenarios key={`fs-${market}`} allocations={portfolio.allocations} budget={portfolio.budget} />
+          <GoalPlanner key={`goal-${market}`} />
           {/* The reader's total: the what-if rebuilds the plan, reserve and all. */}
           <WhatIfAssistant
             key={`wi-${market}`}

@@ -1,13 +1,9 @@
-import { useEffect, useCallback, useRef } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import FireflyMark from '../components/FireflyMark'
-import Icon from '../components/Icon'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@clerk/clerk-react'
 import AppHeader from '../components/AppHeader'
-import PortfolioChart from '../components/PortfolioChart'
-import DriftCard from '../components/DriftCard'
 import NewsDigest from '../components/NewsDigest'
-import GoalPlanner from '../components/GoalPlanner'
 import PathInvitation from '../components/PathInvitation'
 import BehaviorMirror from '../components/BehaviorMirror'
 import Disclaimer from '../components/Disclaimer'
@@ -15,59 +11,15 @@ import Section from '../components/Section'
 import StocksLink from '../components/StocksLink'
 import InstallHint from '../components/InstallHint'
 import PathSuggestion from '../components/PathSuggestion'
-import BudgetSplit from '../components/BudgetSplit'
 import DailyTip from '../components/DailyTip'
 import HeadlineEducation from '../components/HeadlineEducation'
 import ReadinessScore from '../components/ReadinessScore'
 import usePortfolio from '../hooks/usePortfolio'
 import useMarket from '../hooks/useMarket'
 import api, { setAuthToken } from '../utils/api'
-import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { percent } from '../utils/format'
 import { holdingTypeColors } from '../utils/palette'
-
-/** Progressive UI: minimal view for new users, deepens via "Show More" */
-function ProgressiveDetails({ holdingsSummary, portfolio, market }) {
-  const { t } = useTranslation()
-  const [expanded, setExpanded] = useState(false)
-  // No holdings → hide the details section
-  const hasData = holdingsSummary?.total_current_value > 0 || portfolio
-  if (!hasData) return null
-  return (
-    <>
-      {!expanded ? (
-        <button
-          type="button"
-          aria-expanded={false}
-          onClick={() => setExpanded(true)}
-          className="btn btn-ghost"
-          style={{ width: '100%', fontSize: 13, border: '1px dashed var(--border)' }}
-        >
-          <Icon name="chart" size={14} /> {t('dashboard.showDetails')}
-        </button>
-      ) : (
-        <>
-          {/* The server's drift against the reader's real plan — the same card
-              as on Holdings. A client-side target table used to stand here and
-              disagreed with both the plan and that card (ui-audit 3.1). */}
-          <DriftCard holdingsCount={Object.keys(holdingsSummary?.by_type || {}).length} />
-          <GoalPlanner key={market} />
-          <button
-            type="button"
-            aria-expanded={true}
-            onClick={() => setExpanded(false)}
-            className="btn btn-ghost"
-            style={{ width: '100%', fontSize: 12, color: 'var(--text-dim)' }}
-          >
-            {t('dashboard.collapse')}
-          </button>
-        </>
-      )}
-    </>
-  )
-}
-
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation()
@@ -170,13 +122,6 @@ export default function DashboardPage() {
 
         {/* ── Courage Score — the visible face of the vision ── */}
         <ReadinessScore />
-
-        {/* ── Daily tip ──
-            Held back until the wealth summary has arrived. It renders with no
-            network of its own, so showing it first left the dashboard as a
-            lone tip card for seconds — a tester read that as stray metadata.
-            A tip is secondary content; it should never be the whole page. */}
-        {holdingsSummary && <DailyTip />}
 
         {/* ── Summary card ── */}
         {holdingsSummary && (
@@ -287,22 +232,15 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Two bands, because this was eleven cards in one flat column on
-            the first screen a user sees — the pile Section.jsx was written
-            to remove from every other page, still here because the
-            dashboard was never revisited. A header is enough: per that
-            file, "piled up" is the absence of ranking, not the volume.
-
-            NEITHER band is collapsed, and that is deliberate. The planning
-            cards below carry a warning from earlier work: they were kept
-            out of the details drawer precisely because it is collapsed by
-            default and hidden until the user owns a holding, so a new
-            account — exactly who this app is for — would never have seen
-            them. Giving them a header must not quietly undo that. */}
+        {/* Home stays calm and scannable ("how am I doing today?"):
+            - Detailed allocation, BudgetSplit and GoalPlanner live on Plan (/recommend).
+            - Drift lives with actual holdings on Assets (/holdings).
+            - Micro-education alternates one card per day (tip on even days,
+              headline lesson on odd days) instead of stacking both every visit. */}
         <Section title={t('section.whatsHappening')}
                  subtitle={t('section.whatsHappeningSub')}>
           <NewsDigest />
-          <HeadlineEducation />
+          {new Date().getDate() % 2 === 0 ? <DailyTip /> : <HeadlineEducation />}
           <StocksLink />
         </Section>
 
@@ -312,18 +250,11 @@ export default function DashboardPage() {
         <Section title={t('section.yourNextMove')}
                  subtitle={t('section.yourNextMoveSub')}>
           <PathSuggestion />
-          <BudgetSplit />
           <PathInvitation />
           <BehaviorMirror />
         </Section>
 
-        {/* ── Progressive details toggle ── */}
-        <ProgressiveDetails holdingsSummary={holdingsSummary} portfolio={portfolio} market={market} />
-
-        {/* The budget split divides somebody's actual money. */}
-        <Disclaimer />
-
-        {/* ── Risk profile / portfolio ── */}
+        {/* ── Risk profile / plan shortcut ── */}
         {!profile ? (
           <div className="card" style={{ textAlign: 'center', padding: '40px 24px', position: 'relative', overflow: 'hidden' }}>
             {/* Firefly glow effect */}
@@ -346,31 +277,26 @@ export default function DashboardPage() {
             </div>
           </div>
         ) : (
-          <>
-            {/* Profile card */}
-            <div className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <div>
-                  <h3>{t('dashboard.riskProfile')}</h3>
-                  <p style={{ fontSize: 12, marginTop: 2 }}>{profile.label}</p>
-                </div>
-                <span className="badge badge-amber">{profile.risk_score}/10</span>
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <div>
+                <h3>{t('dashboard.riskProfile')}</h3>
+                <p style={{ fontSize: 12, marginTop: 2 }}>{profile.label}</p>
               </div>
-              <div style={{ display: 'flex', gap: 10 }}>
-                <button type="button" className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={handleRerun}>
-                  {t('dashboard.refresh')}
-                </button>
-                <button type="button" className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={() => navigate('/profile')}>
-                  {t('dashboard.editProfile')}
-                </button>
-              </div>
+              <span className="badge badge-amber">{profile.risk_score}/10</span>
             </div>
-
-            {/* Portfolio snapshot. The empty state moved to the top of the
-                page, where an action a reader has not taken yet belongs. */}
-            {portfolio && <PortfolioChart allocations={portfolio.allocations} />}
-          </>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={() => navigate('/recommend')}>
+                {t('profile.seePortfolio')}
+              </button>
+              <button type="button" className="btn btn-ghost" style={{ flex: 1, fontSize: 13 }} onClick={() => navigate('/profile')}>
+                {t('dashboard.editProfile')}
+              </button>
+            </div>
+          </div>
         )}
+
+        <Disclaimer />
       </div>
     </div>
   )

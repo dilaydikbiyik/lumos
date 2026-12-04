@@ -98,6 +98,16 @@ function AuthPending({ redirecting = false }) {
     reader owns anything makes no sense. */
 const HIDE_FAB_ROUTES = new Set(['/profile', '/path', '/fear-check-in'])
 
+function FooterFeedback() {
+  const { pathname } = useLocation()
+  if (pathname === '/path' || pathname === '/fear-check-in') return null
+  return (
+    <div className="page-footer-actions" style={{ padding: '4px 16px 96px' }}>
+      <FeedbackButton />
+    </div>
+  )
+}
+
 function FloatingHelpers() {
   const { pathname } = useLocation()
   if (HIDE_FAB_ROUTES.has(pathname)) return null
@@ -253,9 +263,7 @@ export default function App() {
             page the user is on — no third floating button competing with the
             panic and advisor FABs. */}
         <SignedIn>
-          <div className="page-footer-actions" style={{ padding: '4px 16px 96px' }}>
-            <FeedbackButton />
-          </div>
+          <FooterFeedback />
         </SignedIn>
 
         <AppNav />

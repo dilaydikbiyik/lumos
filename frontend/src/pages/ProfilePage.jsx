@@ -11,8 +11,12 @@ import RiskGauge from '../components/RiskGauge'
 import DebtFirstCard from '../components/DebtFirstCard'
 import DeleteAccount from '../components/DeleteAccount'
 import PathSwitcher from '../components/PathSwitcher'
+import BeginnerGuide from '../components/BeginnerGuide'
+import Glossary from '../components/Glossary'
+import Section from '../components/Section'
 import usePortfolio from '../hooks/usePortfolio'
 import useMarket from '../hooks/useMarket'
+import { getMe } from '../utils/api'
 import { readJSON, writeJSON, removeKey, userKey } from '../utils/storage'
 import { rememberProfile } from '../utils/homeRoute'
 import { withAlpha } from '../utils/palette'
@@ -32,12 +36,16 @@ export default function ProfilePage() {
   // local constant). The server copy refreshes in the background.
   const cacheKey = userKey('profile', userId)
   const [displayProfile, setDisplayProfile] = useState(() => readJSON(cacheKey))
+  const [investmentPath, setInvestmentPath] = useState(null)
   const [retaking, setRetaking] = useState(false)   // user chose to redo
   const [chatMode, setChatMode] = useState(false)   // chose to talk instead
   const quizStartedRef = useRef(false)              // guards against late swaps
 
   useEffect(() => {
     let cancelled = false
+    getMe()
+      .then(res => { if (!cancelled) setInvestmentPath(res.data?.investment_path ?? null) })
+      .catch(() => {})
     loadProfile().then(result => {
       if (cancelled) return
       if (result?.risk_score != null) {
@@ -62,10 +70,12 @@ export default function ProfilePage() {
   async function handleProfileComplete(answers) {
     const result = await saveProfile(answers)
     if (!result) return false
+    rememberProfile(userId)
     setRetaking(false)
     quizStartedRef.current = false
     setDisplayProfile(result)
     writeJSON(cacheKey, result)
+    window.dispatchEvent(new Event('lumos:profile-saved'))
     return true
   }
 
@@ -122,6 +132,7 @@ export default function ProfilePage() {
                   quizStartedRef.current = false
                   setDisplayProfile(result)
                   writeJSON(cacheKey, result)
+                  window.dispatchEvent(new Event('lumos:profile-saved'))
                 }}
                 onPreferChat={() => setChatMode(true)}
               />
@@ -234,12 +245,18 @@ export default function ProfilePage() {
             )}
 
             <button
+              type="button"
               className="btn btn-primary btn-full"
-              onClick={() => navigate('/recommend', { state: displayProfile })}
+              onClick={() => (
+                investmentPath === 'real_estate'
+                  ? navigate('/explore')
+                  : navigate('/recommend', { state: displayProfile })
+              )}
             >
-              {t('profile.seePortfolio')}
+              {t(investmentPath === 'real_estate' ? 'realEstatePath.toExplore' : 'profile.seePortfolio')}
             </button>
             <button
+              type="button"
               className="btn btn-ghost btn-full"
               onClick={() => {
                 // Drop the saved draft FIRST. The quiz restores itself from
@@ -266,7 +283,23 @@ export default function ProfilePage() {
             is noise at the exact moment attention matters most. Deletion
             below stays visible regardless — that one is a requirement, not
             a preference. */}
-        {showResult && <PathSwitcher />}
+        {showResult && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <PathSwitcher onChanged={setInvestmentPath} />
+            {/* Accessible here too so real-estate-only readers — who don't
+                open the stock portfolio page — still have the step-by-step
+                guide and glossary within one tap. */}
+            <BeginnerGuide />
+            <Section
+              title={t('glossaryPage.title')}
+              subtitle={t('glossaryPage.subtitle')}
+              collapsible
+              defaultOpen={false}
+            >
+              <Glossary />
+            </Section>
+          </div>
+        )}
 
         {/* OUTSIDE the result block on purpose. It was inside, which meant an
             account that signed up but never finished the quiz — or one part

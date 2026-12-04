@@ -11,5 +11,5 @@ export const NAV_ITEMS = [
   { path: '/recommend', icon: 'portfolio', label: 'nav.portfolio' },
   { path: '/holdings',  icon: 'holdings',  label: 'nav.holdings'  },
   { path: '/explore',   icon: 'explore',   label: 'nav.explore'   },
-  { path: '/profile',   icon: 'chat',      label: 'nav.profile'   },
+  { path: '/profile',   icon: 'profile',   label: 'nav.profile'   },
 ]

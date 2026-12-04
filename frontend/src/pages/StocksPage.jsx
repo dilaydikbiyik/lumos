@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import AssetClasses from '../components/AssetClasses'
 import Disclaimer from '../components/Disclaimer'
@@ -32,6 +33,7 @@ import { percent, shortDate } from '../utils/format'
  */
 export default function StocksPage() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   // Kinds of investment first: before a single company means anything, a
   // beginner needs to see where cash, bonds, gold and stocks sit next to
   // each other. The explorer only fetches when its tab is opened.
@@ -40,6 +42,14 @@ export default function StocksPage() {
     <div className="page">
       <AppHeader />
       <div className="page-content" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ alignSelf: 'flex-start', minHeight: 'var(--touch-target)' }}
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/recommend'))}
+        >
+          {t('common.back')}
+        </button>
         <div role="tablist" style={{ display: 'flex', gap: 8 }}>
           {['classes', 'stocks'].map(k => (
             <button key={k} type="button" role="tab" aria-selected={tab === k}

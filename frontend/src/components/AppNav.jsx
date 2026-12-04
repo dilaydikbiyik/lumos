@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { SignedIn, useAuth } from '@clerk/clerk-react'
 import { useTranslation } from 'react-i18next'
 import { setAuthToken, getMe } from '../utils/api'
+import { hasRememberedProfile } from '../utils/homeRoute'
 import LumosLogo from './LumosLogo'
 import MarketSwitcher from './MarketSwitcher'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -16,9 +17,10 @@ const icons = {
       <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill={active ? 'var(--firefly-dim)' : 'none'} />
     </svg>
   ),
-  chat: (active) => (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? 'var(--firefly-dim)' : 'none'} stroke={active ? 'var(--firefly)' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  profile: (active) => (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active ? 'var(--firefly)' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" fill={active ? 'var(--firefly-dim)' : 'none'} />
     </svg>
   ),
   portfolio: (active) => (
@@ -52,14 +54,19 @@ const icons = {
  * fetch and module filter live in one place, so the two menus can never
  * drift apart.
  */
+const ONBOARDING_ROUTES = new Set(['/path', '/fear-check-in'])
+
 function NavSurfaces() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { getToken, isSignedIn } = useAuth()
+  const { getToken, isSignedIn, userId } = useAuth()
   const [investmentPath, setInvestmentPath] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [hasProfile, setHasProfile] = useState(() => hasRememberedProfile(userId))
 
-  // Flow 0 promise: modules adapt to the chosen path — nothing is forced
+  // Flow 0 promise: modules adapt to the chosen path — nothing is forced.
+  // Also tracks whether the reader has finished their first profile so the
+  // 3-step onboarding tunnel stays distraction-free until setup completes.
   useEffect(() => {
     if (!isSignedIn) return
     let cancelled = false
@@ -72,21 +79,40 @@ function NavSurfaces() {
         // Hiding the link is convenience, not security — every admin
         // endpoint checks the role server-side regardless.
         setIsAdmin(res.data.role === 'admin')
+        if (res.data.risk_score != null) setHasProfile(true)
       } catch {
         // not critical for nav — default: show everything
       }
     }
     load()
-    return () => { cancelled = true }
+    const onProfileSaved = () => {
+      setHasProfile(true)
+      load()
+    }
+    window.addEventListener('lumos:profile-saved', onProfileSaved)
+    return () => {
+      cancelled = true
+      window.removeEventListener('lumos:profile-saved', onProfileSaved)
+    }
   }, [isSignedIn, getToken, pathname])
 
-  // While the sidebar is visible, page content shifts right (CSS: body.has-sidebar)
   const { t } = useTranslation()
 
+  // Hide the bottom bar & sidebar during the 3-step first-time setup tunnel
+  // (/path -> /fear-check-in -> first-time /profile quiz).
+  const hideNav = ONBOARDING_ROUTES.has(pathname) || (pathname === '/profile' && !hasProfile)
+
+  // While the sidebar is visible, page content shifts right (CSS: body.has-sidebar)
   useEffect(() => {
+    if (hideNav) {
+      document.body.classList.remove('has-sidebar')
+      return undefined
+    }
     document.body.classList.add('has-sidebar')
     return () => document.body.classList.remove('has-sidebar')
-  }, [])
+  }, [hideNav])
+
+  if (hideNav) return null
 
   const items = NAV_ITEMS.filter(item => {
     if (item.path === '/explore' && investmentPath === 'stocks') return false
