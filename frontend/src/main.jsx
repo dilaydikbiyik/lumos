@@ -1,9 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ClerkProvider } from '@clerk/clerk-react'
+import i18next from 'i18next'
 import App from './App.jsx'
+import LocalizedClerkProvider from './components/LocalizedClerkProvider.jsx'
 import './index.css'
 import { initI18n } from './i18n'
+import { loadClerkLocalization } from './utils/clerkLocale'
 import { isNativeApp } from './utils/platform'
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
@@ -100,18 +102,20 @@ function showLoadFailure() {
 }
 
 initI18n()
-  .then(() => {
+  .then(() => loadClerkLocalization(i18next.language))
+  .then((initialLocalization) => {
     try { sessionStorage.removeItem(RELOAD_FLAG) } catch { /* fine */ }
     document.getElementById('splash')?.remove()
     createRoot(document.getElementById('root')).render(
       <StrictMode>
-        <ClerkProvider
+        <LocalizedClerkProvider
+          initialLocalization={initialLocalization}
           publishableKey={PUBLISHABLE_KEY || 'pk_test_placeholder'}
           afterSignOutUrl="/"
           appearance={isNativeApp() ? NATIVE_APPEARANCE : undefined}
         >
           <App />
-        </ClerkProvider>
+        </LocalizedClerkProvider>
       </StrictMode>,
     )
   })
