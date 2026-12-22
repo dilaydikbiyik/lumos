@@ -56,9 +56,11 @@ function Layer({ title, hint, open, onToggle, children }) {
           <div style={{ fontSize: 'var(--t-micro)', color: 'var(--text-muted)', lineHeight: 1.5 }}>{hint}</div>
         </div>
         <span aria-hidden="true" style={{
-          color: 'var(--firefly)', fontSize: 18, flexShrink: 0,
+          color: 'var(--text-dim)', display: 'inline-flex', flexShrink: 0,
           transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease',
-        }}>⌄</span>
+        }}>
+          <Icon name="chevronDown" size={16} color="currentColor" />
+        </span>
       </button>
       {open && children}
     </section>

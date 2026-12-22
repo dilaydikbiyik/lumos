@@ -135,13 +135,16 @@ export default function NewsDigest() {
                 </div>
 
                 {/* Expand chevron */}
-                <span style={{
-                  fontSize: 12, color: 'var(--text-dim)',
-                  transition: 'transform 0.2s ease',
-                  transform: isExpanded ? 'rotate(180deg)' : 'rotate(0)',
-                  flexShrink: 0, marginTop: 4,
-                }}>
-                  ▼
+                <span
+                  aria-hidden="true"
+                  style={{
+                    color: 'var(--text-dim)',
+                    transition: 'transform 0.2s ease',
+                    transform: isExpanded ? 'rotate(180deg)' : 'rotate(0)',
+                    flexShrink: 0, marginTop: 3, display: 'inline-flex',
+                  }}
+                >
+                  <Icon name="chevronDown" size={15} color="currentColor" />
                 </span>
               </div>
             </button>

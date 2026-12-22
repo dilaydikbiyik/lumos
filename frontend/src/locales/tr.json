@@ -376,23 +376,28 @@
     "steps": {
       "1": {
         "title": "Aracı Kurum Nedir?",
-        "body": "Hisse ve fon alıp satmak için bir yatırım hesabına ihtiyacın var. Banka hesabı gibi, ama yatırım için. {{market}} içinde yasal olarak çalışan her kurum {{regulator}} tarafından lisanslanır. Tek kuruş göndermeden önce bunu kurumun kendi sitesinden değil, düzenleyicinin sitesinden doğrula."
+        "body": "Hisse ve fon alıp satmak için bir yatırım hesabına ihtiyacın var. Banka hesabı gibi, ama yatırım için. {{market}} içinde yasal olarak çalışan her kurum {{regulator}} tarafından lisanslanır. Tek kuruş göndermeden önce bunu kurumun kendi sitesinden değil, düzenleyicinin sitesinden doğrula.",
+        "tip": "Komisyon, saklama ücreti ve hesap bakım ücretini açılıştan önce karşılaştır. Düşük maliyet uzun vadede fark yaratır."
       },
       "2": {
         "title": "Hesabı Nasıl Açarım?",
-        "body": "1. Seçtiğin kurumun sitesine git.\n2. Hesap açılışını başlat.\n3. Kimlik bilgilerini ver ({{market}} kendi şartını isteyecek, genelde kimlik ya da vergi numarası).\n4. Kim olduğunu doğrula: görüntülü görüşme, posta ya da şube.\n5. Genelde birkaç iş günü içinde açılır."
+        "body": "1. Seçtiğin kurumun sitesine git.\n2. Hesap açılışını başlat.\n3. Kimlik bilgilerini ver ({{market}} kendi şartını isteyecek, genelde kimlik ya da vergi numarası).\n4. Kim olduğunu doğrula: görüntülü görüşme, posta ya da şube.\n5. Genelde birkaç iş günü içinde açılır.",
+        "tip": "İki adımlı doğrulamayı (2FA) hesap açılır açılmaz etkinleştir. Parola güvenliği ilk koruma katmanındır."
       },
       "3": {
         "title": "Parayı Nasıl Yatırırım?",
-        "body": "KENDİ ADINA olan bir banka hesabından gönder. Başkasının hesabından para kabul eden ya da parayı kurumsal bir hesap yerine şahsi bir hesaba göndermeni isteyen bir kurumdan uzak dur."
+        "body": "KENDİ ADINA olan bir banka hesabından gönder. Başkasının hesabından para kabul eden ya da parayı kurumsal bir hesap yerine şahsi bir hesaba göndermeni isteyen bir kurumdan uzak dur.",
+        "tip": "İlk transferi küçük bir tutarla test et. Paranın hesabına sorunsuz geçtiğini gördükten sonra kalan tutarı gönderebilirsin."
       },
       "4": {
         "title": "İlk Emri Nasıl Veririm?",
-        "body": "1. \"Al\" ya da \"Emir ver\" bölümünü bul.\n2. Varlığı ara.\n3. Tutarı gir.\n4. Piyasa emrini seç (güncel fiyattan gerçekleşir).\n5. Onayla.\n\nİlki olduğundan daha büyük bir an gibi hissettirecek. Hissettirmeyecek kadar küçük tut."
+        "body": "1. \"Al\" ya da \"Emir ver\" bölümünü bul.\n2. Varlığı ara.\n3. Tutarı gir.\n4. Piyasa emrini seç (güncel fiyattan gerçekleşir).\n5. Onayla.\n\nİlki olduğundan daha büyük bir an gibi hissettirecek. Hissettirmeyecek kadar küçük tut.",
+        "tip": "Emri piyasa açıkken ver ve onaylamadan önce sembolü, adedi ve toplam tutarı son kez kontrol et."
       },
       "5": {
         "title": "Takip ve Sabır",
-        "body": "Aldıktan sonra her gün bakma alışkanlığı edinme; kaygıyı besler, hiçbir şeyi değiştirmez. Haftada bir fazlasıyla yeter. Gerçekten önemli hareketleri Lumos sana söyler."
+        "body": "Aldıktan sonra her gün bakma alışkanlığı edinme; kaygıyı besler, hiçbir şeyi değiştirmez. Haftada bir fazlasıyla yeter. Gerçekten önemli hareketleri Lumos sana söyler.",
+        "tip": "Alımını Varlıklarım sayfasına kaydet. Böylece hedef dağılımdan sapmaları tek ekrandan sakin biçimde izleyebilirsin."
       }
     },
     "yourRegulator": "pazarının düzenleyici kurumu"

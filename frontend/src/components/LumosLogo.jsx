@@ -22,29 +22,26 @@ export default function LumosLogo({ size = 22, hero = false }) {
 
   const content = (
     <>
-      {/* Firefly icon — alignItems:center puts icon mid-point at div mid-point.
-          A small marginTop nudges the icon down to the cap-height centre of "L"
-          (the wordmark div is taller than one line because it holds firefly
-          particles with absolute positioning above the text). */}
+      {/* Firefly icon — vertically centered in compact navbar/sidebar, nudged
+          only on the hero variant where roaming fireflies add headroom above. */}
       <FireflyMark
-        size={size * 1.4}
+        size={hero ? size * 1.4 : size * 1.25}
         style={{
-          filter: 'drop-shadow(0 0 5px rgba(245,165,36,0.55))',
-          marginTop: '0.55em',
+          filter: 'drop-shadow(0 0 5px rgba(245,165,36,0.45))',
+          ...(hero ? { marginTop: '0.55em' } : null),
         }}
       />
 
-      {/* Wordmark + roaming fireflies */}
+      {/* Wordmark (+ roaming fireflies on hero only, keeping the sticky navbar clean) */}
       <div className={`lumos-brand${hero ? ' lumos-brand--hero' : ''}`}>
         <span
           className="lumos-wordmark"
-          style={{ fontSize: size * 0.85, lineHeight: 1 }}
+          style={{ fontSize: size * 0.88, lineHeight: 1 }}
         >
           Lumos
         </span>
 
-        {/* 4 roaming fireflies — drift above the wordmark */}
-        {FIREFLIES.map((ff, i) => (
+        {hero && FIREFLIES.map((ff, i) => (
           <span
             key={i}
             className="lumos-firefly"

@@ -149,4 +149,16 @@ describe('locale files', () => {
     }
     expect(missing).toEqual([])
   })
+
+  it('beginner guide steps 1..5 all have title, body, and tip in every locale', () => {
+    for (const [code, value] of Object.entries(LOCALES)) {
+      for (const id of ['1', '2', '3', '4', '5']) {
+        const step = value.guide?.steps?.[id]
+        for (const field of ['title', 'body', 'tip']) {
+          expect({ code, id, field, ok: typeof step?.[field] === 'string' && step[field].trim().length > 0 })
+            .toEqual({ code, id, field, ok: true })
+        }
+      }
+    }
+  })
 })

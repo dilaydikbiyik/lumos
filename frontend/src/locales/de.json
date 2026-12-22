@@ -791,23 +791,28 @@
     "steps": {
       "1": {
         "title": "Was ist ein Broker?",
-        "body": "Um Aktien und Fonds zu kaufen und zu verkaufen, brauchst du ein Depot. Das ist wie ein Bankkonto, nur fürs Anlegen. Wer in {{market}} legal eines anbietet, ist von {{regulator}} zugelassen. Prüfe das, bevor du auch nur eine Einheit überweist, und zwar auf der Seite der Aufsicht, nicht auf der des Brokers."
+        "body": "Um Aktien und Fonds zu kaufen und zu verkaufen, brauchst du ein Depot. Das ist wie ein Bankkonto, nur fürs Anlegen. Wer in {{market}} legal eines anbietet, ist von {{regulator}} zugelassen. Prüfe das, bevor du auch nur eine Einheit überweist, und zwar auf der Seite der Aufsicht, nicht auf der des Brokers.",
+        "tip": "Vergleiche Ordergebühren, Depot- und Kontoführungsgebühren vor der Eröffnung. Niedrige Kosten summieren sich über die Jahre deutlich."
       },
       "2": {
         "title": "Wie eröffne ich ein Depot?",
-        "body": "1. Geh auf die Seite deines Brokers.\n2. Starte die Eröffnung.\n3. Gib deine Identitätsdaten an ({{market}} hat eigene Anforderungen, meist eine Ausweis- oder Steuernummer).\n4. Weise nach, wer du bist: per Video, per Post oder in einer Filiale.\n5. Meist ist es nach wenigen Werktagen aktiv."
+        "body": "1. Geh auf die Seite deines Brokers.\n2. Starte die Eröffnung.\n3. Gib deine Identitätsdaten an ({{market}} hat eigene Anforderungen, meist eine Ausweis- oder Steuernummer).\n4. Weise nach, wer du bist: per Video, per Post oder in einer Filiale.\n5. Meist ist es nach wenigen Werktagen aktiv.",
+        "tip": "Aktiviere die Zwei-Faktor-Authentifizierung (2FA) direkt nach der Eröffnung. Ein sicherer Zugang ist dein erster Schutz."
       },
       "3": {
         "title": "Wie zahle ich Geld ein?",
-        "body": "Überweise von einem Konto AUF DEINEN EIGENEN NAMEN. Ein Broker, der Geld von fremden Konten annimmt oder dich bittet, auf ein Privat- statt auf ein Firmenkonto zu überweisen, ist einer, von dem man weggeht."
+        "body": "Überweise von einem Konto AUF DEINEN EIGENEN NAMEN. Ein Broker, der Geld von fremden Konten annimmt oder dich bittet, auf ein Privat- statt auf ein Firmenkonto zu überweisen, ist einer, von dem man weggeht.",
+        "tip": "Teste die erste Überweisung mit einem kleinen Betrag. Sobald er sauber im Depot ankommt, kannst du den Rest überweisen."
       },
       "4": {
         "title": "Wie gebe ich die erste Order auf?",
-        "body": "1. Suche \"Kaufen\" oder \"Order aufgeben\".\n2. Such den Wert.\n3. Gib den Betrag ein.\n4. Wähle eine Market-Order (sie wird zum aktuellen Kurs ausgeführt).\n5. Bestätigen.\n\nDie erste fühlt sich größer an, als sie ist. Halte sie klein genug, dass sie es nicht tut."
+        "body": "1. Suche \"Kaufen\" oder \"Order aufgeben\".\n2. Such den Wert.\n3. Gib den Betrag ein.\n4. Wähle eine Market-Order (sie wird zum aktuellen Kurs ausgeführt).\n5. Bestätigen.\n\nDie erste fühlt sich größer an, als sie ist. Halte sie klein genug, dass sie es nicht tut.",
+        "tip": "Gib die Order während der regulären Handelszeiten auf und prüfe Symbol, Stückzahl und Gesamtbetrag vor dem Bestätigen noch einmal."
       },
       "5": {
         "title": "Verfolgen und Geduld",
-        "body": "Gewöhn dir nach dem Kauf kein tägliches Nachsehen an; das nährt die Unruhe und ändert nichts. Einmal die Woche reicht völlig. Über die Bewegungen, auf die es ankommt, sagt Lumos dir Bescheid."
+        "body": "Gewöhn dir nach dem Kauf kein tägliches Nachsehen an; das nährt die Unruhe und ändert nichts. Einmal die Woche reicht völlig. Über die Bewegungen, auf die es ankommt, sagt Lumos dir Bescheid.",
+        "tip": "Trag deinen Kauf auf der Vermögenswerte-Seite ein, damit du Abweichungen von deiner Zielaufteilung an einem Ort siehst."
       }
     },
     "yourRegulator": "der Aufsicht deines Marktes"

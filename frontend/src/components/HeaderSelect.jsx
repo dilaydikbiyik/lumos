@@ -26,19 +26,15 @@ export default function HeaderSelect({
     }}>
       {!compact && label && <span style={{ fontWeight: 600 }}>{label}</span>}
       <select
+        className="header-select"
         value={value}
         onChange={e => onChange(e.target.value)}
         aria-label={ariaLabel}
         disabled={disabled}
         style={{
-          background: 'var(--bg-input, rgba(255,255,255,0.05))',
-          color: 'var(--text)', border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-xs, 8px)',
-          // `compact` keeps the select narrow while preserving the minimum
-          // touch target height so header pickers are easy to tap on mobile.
-          padding: compact ? '0 8px' : '0 10px',
-          minHeight: 'var(--touch-target)',
-          fontFamily: 'var(--font)', fontSize: compact ? 12 : 13,
+          padding: compact ? '0 26px 0 10px' : '0 28px 0 12px',
+          minHeight: compact ? 40 : 'var(--touch-target)',
+          fontSize: compact ? 12 : 13,
           cursor: disabled ? 'wait' : 'pointer',
           opacity: disabled ? 0.65 : 1,
           width: compact ? 'auto' : '100%',

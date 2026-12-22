@@ -16,6 +16,7 @@
  * checklist already did and the only part of the app that read calmly.
  */
 import { useState } from 'react'
+import Icon from './Icon'
 
 export default function Section({
   title, subtitle, children, collapsible = false, defaultOpen = true, count,
@@ -32,16 +33,21 @@ export default function Section({
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-            minHeight: 'var(--touch-target)',
-            background: 'none', border: 'none', padding: 0, cursor: 'pointer',
-            color: 'inherit', font: 'inherit', textAlign: 'left',
-          }}
+          className="section-toggle"
         >
           <Heading title={title} subtitle={subtitle} count={count} />
-          <span aria-hidden="true" style={{ marginLeft: 'auto', color: 'var(--text-dim)', fontSize: 12 }}>
-            {open ? '▲' : '▼'}
+          <span
+            className="section-chevron"
+            aria-hidden="true"
+            style={{
+              marginLeft: 'auto',
+              color: 'var(--text-dim)',
+              display: 'inline-flex',
+              transition: 'transform 0.2s ease, color 0.15s ease',
+              transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+            }}
+          >
+            <Icon name="chevronDown" size={16} color="currentColor" />
           </span>
         </button>
       ) : (

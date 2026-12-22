@@ -376,23 +376,28 @@
     "steps": {
       "1": {
         "title": "What Is a Broker?",
-        "body": "To buy and sell stocks and funds you need a brokerage account. It's like a bank account, but for investing. Anyone operating one legally in {{market}} is licensed by {{regulator}}. Check that before you send a single unit of currency, and check it on the regulator's own site rather than the broker's."
+        "body": "To buy and sell stocks and funds you need a brokerage account. It's like a bank account, but for investing. Anyone operating one legally in {{market}} is licensed by {{regulator}}. Check that before you send a single unit of currency, and check it on the regulator's own site rather than the broker's.",
+        "tip": "Compare commissions, custody fees, and account maintenance fees before opening. Lower costs compound in your favor over time."
       },
       "2": {
         "title": "How Do I Open an Account?",
-        "body": "1. Go to your chosen broker's site.\n2. Start the account opening.\n3. Give your identity details ({{market}} has its own requirement, usually a national identity number or tax number).\n4. Verify who you are, by video call, by post or in a branch.\n5. It is usually live within a few business days."
+        "body": "1. Go to your chosen broker's site.\n2. Start the account opening.\n3. Give your identity details ({{market}} has its own requirement, usually a national identity number or tax number).\n4. Verify who you are, by video call, by post or in a branch.\n5. It is usually live within a few business days.",
+        "tip": "Turn on two-factor authentication (2FA) as soon as your account opens. Strong login security is your first line of defense."
       },
       "3": {
         "title": "How Do I Deposit Money?",
-        "body": "Transfer from a bank account in YOUR OWN NAME. A broker that accepts money from someone else's account, or asks you to send it to a personal account rather than a corporate one, is a broker to walk away from."
+        "body": "Transfer from a bank account in YOUR OWN NAME. A broker that accepts money from someone else's account, or asks you to send it to a personal account rather than a corporate one, is a broker to walk away from.",
+        "tip": "Test your first transfer with a small amount. Once it arrives cleanly in your brokerage account, send the rest."
       },
       "4": {
         "title": "How Do I Place the First Order?",
-        "body": "1. Find \"Buy\" or \"Place order\".\n2. Search for the asset.\n3. Enter the amount.\n4. Choose a market order (it fills at the current price).\n5. Confirm.\n\nThe first one will feel like a bigger moment than it is. Keep it small enough that it does not."
+        "body": "1. Find \"Buy\" or \"Place order\".\n2. Search for the asset.\n3. Enter the amount.\n4. Choose a market order (it fills at the current price).\n5. Confirm.\n\nThe first one will feel like a bigger moment than it is. Keep it small enough that it does not.",
+        "tip": "Place your order during regular market hours, and double-check the symbol, quantity, and total amount before confirming."
       },
       "5": {
         "title": "Tracking and Patience",
-        "body": "After buying, don't build a habit of checking daily; it feeds anxiety and changes nothing. Once a week is plenty. Lumos will tell you about the moves that actually matter."
+        "body": "After buying, don't build a habit of checking daily; it feeds anxiety and changes nothing. Once a week is plenty. Lumos will tell you about the moves that actually matter.",
+        "tip": "Record your purchase on the Assets page so you can track drift from your target split in one place."
       }
     },
     "yourRegulator": "your market's regulator"

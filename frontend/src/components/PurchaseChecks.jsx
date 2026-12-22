@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
 import api from '../utils/api'
 import useMarket from '../hooks/useMarket'
 
@@ -43,9 +44,14 @@ export default function PurchaseChecks() {
           minHeight: 'var(--touch-target)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
           <strong style={{ fontSize: '1rem' }}>{t('purchaseChecks.title')}</strong>
-          <span aria-hidden="true" style={{ color: 'var(--text-dim)' }}>{open ? '▲' : '▼'}</span>
+          <span aria-hidden="true" style={{
+            color: 'var(--text-dim)', display: 'inline-flex',
+            transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease',
+          }}>
+            <Icon name="chevronDown" size={16} color="currentColor" />
+          </span>
         </div>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>
           {t('purchaseChecks.subtitle', { count: data.checks.length })}

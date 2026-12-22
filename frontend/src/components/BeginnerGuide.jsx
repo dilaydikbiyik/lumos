@@ -52,7 +52,7 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
   }
 
   return (
-    <div className="card" style={{ border: '1px solid var(--firefly-dim)' }}>
+    <div className="card">
       {/* Header — tap to expand */}
       <button
         type="button"
@@ -67,7 +67,7 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
       >
         <Icon name="book" size={18} />
         <div style={{ flex: 1 }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
             {t('guide.title')}
           </p>
           <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', marginTop: 2 }}>
@@ -75,16 +75,18 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
           </p>
         </div>
         <span aria-hidden="true" style={{
-          fontSize: 'var(--t-micro)', color: 'var(--firefly)', fontWeight: 600,
+          color: 'var(--text-dim)', display: 'inline-flex',
           transform: expanded ? 'rotate(180deg)' : 'none',
           transition: 'transform 0.2s ease',
-        }}>▼</span>
+        }}>
+          <Icon name="chevronDown" size={16} color="currentColor" />
+        </span>
       </button>
 
       {expanded && (
-        <div style={{ marginTop: 16 }}>
-          {/* Step selector */}
-          <div style={{ display: 'flex', gap: 6, marginBottom: 16, overflowX: 'auto', paddingBottom: 4 }}>
+        <div style={{ marginTop: 14 }}>
+          {/* Equal-width 5-step segmented bar */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, marginBottom: 14 }}>
             {STEPS.map((s, i) => (
               <button
                 key={s.id}
@@ -92,16 +94,17 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
                 aria-current={activeStep === i ? 'step' : undefined}
                 onClick={() => setActiveStep(i)}
                 style={{
-                  flexShrink: 0, padding: '6px 14px', borderRadius: 20,
-                  minHeight: 'var(--touch-target)',
-                  border: 'none', cursor: 'pointer', fontSize: 'var(--t-micro)', fontWeight: 600,
-                  background: activeStep === i ? 'var(--firefly)' : 'var(--bg)',
-                  color: activeStep === i ? '#000' : 'var(--text-dim)',
+                  padding: '0 6px', borderRadius: 'var(--radius-sm)',
+                  minHeight: 42,
+                  border: `1px solid ${activeStep === i ? 'var(--firefly)' : 'var(--border)'}`,
+                  cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                  background: activeStep === i ? 'var(--firefly)' : 'var(--bg-input)',
+                  color: activeStep === i ? '#0A0B12' : 'var(--text-muted)',
                   transition: 'all 0.2s ease',
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5,
                 }}
               >
-                <Icon name={s.icon} size={13} color={activeStep === i ? '#000' : 'var(--text-dim)'} />
+                <Icon name={s.icon} size={13} color={activeStep === i ? '#0A0B12' : 'var(--text-muted)'} />
                 {s.id}
               </button>
             ))}
@@ -122,13 +125,15 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
             }}>
               {t(`guide.steps.${STEPS[activeStep].id}.body`, facts)}
             </p>
-            <div style={{
-              fontSize: 12, lineHeight: 1.6, padding: '8px 12px',
-              background: 'var(--firefly-dim)', borderRadius: 'var(--radius-xs)',
-              color: 'var(--text)',
-            }}>
-              {t(`guide.steps.${STEPS[activeStep].id}.tip`, facts)}
-            </div>
+            {i18n.exists(`guide.steps.${STEPS[activeStep].id}.tip`) && (
+              <div style={{
+                fontSize: 12, lineHeight: 1.6, padding: '8px 12px',
+                background: 'var(--firefly-dim)', borderRadius: 'var(--radius-xs)',
+                color: 'var(--text)',
+              }}>
+                {t(`guide.steps.${STEPS[activeStep].id}.tip`, facts)}
+              </div>
+            )}
           </div>
 
           {/* Next/back */}

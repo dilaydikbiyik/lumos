@@ -19,7 +19,7 @@ export default function RealEstatePathNotice({ onShowAnyway }) {
   const navigate = useNavigate()
 
   return (
-    <div className="card" style={{ borderStyle: 'dashed' }}>
+    <div className="card" style={{ background: 'var(--bg-card-2)' }}>
       <h3 style={{ margin: '0 0 6px', fontSize: '1rem' }}>
         {t('realEstatePath.title')}
       </h3>

@@ -53,13 +53,13 @@
   --t-hero:   32px;   /* the number that matters on a screen */
 
   /* ── Mobile-first sizing ── */
-  --radius:       18px;
-  --radius-sm:    12px;
+  --radius:       16px;
+  --radius-sm:    10px;
   --radius-xs:    8px;
   --touch-target: 48px;
   --page-pad:     16px;
-  --shadow:       0 4px 32px rgba(0,0,0,0.6);
-  --shadow-glow:  0 0 32px rgba(245,165,36,0.18);
+  --shadow:       0 1px 2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.03);
+  --shadow-glow:  0 0 28px rgba(245,165,36,0.16);
   --font:         'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -96,7 +96,7 @@ button { font-family: inherit; }
 .page-content {
   flex: 1;
   padding: var(--page-pad);
-  padding-bottom: calc(var(--page-pad) + 76px);
+  padding-bottom: 24px;
   max-width: 600px;
   width: 100%;
   margin: 0 auto;
@@ -114,29 +114,28 @@ button { font-family: inherit; }
 /* ── Top Navbar ──────────────────────────────────────────────────────────── */
 .navbar {
   position: sticky; top: 0; z-index: 100;
-  /* Nearly opaque and NOT blurred on phones: a backdrop-filter on a sticky
-     bar re-blurs everything scrolling under it on every frame, the most
-     common cause of scroll stutter on iOS and mid-range Android. Desktop
-     keeps the frosted look (see the min-width:1024px rule below). */
-  background: rgba(10,11,18,0.97);
+  /* 100% opaque on mobile so scrolled cards and text never bleed through the
+     header on OLED screens, and zero backdrop-filter avoids iOS scroll stutter. */
+  background: var(--bg);
   transform: translateZ(0);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
   /* iOS safe area: push content below the status bar (clock, carrier icons)
-     max() ensures we always have at least 12px even on non-notch devices. */
-  padding: max(12px, calc(env(safe-area-inset-top) + 8px)) var(--page-pad) 12px;
-  display: flex; align-items: center; justify-content: space-between;
+     max() ensures we always have at least 10px even on non-notch devices. */
+  padding: max(10px, calc(env(safe-area-inset-top) + 6px)) var(--page-pad) 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 
 /* ── Bottom Nav (mobile) ─────────────────────────────────────────────────── */
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0;
-  /* Opaque already — the blur behind it was invisible and cost a repaint of
-     the page under it on every scroll frame. */
-  background: rgba(12,14,24,0.98);
+  /* Fully opaque so cards/buttons below never ghost behind tab labels. */
+  background: #0C0E18;
   transform: translateZ(0);
   border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
   display: flex; justify-content: space-around; align-items: center;
-  padding: 8px 0; padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding: 6px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom));
   z-index: 100;
 }
 .bottom-nav-item {
@@ -163,8 +162,37 @@ button { font-family: inherit; }
 }
 
 .page-footer-actions {
-  padding: 8px 16px calc(88px + env(safe-area-inset-bottom));
+  padding: 4px 16px calc(84px + env(safe-area-inset-bottom));
 }
+
+.header-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--bg-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238E90AC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  color: var(--text);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+  font-family: var(--font);
+  font-weight: 600;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.header-select:hover:not(:disabled) {
+  border-color: var(--firefly-dim);
+  background-color: var(--bg-card-2);
+}
+
+.section-toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: var(--touch-target);
+  background: transparent; border: none; border-top: 1px solid var(--border);
+  padding: 14px 4px 6px; cursor: pointer;
+  color: inherit; font: inherit; text-align: left;
+  transition: opacity 0.15s ease;
+}
+.section-toggle:hover .section-chevron { color: var(--firefly); }
 
 /* ── Sidebar Nav (desktop ≥768px) ────────────────────────────────────────── */
 /* Bottom bar on mobile, left sidebar on desktop — they swap at the same
@@ -614,32 +642,26 @@ body.illumination-3::after { opacity: 0.55; }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Lumos Wordmark — shimmer + ateş böceği uçuşu
-   Kullanım: <div class="lumos-brand [lumos-brand--hero]">
-               <span class="lumos-wordmark">Lumos</span>
-               <span class="lumos-firefly" style="--dur:7s;--delay:0s;--dx:18px;--dy:-14px;left:5%;top:-80%" />
-               …
-             </div>
+   Lumos Wordmark — warm firefly glow (hero variant adds roaming fireflies).
+   Uses solid color + text-shadow instead of animated -webkit-background-clip:
+   text, which intermittently drops to transparent on iOS Safari inside a
+   sticky GPU-composited navbar.
 ────────────────────────────────────────────────────────────────────────── */
 .lumos-brand {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.lumos-brand--hero {
   display: inline-block;
-  padding-top: 0.6em;   /* airspace for the fireflies to roam */
+  padding-top: 0.6em;   /* airspace for the hero fireflies to roam */
 }
 
 .lumos-wordmark {
   font-weight: 800;
   letter-spacing: 0.03em;
-  background: linear-gradient(110deg, #FFFFFF 0%, var(--firefly-soft) 30%, var(--firefly) 55%, var(--firefly-soft) 75%, #FFFFFF 100%);
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: wordmark-shimmer 5s ease-in-out infinite;
-}
-@keyframes wordmark-shimmer {
-  0%, 100% { background-position: 0% 0; }
-  50%       { background-position: 100% 0; }
+  color: var(--firefly-soft);
+  text-shadow: 0 0 18px rgba(245, 165, 36, 0.28);
 }
 
 /* A single firefly — a glowing orange dot */
@@ -683,6 +705,7 @@ body.illumination-3::after { opacity: 0.55; }
 
 .lumos-brand--hero .lumos-wordmark {
   font-size: inherit;
+  text-shadow: 0 0 26px rgba(245, 165, 36, 0.36);
 }
 
 /* ── Onboarding hero — large firefly particles ── */
@@ -826,7 +849,6 @@ body.illumination-3::after { opacity: 0.55; }
   .firefly-particle,
   .fireflies span,
   .fireflies .firefly-particle { animation: none; opacity: 0.75; }
-  .lumos-wordmark,
   .light-loader,
   .number-warmup,
   .number-warm,

@@ -59,7 +59,7 @@ export default function PathInvitation() {
   }
 
   return (
-    <div className="card" style={{ borderStyle: 'dashed' }}>
+    <div className="card" style={{ background: 'var(--bg-card-2)' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <Icon name="bulb" size={18} style={{ marginTop: 2 }} />
         <div style={{ flex: 1 }}>

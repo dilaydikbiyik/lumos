@@ -38,7 +38,7 @@ export default function PracticeMode({ allocations }) {
   }
 
   return (
-    <div className="card" style={{ border: '1px dashed var(--accent)' }}>
+    <div className="card" style={{ background: 'var(--bg-card-2)' }}>
       <h3 style={{ marginBottom: 4 }}>{t('practice.title')}</h3>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
         {t('practice.subtitle', { amount: money(pack.practice_budget ?? 100000) })}

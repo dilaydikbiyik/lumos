@@ -94,7 +94,7 @@ function ProvinceScenario({ province, amount }) {
             {band.real_band && <span style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)' }}> · {t('explore.real')} {signedPercent(band.real_band.optimistic_pct, { decimals: 1 })}</span>}
           </div>
           {links && (
-            <div style={{ marginTop: 10, padding: 10, borderRadius: 10, border: '1px dashed var(--border)' }}>
+            <div style={{ marginTop: 10, padding: 12, borderRadius: 'var(--radius-sm)', background: 'var(--bg)', border: '1px solid var(--border)' }}>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>
                 {t('explore.microLocation')}
               </p>
@@ -521,7 +521,7 @@ function RentVsBuy() {
           {/* Fear and attachment are data here, not noise — the vision's
               own principle. A rent-vs-buy tool that answers only in money
               is answering a different question than the one people ask. */}
-          <div className="card" style={{ marginTop: 12, borderStyle: 'dashed' }}>
+          <div className="card" style={{ marginTop: 12, background: 'var(--bg-card-2)' }}>
             <strong style={{ fontSize: 14 }}>{t('rvbEmotion.title')}</strong>
             <p style={{ fontSize: 12.5, lineHeight: 1.7, whiteSpace: 'pre-line', margin: '6px 0 0', color: 'var(--text-muted)' }}>
               {t('rvbEmotion.body')}

@@ -122,6 +122,7 @@ const PATHS = {
       <polyline points="22 4 12 14.01 9 11.01" />
     </>
   ),
+  chevronDown: <polyline points="6 9 12 15 18 9" />,
   globe: (
     <>
       <circle cx="12" cy="12" r="10" />
