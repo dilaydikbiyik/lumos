@@ -75,3 +75,52 @@ def test_reit_prompt_does_not_demand_its_own_disclaimer():
     reit = (PROMPTS / "reit_explain_prompt.txt").read_text()
     assert "Do NOT append one" in reit
     assert "For educational purposes only" not in reit
+
+
+def test_prompts_and_backend_copy_contain_no_pictorial_emojis():
+    """Backend i18n copy, market packs, and prompt templates must not emit
+    pictorial OS emojis (typographic marks like ✓/✕/→ and currency symbols stay allowed)."""
+    import re
+
+    emoji_re = re.compile(
+        "["
+        "\U0001F300-\U0001FAFF"
+        "\U0001F1E6-\U0001F1FF"
+        "\U00002600-\U000026FF"
+        "\U00002700-\U0000270F"
+        "\U00002728"
+        "\U00002744"
+        "\U00002753-\U00002755"
+        "\U00002764"
+        "\U000023F0-\U000023FA"
+        "]"
+    )
+    backend_root = PROMPTS.parent
+    targets = [
+        backend_root / "i18n.py",
+        *sorted(PROMPTS.glob("*.txt")),
+        *sorted((backend_root / "markets").glob("*.py")),
+    ]
+    hits = []
+    for path in targets:
+        for lineno, line in enumerate(path.read_text().splitlines(), 1):
+            if emoji_re.search(line):
+                hits.append(f"{path.name}:{lineno}")
+    assert hits == []
+
+
+def test_ai_prompts_explicitly_forbid_emojis():
+    """Profiling, advisor, and one-shot AI layers must instruct the model
+    never to use emojis and to avoid filler praise / repeated em-dashes across TR, EN, and DE."""
+    from backend.services import ai_service
+
+    assert "Never use emojis" in ai_service._ONESHOT_SYSTEM
+    assert "em-dashes" in ai_service._ONESHOT_SYSTEM
+    for lang in ("tr", "en", "de"):
+        directive = ai_service._language_directive(lang)
+        assert "never use emojis" in directive.lower()
+        assert "em-dashes" in directive
+    for variant in ("advisor_prompt.txt", "advisor_prompt.en.txt", "advisor_prompt.de.txt"):
+        text = (PROMPTS / variant).read_text()
+        assert "Never use emojis" in text
+        assert "em-dashes" in text

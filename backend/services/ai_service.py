@@ -96,7 +96,7 @@ def _anthropic_chat(
 ) -> str:
     import anthropic
     from anthropic import Anthropic
-    from anthropic.types import Message, MessageParam
+    from anthropic.types import Message, MessageParam, TextBlock
     from typing import cast as tcast
 
     if not settings.ANTHROPIC_API_KEY:
@@ -119,7 +119,7 @@ def _anthropic_chat(
                 messages=typed_messages,
             ))
             text = "".join(
-                block.text for block in (response.content or []) if hasattr(block, "text") and block.text
+                block.text for block in (response.content or []) if isinstance(block, TextBlock) and block.text
             )
             if not text.strip():
                 raise _EmptyResponseError(f"anthropic model={model}: empty response")

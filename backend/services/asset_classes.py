@@ -30,7 +30,7 @@ not a ranking, and nothing in it says buy.
 """
 import logging
 from datetime import date
-from typing import Optional
+from typing import Optional, cast
 
 import numpy as np
 import pandas as pd
@@ -77,7 +77,7 @@ def _on_business_days(s: pd.Series) -> pd.Series:
     if dt_index.tz is not None:
         dt_index = dt_index.tz_localize(None)
     s.index = pd.DatetimeIndex(dt_index.strftime("%Y-%m-%d"))
-    s = s[~s.index.duplicated(keep="last")].sort_index()
+    s = cast(pd.Series, s[~s.index.duplicated(keep="last")]).sort_index()
     days = pd.bdate_range(s.index[0], s.index[-1])
     return s.reindex(days, method="ffill").dropna()
 
@@ -91,10 +91,13 @@ def _measure(s: pd.Series) -> Optional[dict]:
     # crash inside the deflator and outside the price, and every dollar
     # instrument's lira return was wrong by more than half: bitcoin showed
     # +81% in dollars over "five years" when it was +24%.
-    start = s.index[-1] - pd.DateOffset(years=WINDOW_YEARS)
-    if s.index[0] > start + pd.Timedelta(days=10):
+    idx = cast(pd.DatetimeIndex, s.index)
+    last_ts = cast(pd.Timestamp, idx[-1])
+    first_ts = cast(pd.Timestamp, idx[0])
+    start = last_ts - pd.DateOffset(years=WINDOW_YEARS)
+    if first_ts > start + pd.Timedelta(days=10):
         return None                      # the record does not reach back five years
-    s = s[s.index >= start]
+    s = cast(pd.Series, s[idx >= start])
     log_ret = np.log(s / s.shift(1)).dropna()
     return {
         "change_pct": round((float(s.iloc[-1]) / float(s.iloc[0]) - 1) * 100, 1),
@@ -148,7 +151,7 @@ def compare(market: str) -> dict:
             for ccy in set(missing_fx):
                 inv = inv_prices.get(f"{home}{ccy}=X")
                 if inv is not None and not inv.empty:
-                    inv = inv[inv > 0]
+                    inv = cast(pd.Series, inv[inv > 0])
                     if not inv.empty:
                         prices[f"{ccy}{home}=X"] = 1.0 / inv
         except MarketDataError:

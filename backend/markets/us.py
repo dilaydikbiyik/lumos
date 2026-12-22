@@ -162,21 +162,21 @@ US = MarketPack(
             "Buying stocks and ETFs requires a brokerage account (Fidelity, "
             "Schwab, Vanguard, or an app-based broker). Most accounts open "
             "online in minutes. Check for SIPC membership, which protects your "
-            "assets if the broker itself fails — it does not protect you from "
+            "assets if the broker itself fails. It does not protect you from "
             "investment losses."
         ),
         "tr": (
             "Hisse ve ETF almak için bir aracı kurum hesabı gerekir (Fidelity, "
             "Schwab, Vanguard ya da uygulama tabanlı aracılar). Çoğu hesap "
             "dakikalar içinde çevrimiçi açılır. Kurumun SIPC üyeliğine bak: bu, "
-            "aracı kurumun batması hâlinde varlıklarını korur — yatırım "
-            "zararlarına karşı bir koruma değildir."
+            "aracı kurumun batması hâlinde varlıklarını korur, ancak yatırım "
+            "zararlarına karşı bir koruma sağlamaz."
         ),
         "de": (
             "Für Aktien und ETFs brauchst du ein Brokerkonto (Fidelity, Schwab, "
             "Vanguard oder App-Broker). Die meisten Konten sind in Minuten "
-            "online eröffnet. Achte auf die SIPC-Mitgliedschaft: sie schützt "
-            "dein Vermögen bei einer Broker-Insolvenz — nicht vor Kursverlusten."
+            "online eröffnet. Achte auf die SIPC-Mitgliedschaft: Sie schützt "
+            "dein Vermögen bei einer Broker-Insolvenz, nicht vor Kursverlusten."
         ),
     },
     tax_note={
@@ -185,7 +185,7 @@ US = MarketPack(
             "long you held the position, with lower rates applying past one "
             "year. Tax-advantaged accounts (401(k), IRA, Roth IRA) shelter "
             "growth and are usually the first stop before a taxable brokerage "
-            "account. Rules change and vary by state — confirm your situation "
+            "account. Rules change and vary by state. Confirm your situation "
             "with a CPA or licensed tax professional."
         ),
         "tr": (
@@ -193,7 +193,7 @@ US = MarketPack(
             "vergilendirilir; bir yılı aşan pozisyonlarda oran düşer. Vergi "
             "avantajlı hesaplar (401(k), IRA, Roth IRA) getiriyi korur ve "
             "genellikle vergiye tabi bir aracı kurum hesabından önce gelir. "
-            "Kurallar değişir ve eyaletten eyalete farklılık gösterir — kendi "
+            "Kurallar değişir ve eyaletten eyalete farklılık gösterir. Kendi "
             "durumun için lisanslı bir mali müşavire danış."
         ),
         "de": (
@@ -201,30 +201,30 @@ US = MarketPack(
             "unterschiedlich besteuert; ab einem Jahr gelten niedrigere Sätze. "
             "Steuerbegünstigte Konten (401(k), IRA, Roth IRA) schützen die "
             "Erträge und kommen meist vor einem steuerpflichtigen Depot. Regeln "
-            "ändern sich und unterscheiden sich je Bundesstaat — kläre deine "
+            "ändern sich und unterscheiden sich je Bundesstaat. Kläre deine "
             "Situation mit einer Steuerfachperson."
         ),
     },
     fear_options={
         "losing_money": {
-            "en": "I'm afraid of losing money",
-            "tr": "Para kaybetmekten korkuyorum",
-            "de": "Ich habe Angst, Geld zu verlieren",
+            "en": "Losing purchasing power",
+            "tr": "Satın alma gücünün azalması",
+            "de": "Verlust an Kaufkraft",
         },
         "being_scammed": {
-            "en": "I'm afraid of being scammed",
-            "tr": "Kandırılmaktan korkuyorum",
-            "de": "Ich habe Angst, betrogen zu werden",
+            "en": "Unreliable platforms or advice",
+            "tr": "Güvenilir olmayan yönlendirmeler",
+            "de": "Unseriöse Anbieter oder Empfehlungen",
         },
         "not_understanding": {
-            "en": "I don't understand any of this",
-            "tr": "Hiçbir şey anlamıyorum",
-            "de": "Ich verstehe davon nichts",
+            "en": "Unfamiliarity with financial terms",
+            "tr": "Finansal kavramlara yabancılık",
+            "de": "Fehlende Vertrautheit mit Finanzbegriffen",
         },
         "messing_up": {
-            "en": "I'm afraid I'll mess it up",
-            "tr": "Batırmaktan korkuyorum",
-            "de": "Ich habe Angst, etwas falsch zu machen",
+            "en": "Capital loss from a wrong decision",
+            "tr": "Yanlış kararla sermaye kaybı",
+            "de": "Kapitalverlust durch eine Fehlentscheidung",
         },
     },
 )

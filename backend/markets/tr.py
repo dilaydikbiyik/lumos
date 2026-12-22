@@ -190,8 +190,8 @@ TR = MarketPack(
             "Für Aktien und Fonds brauchst du ein Konto bei einem in der Türkei "
             "lizenzierten Broker; die Eröffnung erfolgt meist am selben Tag per "
             "Fern-Identifikation. Für ETFs an ausländischen Börsen muss der "
-            "Broker Auslandsmärkte anbieten — ein separater Antrag mit "
-            "Währungsumtausch."
+            "Broker Auslandsmärkte anbieten; das erfordert einen separaten "
+            "Antrag und einen Währungsumtausch."
         ),
     },
     tax_note={
@@ -223,24 +223,24 @@ TR = MarketPack(
     },
     fear_options={
         "param_eriyor": {
-            "tr": "Enflasyon param eritiyor",
-            "en": "Inflation is melting my money",
-            "de": "Die Inflation frisst mein Geld auf",
+            "tr": "Satın alma gücünün azalması",
+            "en": "Losing purchasing power",
+            "de": "Verlust an Kaufkraft",
         },
         "kandirilirim": {
-            "tr": "Kandırılmaktan korkuyorum",
-            "en": "I'm afraid of being scammed",
-            "de": "Ich habe Angst, betrogen zu werden",
+            "tr": "Güvenilir olmayan yönlendirmeler",
+            "en": "Unreliable platforms or advice",
+            "de": "Unseriöse Anbieter oder Empfehlungen",
         },
         "anlamiyorum": {
-            "tr": "Hiçbir şey anlamıyorum",
-            "en": "I don't understand any of this",
-            "de": "Ich verstehe davon nichts",
+            "tr": "Finansal kavramlara yabancılık",
+            "en": "Unfamiliarity with financial terms",
+            "de": "Fehlende Vertrautheit mit Finanzbegriffen",
         },
         "batiririm": {
-            "tr": "Batırmaktan korkuyorum",
-            "en": "I'm afraid I'll mess it up",
-            "de": "Ich habe Angst, etwas falsch zu machen",
+            "tr": "Yanlış kararla sermaye kaybı",
+            "en": "Capital loss from a wrong decision",
+            "de": "Kapitalverlust durch eine Fehlentscheidung",
         },
     },
 )

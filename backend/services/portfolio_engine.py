@@ -108,7 +108,7 @@ def _pick_diversified(ranked: list[str], universe: list[dict], slots: int) -> li
     for ticker in ranked:                       # one per overlap group
         if len(kept) >= slots:
             break
-        group = group_of.get(ticker)
+        group = group_of.get(ticker, ticker)
         if group not in used:
             kept.append(ticker)
             used.add(group)
@@ -344,7 +344,7 @@ def build_portfolio(risk_score: float, budget: float, market: str = "TR",
     total_raw = sum(raw.values())
     growth_w = {t: v / total_raw for t, v in raw.items()}
 
-    ranked = sorted(growth_w, key=growth_w.get, reverse=True)
+    ranked = sorted(growth_w, key=lambda tk: growth_w[tk], reverse=True)
     fixed_category = {a["ticker"]: a["category"] for a in growth_universe
                       if a["category"] in FIXED_GROWTH_SHARES}
     # Fixed-share diversifiers (gold, property) need stock funds beside them

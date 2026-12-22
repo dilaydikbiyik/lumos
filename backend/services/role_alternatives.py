@@ -125,7 +125,7 @@ def alternatives(market: str, lang: str) -> dict:
 
     roles = {}
     for chosen, entry in table.items():
-        others = sorted(entry["alternatives"], key=lambda tk: names.get(tk, tk).casefold())
+        others = sorted(entry["alternatives"], key=lambda tk: (names.get(tk) or tk).casefold())
         roles[chosen] = {
             "kind": entry["kind"],
             "note": t(f"alternatives.{entry['kind']}", lang),

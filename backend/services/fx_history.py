@@ -17,6 +17,7 @@ module exists to remove, and the callers' coverage guards then decide
 whether enough of the portfolio is left to say anything.
 """
 import logging
+from typing import Any, cast
 
 import pandas as pd
 
@@ -31,7 +32,7 @@ def _needs_normalise(s: pd.Series) -> bool:
         return True
     if s.index.tz is not None:
         return True
-    return bool((s.index != s.index.normalize()).any())
+    return bool((s.index != cast(Any, s.index).normalize()).any())
 
 
 def _naive(s: pd.Series) -> pd.Series:
@@ -39,8 +40,8 @@ def _naive(s: pd.Series) -> pd.Series:
     idx = pd.to_datetime(s.index)
     if idx.tz is not None:
         idx = idx.tz_localize(None)
-    s.index = idx.normalize()
-    return s[~s.index.duplicated(keep="last")].sort_index()
+    s.index = cast(Any, idx).normalize()
+    return cast(pd.Series, s[~s.index.duplicated(keep="last")]).sort_index()
 
 
 def in_home_currency(history: dict[str, pd.Series], home: str,
@@ -74,7 +75,7 @@ def in_home_currency(history: dict[str, pd.Series], home: str,
                 inv_series = inv_fetched.get(inv_pair)
                 if inv_series is not None and not inv_series.empty:
                     cleaned = _naive(inv_series)
-                    cleaned = cleaned[cleaned > 0]
+                    cleaned = cast(pd.Series, cleaned[cleaned > 0])
                     if not cleaned.empty:
                         rates[c] = 1.0 / cleaned
 

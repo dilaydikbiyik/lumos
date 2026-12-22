@@ -45,5 +45,5 @@ def wrong_language(text: str, lang: str) -> Optional[str]:
     if score(text, lang) > 0:
         return None
     others = {o: score(text, o) for o in _SIGNALS if o != lang}
-    best = max(others, key=others.get)
+    best = max(others, key=lambda k: others[k])
     return best if others[best] >= 1 else None

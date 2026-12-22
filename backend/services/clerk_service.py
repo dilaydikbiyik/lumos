@@ -74,7 +74,7 @@ def fetch_profiles(clerk_ids: Iterable[str]) -> dict[str, dict]:
             chunk = ids[start:start + _BATCH]
             res = httpx.get(
                 _BASE,
-                params=[("user_id", i) for i in chunk] + [("limit", len(chunk))],
+                params=tuple([("user_id", i) for i in chunk] + [("limit", str(len(chunk)))]),
                 headers=headers,
                 timeout=_TIMEOUT,
             )
@@ -112,7 +112,7 @@ def delete_user(clerk_user_id: str) -> bool:
     # local harness with test ids ("userA") and a real key sent a DELETE to
     # the dev instance; harmless there, but a delete is the one call that
     # must never go out on a guess.
-    if not str(clerk_user_id).startswith("user_"):
+    if not clerk_user_id.startswith("user_"):
         logger.error("refusing Clerk delete for a non-Clerk id")
         return False
 

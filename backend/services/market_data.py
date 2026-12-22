@@ -14,7 +14,7 @@ import logging
 
 import pandas as pd
 import yfinance as yf
-from typing import Optional
+from typing import Optional, cast
 
 from backend.exceptions import MarketDataError
 from backend.services import cache as cache_service
@@ -92,8 +92,10 @@ def fetch_price_history(
             closes = raw[["Close"]]
             closes.columns = tickers
 
-        result = {ticker: closes[ticker].dropna() for ticker in closes.columns}
-        result = {t: s for t, s in result.items() if s is not None and not s.empty}
+        result: dict[str, pd.Series] = {
+            str(ticker): cast(pd.Series, closes[ticker]).dropna() for ticker in closes.columns
+        }
+        result = {t: s for t, s in result.items() if not s.empty}
 
         # A batch can come back missing a symbol while every other one lands.
         # That partial answer used to be cached — including into the
@@ -110,9 +112,9 @@ def fetch_price_history(
                 if single is None or single.empty:
                     continue
                 if isinstance(single.columns, pd.MultiIndex):
-                    series = single["Close"][ticker].dropna()
+                    series = cast(pd.Series, single["Close"][ticker]).dropna()
                 else:
-                    series = single["Close"].dropna()
+                    series = cast(pd.Series, single["Close"]).dropna()
                 if not series.empty:
                     result[ticker] = series
                     logger.info("recovered %s with a single-ticker retry", ticker)

@@ -140,7 +140,7 @@ def get_regional_populations(geos: list[str], age: str = "TOTAL",
         params = [("format", "JSON"), ("lang", "EN"), ("sex", "T"),
                   ("age", age), ("sinceTimePeriod", since)]
         params += [("geo", g) for g in geos]
-        res = httpx.get(f"{_BASE}/demo_r_pjanaggr3", params=params, timeout=30)
+        res = httpx.get(f"{_BASE}/demo_r_pjanaggr3", params=tuple(params), timeout=30)
         res.raise_for_status()
         payload = res.json()
 

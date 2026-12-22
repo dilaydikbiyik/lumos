@@ -187,7 +187,11 @@ def _generate_digest(investment_path: str, titles: str, language_name: str,
         headline = item.get("headline")
         why = item.get("why_it_matters")
         calm = item.get("calmness_note")
-        if all(isinstance(v, str) and v.strip() for v in (headline, why, calm)):
+        if (
+            isinstance(headline, str) and headline.strip()
+            and isinstance(why, str) and why.strip()
+            and isinstance(calm, str) and calm.strip()
+        ):
             valid.append({
                 "headline": headline.strip()[:300],
                 "why_it_matters": why.strip()[:500],

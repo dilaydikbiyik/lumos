@@ -1,10 +1,6 @@
 {
   "pythonVersion": "3.12",
-  "venvPath": ".",
-  "venv": "venv",
   "include": ["backend"],
-  "extraPaths": [
-    ".",
-    "venv/lib/python3.12/site-packages"
-  ]
+  "exclude": ["backend/tests"],
+  "extraPaths": ["."]
 }

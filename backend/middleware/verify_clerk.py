@@ -18,7 +18,7 @@ Two properties beyond "the signature is valid":
 import asyncio
 import logging
 import time
-from typing import Optional
+from typing import Any, Optional
 
 import httpx
 import jwt
@@ -130,7 +130,7 @@ def _decode(token: str, jwks: dict) -> dict:
     expected_iss = _expected_issuer()
     is_prod = settings.APP_ENV == "production"
     require_claims = ["exp", "sub", "iss"] if (is_prod and expected_iss) else ["exp", "sub"]
-    decode_options = {"verify_aud": False, "require": require_claims}
+    decode_options: Any = {"verify_aud": False, "require": require_claims}
 
     if expected_iss and is_prod:
         payload = jwt.decode(

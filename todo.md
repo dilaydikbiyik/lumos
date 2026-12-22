@@ -4003,3 +4003,64 @@ Full findings: `docs/ui-audit.md` (inventory, 6 batches, Rules). Copy drafts: `d
 - [x] **5.5** Rent-or-buy income label says it is remembered (TR/EN/DE).
 - [x] **5.9** New public pack flag `live_population`; Explore "Background" hidden when false (US).
 - `scripts/check.sh` green (1347 backend, 242 frontend). Not checked live (sign-in needed).
+
+
+## Session log — 2026-12-22 (forensic calculation, UI/state, security & code-quality pass)
+
+- Audited 2026 industry trends & TR/US/DE macro/tax freshness: confirmed TÜİK 2025=100 CPI splice
+  (`evds_service.py`), bundled CPI/HICP indices through 2026-10, and evergreen tax disclaimers.
+- [x] **Financial calculations:** fixed rolling-window target-weight drift (`projection.py`,
+  `portfolio_series.py`), German Eurostat `YYYY-Qn` valuation comparison (`holdings_valuation.py`),
+  unknown currency `"USD"` fallback & sub-unit `GBp`/`GBX` scaling (`routers/holdings.py`,
+  `ticker_lookup.py`), `parseAmount("0.005", "tr-TR")` 1,000× bug (`number.js`), `rent_vs_buy.py`
+  initial outlay conservation, `property_vs_portfolio.py` closing-cost base + real-scaling
+  rent/upkeep + own-span deflator, `portfolio_history.py` Day-0 seeding + mirror FX, `fx_service.py`
+  `period="max"` + `bisect_right`, `backtest.py` + `TimeMachine.jsx` drawdown trough/loss & recovery
+  days & actual-span CPI, `assumptions.py` calendar-span YoY & 0%/deflation handling, `debt_check.py`
+  positive-advantage guard, `budget_split.py` 100.0% sum, `province_intelligence.py` history floor,
+  `role_alternatives.py` NaN guard, `path_portfolio.py` `committed_property` FX conversion,
+  `what_if.py` `committed_property` parity, `holdingCurrency.js` suffixes.
+- [x] **Security & backend quality:** fixed live `what_if.py` crash (`generate_text` `language`/`tier`),
+  added `/recommend` uncached quota enforcement, 24K total chat char cap, early DB commit before
+  slow LLM calls, explicit Postgres pool bounds, `Literal` `APP_ENV` & `DB_ECHO`, chunked-body 413
+  fix (`MaxBodySizeMiddleware` inside `UnhandledErrorMiddleware` + `_BodyTooLarge(BaseException)`),
+  webhook/cron IP-only rate limiting, Clerk `iss`/`azp` verification, billing replay `<=` + prod
+  RevenueCat allowlist + `TRANSFER` lapse/`plan_ends_at`, RSS 1 MB cap + DOCTYPE/ENTITY reject +
+  prompt delimiters, Web Push timeout/no-redirect/control-char guards, `Ticker` schema validation,
+  hashed `market_data.py` cache keys, CI `permissions: { contents: read }`, Docker `/data` ownership,
+  `asyncio.to_thread` on `profile.py`/`health.py`/`main.py`, batched N+1 removal in `push.py`,
+  pure-ASGI `LanguageMiddleware` & `RequestIDMiddleware`.
+- [x] **Frontend UI/state/perf:** fixed `PathSuggestion` & `PathSwitcher` nav sync,
+  `FirstPurchaseEducation` asset-type mapping, `HoldingsPage` off-exchange clear + lookup auto-fill +
+  delete/refresh guards, `PropertyVsPortfolio`/`ListingEval` error fallbacks & locale serialization,
+  `StructuredQuiz` skip-after-Back + amount/age validation + late-load guard, `api.js` `inFlight.clear()`
+  on `forgetMe()`, `MarketSwitcher` dismissible toast + switch lock, `DashboardPage` `total_invested`
+  + cash erosion + empty section hide, `RecommendPage` retry + controlled `PortfolioChart`,
+  `PortfolioValueChart` stale-range guard, `LegalPage` `.page` sidebar offset, `BoughtItBridge`
+  market cache key, `AdvisorChat` failed-turn rollback, `IsikTut` top-edge flip + z-index, defined
+  `@keyframes fade-in`/`pulse`, collapsible `ProvinceCard` + `https://` guard + rate/term validation,
+  `StocksPage` localized swing, `tr.json` `%{{ratio}}`, 48px `<summary>` targets, memoized
+  `Intl.NumberFormat`, Vite `charts` chunk split.
+- `./scripts/check.sh` green: `ruff` clean, **1,384 passed / 1 skipped** pytest, `eslint` clean,
+  **259 passed** (26 files) vitest, Vite build clean, 18 Alembic migrations green. Uncommitted.
+- [x] **Static type diagnostics (Pyright/Pylance):** cleared Optional/pandas/SQLAlchemy type issues
+  across `asset_classes.py`, `portfolio_series.py`, `fx_service.py`, `portfolio_history.py`,
+  `holdings_valuation.py`, `backtest.py`, `routers/profile.py`, `routers/holdings.py`,
+  `routers/recommend.py`, `verify_clerk.py`, `database.py`, and test request stubs.
+- [x] **Onboarding & risk-quiz copy tone (TR/EN/DE):** replaced colloquial fear/quiz phrasing
+  (`"Batırmaktan korkuyorum"`, `"Kandırılırım"`, `"Param erir"`, `"I'll mess it up"`,
+  `"übers Ohr gehauen"`, `🤷` → `🧭`) with calm, professional, beginner-friendly phrasing across
+  `frontend/src/locales/{tr,en,de}.json`, `backend/i18n.py`, `backend/markets/{tr,us,de}.py`,
+  `backend/prompts/system_prompt*.txt`, `PathSelectionPage.jsx`, and `PathSwitcher.jsx`.
+- [x] **Mobile (375px) vs desktop button alignment & spacing:** added flex-column `gap: 16` to
+  `ProfilePage.jsx` (clean spacing above Plans button and flush `DeleteAccount` button), fixed 0px
+  text-to-button collisions (`PathSwitcher`, `Glossary`, `PathSuggestion`, `RealEstatePathNotice`,
+  `ExplorePage`), updated `.btn` (`padding: 10px 16px`, `text-decoration: none`) & `textarea.input`
+  padding, fixed 375px `.bottom-nav` & `DashboardPage` `.num-hero` overflow, stacked non-compact
+  `HeaderSelect` labels in the desktop sidebar, added 768–1299px FAB right-edge clearance,
+  standardized `btn-full` / `[Cancel, Primary]` order / 48px touch targets (`PlansPage`,
+  `HoldingsPage`, `BudgetSplit`, `StocksPage`, `FearCheckInPage`, `MarketSwitcher`, `AdvisorChat`,
+  `PanicButton`, `StructuredQuiz`, `WhatIfAssistant`, `FutureScenarios`, `UserAccessPanel`), and
+  made `.page-footer-actions` responsive.
+- `./scripts/check.sh` re-verified green after all edits (`ruff` clean, **1,384 passed / 1 skipped**
+  pytest, `eslint` clean, **259 passed** vitest, Vite build clean, 18 Alembic migrations green).

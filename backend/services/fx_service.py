@@ -16,7 +16,7 @@ from bisect import bisect_right
 import logging
 import math
 from datetime import date
-from typing import Optional
+from typing import Any, Optional, cast
 
 from backend.services import cache as cache_service
 
@@ -62,8 +62,8 @@ def _series(base: str, quote: str) -> Optional[dict]:
             value = float(value)
             if not math.isfinite(value) or value <= 0:
                 continue
-            day = stamp.date() if hasattr(stamp, "date") else stamp
-            series[day.isoformat()] = (1.0 / value) if inverted else value
+            day = cast(Any, stamp).date() if hasattr(stamp, "date") else stamp
+            series[cast(Any, day).isoformat()] = (1.0 / value) if inverted else value
 
         if not series:
             raise RuntimeError(f"empty series for {base}/{quote}")

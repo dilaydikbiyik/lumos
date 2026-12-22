@@ -14,7 +14,7 @@ the holdings list never breaks.
 """
 import logging
 from datetime import date
-from typing import Optional
+from typing import Any, Optional, cast
 
 from backend.services import evds_service, fx_service
 from backend.services.market_data import fetch_price_history
@@ -96,7 +96,7 @@ def _price_on_or_before(series, target: date) -> Optional[float]:
     try:
         import pandas as pd
 
-        eligible = series[pd.DatetimeIndex(series.index).date <= target]
+        eligible = series[cast(Any, pd.DatetimeIndex(series.index)).date <= target]
         if len(eligible) == 0:
             return None
         return float(eligible.iloc[-1])

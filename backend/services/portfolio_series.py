@@ -14,6 +14,8 @@ The honest fix: renormalize the surviving weights to sum to 1.0, and
 REFUSE outright when too much of the portfolio is missing — better an
 explicit "not enough data" than a fabricated number.
 """
+from typing import cast
+
 import pandas as pd
 
 from backend.exceptions import MarketDataError
@@ -48,7 +50,7 @@ def align_weighted_frame(
 
     scale = 1.0 / covered_weight
     norm_weights = {t: w * scale for t, w in covered.items()}
-    return frame[list(norm_weights)], norm_weights
+    return cast(pd.DataFrame, frame[list(norm_weights)]), norm_weights
 
 
 def build_normalized_series(history: dict, weights: dict[str, float]) -> pd.Series:

@@ -71,7 +71,8 @@ def compute_drift(holdings, values: dict[int, float], target_allocations,
     category_by_ticker: dict[str, str] = {}
     for a in target_allocations:
         cat = getattr(a, "category", None) or a["category"]
-        w = getattr(a, "weight", None) if hasattr(a, "weight") else a["weight"]
+        raw_w = getattr(a, "weight", None) if hasattr(a, "weight") else a["weight"]
+        w = float(raw_w or 0.0)
         tkr = (getattr(a, "ticker", None) or (a.get("ticker") if isinstance(a, dict) else None) or "")
         target[cat] = target.get(cat, 0.0) + w
         if tkr:

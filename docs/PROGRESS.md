@@ -1,53 +1,31 @@
-# Lumos — progress (handoff)
+# Lumos: progress (handoff)
 
-Updated: 2026-12-04. Overwritten each session; history is in `todo.md` → "Session log".
+Updated: 2026-12-22. Overwritten each session; history is in `todo.md` -> "Session log".
 
 ## Current state
 
-- CI run `47227316494` (`14d6bc1`) is **green** across Backend, Docker (non-root boot smoke), and
-  Frontend. Live Render API (`lumos-api-yowm.onrender.com/health`) returns **HTTP 200**: `status: ok`,
-  `db: ok` (`postgresql`), `ai: ok`, `tcmb_evds: true`, `fred: true`, `has_admin: true`,
-  `durable_cache: true`, `push: false` (awaiting `VAPID_*` keys in Render).
-- **Latest local commits (ahead of `origin/main`, ready to push):**
-  - `a26a9a7` — `@clerk/localizations` lazy per-language Clerk UI translations (`tr-TR`, `de-DE`,
-    `en-US`) via `clerkLocale.js` + `LocalizedClerkProvider.jsx` + `main.jsx` (`ui-audit` 1.6),
-    with unit tests.
-  - Post-login UX flow & screen-placement refactor ("1 tab = 1 question"):
-    - Distraction-free 3-step onboarding tunnel: `AppNav` hidden on `/path`, `/fear-check-in`, and
-      first-time `/profile` quiz until `risk_score != null` (plus `lumos:profile-saved` reveal event);
-      `FeedbackButton` hidden on `/path` and `/fear-check-in`.
-    - Replaced speech-bubble `chat` nav icon with a person `profile` icon in `navItems.js` + `AppNav.jsx`.
-    - `ProfilePage.jsx`: path-aware post-quiz primary CTA (`real_estate` → `/explore`, others →
-      `/recommend`), synced `PathSwitcher`, plus `BeginnerGuide` and collapsible `Glossary`.
-    - `DashboardPage.jsx` vs `RecommendPage.jsx`: removed duplicate `PortfolioChart`, `DriftCard`,
-      `BudgetSplit`, `GoalPlanner`, and `ProgressiveDetails` from Home; alternated `DailyTip` /
-      `HeadlineEducation` by day; moved `BudgetSplit` to Plan overview and `GoalPlanner` to Plan's
-      "Test it" layer; cleaned 3 dead dashboard keys across `en.json`/`tr.json`/`de.json`.
-    - `StocksPage.jsx`: added 48px `← Back` button (`navigate(-1)` or `/recommend` fallback).
-- **Full verification gate (`./scripts/check.sh`) passed:** `ruff` clean, **1,365 passed / 1 skipped**
-  pytest, `eslint` clean, **248 passed** (25 test files) vitest, Vite build clean, all **18 Alembic
-  migrations** green on empty DB.
+- Local `main` is **5 commits ahead of `origin/main`** (clean working tree, not yet pushed):
+  1. `fix(backend): harden portfolio calculations, market data, and static typing` (rolling-window target weights, Eurostat `YYYY-Qn`, `GBp`/`GBX` scaling, `rent_vs_buy`/`property_vs_portfolio` parity, `what_if` crash fix, tier-aware `ai_service`, Pyright/Pyrefly cleanup).
+  2. `fix(security): harden auth, quotas, error reporting, webhooks, and CI checks` (multi-origin CORS + Clerk `iss`/`azp`, single-unit `/recommend` quota, 24K chat cap, chunked 413, anonymous PII-scrubbed `/client-errors` at 5/min IP limit, billing/RSS/Web Push hardening, Alembic `cache_entries` guard, CI `pyright`).
+  3. `refactor(design): standardize SVG Icon system and polish frontend copy` (zero-dependency `Icon.jsx` with 36 SVG icons + `CountryBadge`, all UI/locale pictorial emojis removed, TR/EN/DE editorial polish).
+  4. `fix(frontend): align responsive layout, state guards, chart chunks, and no-emoji tests` (375px vs desktop alignment/spacing, `parseAmount` fraction fix, `charts` Vite chunk, `noEmoji.test.js`).
+  5. `docs(editorial): polish backend copy, AI prompts, README, and add global master plan` (zero-emoji/em-dash cleanup across `i18n.py`, `markets/`, `content/`, `prompts/`, `README.md`; added `docs/LUMOS_GLOBAL_MASTER_PLAN.md`).
+- **Full verification gate (`./scripts/check.sh`) passed:** `git diff --check` clean, `ruff` clean, **1,390 passed / 1 skipped** pytest, `eslint` clean (0 warnings), **263 passed** (27 files) vitest, Vite build clean, **18 Alembic migrations** green on empty DB.
 
 ## Next step
 
-1. Push `main` (`git push`) when ready to deploy the latest commits.
-2. Live signed-in mobile walkthrough at 375px across `/`, `/path`, `/fear-check-in`, `/profile`,
-   `/dashboard`, `/recommend`, `/explore`, `/holdings`, `/stocks`, `/plans` (checking TR/EN/DE +
-   TR/US/DE switches and browser console for zero CSP violations).
-3. Flip `Content-Security-Policy-Report-Only` → `Content-Security-Policy` in `frontend/vercel.json`
-   once verified clean on the live domain.
-4. Run `cd frontend && npm run build && npx cap sync` before native iOS/Android testing.
+1. Push `main` when ready to deploy and confirm GitHub Actions CI (`pyright` + full suite) passes.
+2. Live signed-in mobile walkthrough at 375px across TR/EN/DE + TR/US/DE switches and console CSP check.
+3. Flip `Content-Security-Policy-Report-Only` -> `Content-Security-Policy` in `frontend/vercel.json` once verified clean on the custom/production domain.
+4. Begin Phase 2/3 from `docs/LUMOS_GLOBAL_MASTER_PLAN.md`: AI infrastructure hardening (`ai_service.py` client pooling, provider/key cooldown, global deadline, SSE) and `Liabilities`/Net Worth + Progressive Disclosure (`experience_level`).
 
 ## Open decisions (owner)
 
-- Legal review (`docs/legal-review-brief.md` q11): `disclaimerModal.doesBody`, `fx.highMsg`,
-  `plans.sameAdvice`, and `index.html` meta wording (`ui-audit` 1.18).
+- Legal review (`docs/legal-review-brief.md` q11 + US SEC / UK FCA / EU MiFID II boundaries for global analytical tiers).
 - Confirm Clerk uses email **code** (OTP) rather than magic links for native store builds (`ui-audit` 1.8).
-- Confirm whether Lemon Squeezy web checkout displays local currency for TR/DE readers.
-- Whether the first store release ships free.
+- Confirm native push (APNs/FCM) scope for store v1 vs. deferring to Phase 4.
+- Commercial market-data provider selection to replace `yfinance` before paid global launch.
 
 ## Owner-only steps
 
-`todo.md` → "SENİN LİSTEN": custom domain, Clerk production instance + `capacitor://localhost` origin,
-Apple Developer + Xcode (`npx cap add ios`), Google Play Console, Render env (`VAPID_*`, `CRON_SECRET`,
-`SENTRY_DSN`, billing keys), cron-job.org market sweep, enforce CSP in `vercel.json`.
+`todo.md` -> "SENİN LİSTEN": custom domain, Clerk production instance + `capacitor://localhost` origin, Apple Developer + Xcode (`npx cap add ios`), Google Play Console, Render env (`VAPID_*`, `CRON_SECRET`, `SENTRY_DSN`, billing keys, `ALLOWED_ORIGINS`), cron-job.org market sweep, enforce CSP in `vercel.json`.

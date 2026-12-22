@@ -274,7 +274,7 @@ async def market_sweep(
         compose = drop_message if move < 0 else rise_message
         sent = await push_service.send_to_user(
             db, uid,
-            localize=lambda lang, _c=compose, _lt=user.loss_tolerance: (
+            localize=lambda lang, _c=compose, _lt=user.loss_tolerance or "medium": (
                 t("push.move_title", lang), _c(_lt, lang=lang)
             ),
             url="/holdings",

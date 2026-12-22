@@ -76,7 +76,7 @@ async def committed_property(db, user) -> float:
     prop_holdings = [h for h in holdings if h.asset_type in REAL_ESTATE_TYPES]
     if not prop_holdings:
         return 0.0
-    target_ccy = get_market_pack(getattr(user, "market", None)).currency
+    target_ccy = get_market_pack(getattr(user, "market", None) or "TR").currency
 
     def _sum_converted() -> float:
         total = 0.0
@@ -143,7 +143,7 @@ def plan_targets(portfolio, plan, market: str | None = None, holdings=None) -> l
     holds_property = any(h.asset_type in ("real_estate", "land") or ticker(h) in reit_tickers
                          for h in holdings)
 
-    parts = [(plan["market_amount"], None)]
+    parts: list[tuple[float, Optional[str]]] = [(plan["market_amount"], None)]
     if plan["reserve"] > 0 and holds_reserve:
         parts.append((plan["reserve"], "cash"))
     if plan["property_amount"] > 0 and holds_property:

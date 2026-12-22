@@ -21,7 +21,7 @@ past so the second read is local again.
 
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import diskcache
 
@@ -39,7 +39,7 @@ TTL_SECONDS = 60 * 60 * 24  # 24 hours
 _MISS = object()
 
 
-def get(key: str):
+def get(key: str) -> Any:
     local = _cache.get(key, default=_MISS)
     if local is not _MISS:
         return local

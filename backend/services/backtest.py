@@ -6,6 +6,7 @@ worst-case framing (max drawdown, longest stagnation) so beginners see
 the character of what they are buying, not just the happy line.
 """
 import logging
+from typing import cast
 
 import pandas as pd
 
@@ -104,7 +105,7 @@ def run_backtest(weights: dict[str, float], budget: float, period: str = "5y",
     for ticker in weights:
         if ticker not in frame:
             continue
-        s = frame[ticker]
+        s = cast(pd.Series, frame[ticker])
         per_asset[ticker] = {
             **_max_drawdown(s),
             "longest_stagnation_months": _longest_stagnation_months(s),

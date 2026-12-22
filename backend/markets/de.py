@@ -241,22 +241,22 @@ DE = MarketPack(
             "Aktien und ETFs kaufst du über einen Broker oder eine Depotbank. "
             "Die Eröffnung läuft meist vollständig online mit Video-Ident. "
             "Wichtig: Als Privatanleger in der EU kannst du keine US-domizilierten "
-            "ETFs kaufen — es fehlt das gesetzlich vorgeschriebene "
-            "Basisinformationsblatt (PRIIPs). Achte auf 'UCITS' im Namen."
+            "ETFs kaufen, da das gesetzlich vorgeschriebene "
+            "Basisinformationsblatt (PRIIPs) fehlt. Achte auf 'UCITS' im Namen."
         ),
         "en": (
             "You buy stocks and ETFs through a broker or a custodian bank; most "
             "accounts open fully online with video identification. Important: as "
-            "an EU retail investor you cannot buy US-domiciled ETFs — they lack "
-            "the legally required Key Information Document (PRIIPs). Look for "
+            "an EU retail investor you cannot buy US-domiciled ETFs, because they "
+            "lack the legally required Key Information Document (PRIIPs). Look for "
             "'UCITS' in the fund's name."
         ),
         "tr": (
             "Hisse ve ETF'leri bir aracı kurum ya da saklama bankası üzerinden "
             "alırsın; hesap açılışı çoğunlukla video kimlik doğrulamasıyla "
             "tamamen çevrimiçi yapılır. Önemli: AB'de bireysel yatırımcı olarak "
-            "ABD merkezli ETF'leri alamazsın — yasal olarak zorunlu olan temel "
-            "bilgilendirme belgesi (PRIIPs) bulunmuyor. Fon adında 'UCITS' ara."
+            "ABD merkezli ETF'leri alamazsın, çünkü yasal olarak zorunlu olan "
+            "temel bilgilendirme belgesi (PRIIPs) bulunmuyor. Fon adında 'UCITS' ara."
         ),
     },
     tax_note={
@@ -266,7 +266,7 @@ DE = MarketPack(
             "Ein Sparer-Pauschbetrag stellt einen Teil der Erträge frei, und für "
             "Fonds gilt eine Teilfreistellung. Beim Immobilienkauf fällt "
             "Grunderwerbsteuer an, deren Satz je Bundesland unterschiedlich ist. "
-            "Regeln ändern sich — kläre deine Situation mit einer Steuerberaterin "
+            "Regeln ändern sich. Kläre deine Situation mit einer Steuerberaterin "
             "oder einem Steuerberater."
         ),
         "en": (
@@ -275,37 +275,37 @@ DE = MarketPack(
             "tax. An annual saver's allowance exempts part of the income, and "
             "funds receive a partial exemption. Buying property triggers a real "
             "estate transfer tax whose rate differs by federal state. Rules "
-            "change — confirm your situation with a tax adviser."
+            "change. Confirm your situation with a tax adviser."
         ),
         "tr": (
             "Genel bilgi: yatırım gelirleri sabit oranlı bir sermaye kazancı "
             "vergisine, dayanışma katkısına ve varsa kilise vergisine tabidir. "
             "Yıllık bir istisna tutarı gelirin bir kısmını vergi dışı bırakır; "
             "fonlarda kısmi istisna uygulanır. Gayrimenkul alımında eyaletten "
-            "eyalete değişen bir devir vergisi doğar. Kurallar değişir — kendi "
+            "eyalete değişen bir devir vergisi doğar. Kurallar değişir. Kendi "
             "durumun için bir mali müşavire danış."
         ),
     },
     fear_options={
         "losing_money": {
-            "de": "Ich habe Angst, Geld zu verlieren",
-            "en": "I'm afraid of losing money",
-            "tr": "Para kaybetmekten korkuyorum",
+            "de": "Verlust an Kaufkraft",
+            "en": "Losing purchasing power",
+            "tr": "Satın alma gücünün azalması",
         },
         "being_scammed": {
-            "de": "Ich habe Angst, betrogen zu werden",
-            "en": "I'm afraid of being scammed",
-            "tr": "Kandırılmaktan korkuyorum",
+            "de": "Unseriöse Anbieter oder Empfehlungen",
+            "en": "Unreliable platforms or advice",
+            "tr": "Güvenilir olmayan yönlendirmeler",
         },
         "not_understanding": {
-            "de": "Ich verstehe davon nichts",
-            "en": "I don't understand any of this",
-            "tr": "Hiçbir şey anlamıyorum",
+            "de": "Fehlende Vertrautheit mit Finanzbegriffen",
+            "en": "Unfamiliarity with financial terms",
+            "tr": "Finansal kavramlara yabancılık",
         },
         "messing_up": {
-            "de": "Ich habe Angst, etwas falsch zu machen",
-            "en": "I'm afraid I'll mess it up",
-            "tr": "Batırmaktan korkuyorum",
+            "de": "Kapitalverlust durch eine Fehlentscheidung",
+            "en": "Capital loss from a wrong decision",
+            "tr": "Yanlış kararla sermaye kaybı",
         },
     },
 )
