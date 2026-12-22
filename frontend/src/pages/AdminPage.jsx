@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Icon from '../components/Icon'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import api, { getMe } from '../utils/api'
@@ -161,7 +162,7 @@ export default function AdminPage() {
 
             {visible.length === 0 && (
               <div className="card" style={{ textAlign: 'center', padding: 28 }}>
-                <div style={{ fontSize: 26, marginBottom: 8 }}>📭</div>
+                <div style={{ marginBottom: 8 }}><Icon name="inbox" size={24} color="var(--text-dim)" /></div>
                 <p style={{ fontSize: 14 }}>{t('admin.noFeedback')}</p>
               </div>
             )}

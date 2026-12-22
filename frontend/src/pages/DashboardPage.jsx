@@ -30,14 +30,16 @@ export default function DashboardPage() {
 
   // Holdings summary — for the dashboard card
   const [holdingsSummary, setHoldingsSummary] = useState(null)
+  const [building, setBuilding] = useState(false)
 
   const loadSummary = useCallback(async () => {
     try {
       setAuthToken(await getToken())
       const res = await api.get('/holdings/summary')
-      setHoldingsSummary(res.data)
+      return res.data
     } catch {
       // summary is not critical
+      return null
     }
   }, [getToken])
 
@@ -50,27 +52,34 @@ export default function DashboardPage() {
   // on screen meanwhile, and the prose is cached server-side for the day).
   // Without one, nothing is built unasked: the "build" card stays.
   const hadSavedPortfolio = useRef(Boolean(portfolio))
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
+    let cancelled = false
     loadProfile().then(p => {
-      if (p && (hadSavedPortfolio.current || Boolean(portfolio))) {
+      if (!cancelled && p && (hadSavedPortfolio.current || Boolean(portfolio))) {
         recommend(p.risk_score, p.answers?.budget || 100_000)
       }
     })
-    loadSummary()
+    loadSummary().then(data => {
+      if (!cancelled && data) setHoldingsSummary(data)
+    })
+    return () => { cancelled = true }
   // Re-runs on mount and whenever market or language changes so figures and
   // prose never stay pinned to the previous market/language.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadProfile, loadSummary, market, i18n.language])
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   async function handleRerun() {
-    if (profile) {
-      await recommend(profile.risk_score, profile.answers?.budget || 100_000)
+    if (profile && !building) {
+      setBuilding(true)
+      try {
+        await recommend(profile.risk_score, profile.answers?.budget || 100_000)
+      } finally {
+        setBuilding(false)
+      }
     }
   }
 
-  if (isLoading) return (
+  if (isLoading && !building && !profile) return (
     <div className="page" role="status" style={{ alignItems: 'center', justifyContent: 'center' }}>
       <div className="light-loader" style={{ width: 20, height: 20 }} />
       <p style={{ marginTop: 16, fontSize: 13, color: 'var(--text-muted)' }}>{t('common.loading')}</p>
@@ -107,8 +116,10 @@ export default function DashboardPage() {
             {error && (
               <p role="alert" style={{ fontSize: 13, color: 'var(--red)', marginBottom: 14 }}>{error}</p>
             )}
-            <button type="button" className="btn btn-primary" onClick={handleRerun}>
-              {t('dashboard.buildPortfolio')}
+            <button type="button" className="btn btn-primary btn-full" onClick={handleRerun} disabled={building}>
+              {building
+                ? <span className="spinner" style={{ width: 18, height: 18 }} />
+                : t('dashboard.buildPortfolio')}
             </button>
           </div>
         )}
@@ -134,34 +145,36 @@ export default function DashboardPage() {
               {t('dashboard.wealthSummary')}
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div className="num-label">{t('holdings.totalValue')}</div>
-                <div className="num-hero" style={{ color: 'var(--firefly)' }}>
+                <div className="num-hero" style={{ color: 'var(--firefly)', fontSize: 'clamp(1.35rem, 6vw, 2rem)' }}>
                   {fmt(holdingsSummary.total_current_value)} <span style={{ fontSize: 13, fontWeight: 500 }}>{unit}</span>
                 </div>
-                {holdingsSummary.total_purchase_amount > 0 && (
+                {holdingsSummary.total_invested > 0 && (
                   <div style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 3 }}>
-                    {t('holdings.purchase')}: {money(holdingsSummary.total_purchase_amount)}
+                    {t('holdings.purchase')}: {money(holdingsSummary.total_invested)}
                   </div>
                 )}
               </div>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <div className="num-label">{t('holdings.remainingBudget')}</div>
                 <div className="num-hero" style={{
                   color: holdingsSummary.remaining_budget > 0 ? 'var(--green)' : 'var(--text-muted)',
+                  fontSize: 'clamp(1.35rem, 6vw, 2rem)',
                 }}>
                   {holdingsSummary.remaining_budget != null
                     ? <>{fmt(holdingsSummary.remaining_budget)} <span style={{ fontSize: 13, fontWeight: 500 }}>{unit}</span></>
                     : '—'
                   }
                 </div>
-                {holdingsSummary.cash_erosion?.erosion_amount > 0 && holdingsSummary.remaining_budget > 0 && (
-                  <div style={{ fontSize: 'var(--t-micro)', color: 'var(--amber)', marginTop: 3 }}>
-                    ↓ {t('dashboard.erodingPerMonth', { amount: money(holdingsSummary.cash_erosion.erosion_amount) })}
-                  </div>
-                )}
               </div>
             </div>
+
+            {holdingsSummary.cash_erosion?.erosion_amount > 0 && (
+              <div style={{ fontSize: 'var(--t-micro)', color: 'var(--amber)', marginTop: 8 }}>
+                ↓ {t('dashboard.erodingPerMonth', { amount: money(holdingsSummary.cash_erosion.erosion_amount) })}
+              </div>
+            )}
 
             {/* Monthly plan tracker — for users whose quiz answer was "regularly, every month" */}
             {holdingsSummary.monthly_contribution > 0 && (
@@ -247,12 +260,14 @@ export default function DashboardPage() {
         {/* Each card hides itself when it has nothing to say, so this band
             can be empty — which is why its header lives with the cards
             rather than above the whole region. */}
-        <Section title={t('section.yourNextMove')}
-                 subtitle={t('section.yourNextMoveSub')}>
-          <PathSuggestion />
-          <PathInvitation />
-          <BehaviorMirror />
-        </Section>
+        <div className="section-optional">
+          <Section title={t('section.yourNextMove')}
+                   subtitle={t('section.yourNextMoveSub')}>
+            <PathSuggestion />
+            <PathInvitation />
+            <BehaviorMirror />
+          </Section>
+        </div>
 
         {/* ── Risk profile / plan shortcut ── */}
         {!profile ? (

@@ -62,11 +62,13 @@ export default function DeleteAccount({ compact = false }) {
     }
   }
 
+  const showPanel = open || Boolean(notices)
+
   return (
-    <div style={compact && !open
-      ? { marginTop: '2rem', textAlign: 'center' }
+    <div style={!showPanel
+      ? { textAlign: compact ? 'center' : undefined }
       : {
-        marginTop: '2.5rem', padding: '1rem',
+        padding: '1rem',
         border: '1px solid var(--border)', borderRadius: 12,
       }}>
       {notices ? (
@@ -96,27 +98,29 @@ export default function DeleteAccount({ compact = false }) {
               fontSize: 12, color: 'var(--text-dim)', cursor: 'pointer',
               textDecoration: 'underline', textUnderlineOffset: 3,
             }
-            : { color: 'var(--red)' }}
+            : { color: 'var(--red)', borderColor: 'rgba(245,81,95,0.35)' }}
           onClick={() => setOpen(true)}
         >
           {t('account.deleteTitle')}
         </button>
       ) : (
         <>
-          <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem', color: 'var(--red)' }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: '1rem', color: 'var(--red)' }}>
             {t('account.deleteTitle')}
           </h3>
-          <p style={{ fontSize: 13, lineHeight: 1.65, marginTop: 0 }}>
+          <p style={{ fontSize: 13, lineHeight: 1.65, margin: '0 0 8px' }}>
             {t('account.deleteBody')}
           </p>
-          <p style={{ fontSize: 12.5, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 12.5, lineHeight: 1.6, margin: '0 0 4px' }}>
             {t('account.deleteSubscriptions')}
           </p>
-          <p style={{ fontSize: 12 }}>
-            <Link to="/privacy">{t('legal.privacy.title')}</Link>
+          <p style={{ fontSize: 12, margin: 0 }}>
+            <Link to="/privacy" style={{
+              display: 'inline-flex', alignItems: 'center', minHeight: 'var(--touch-target)',
+            }}>{t('legal.privacy.title')}</Link>
           </p>
 
-          <label style={{ display: 'block', fontSize: 13, marginTop: '0.75rem' }}>
+          <label style={{ display: 'block', fontSize: 13, marginTop: 8 }}>
             {t('account.confirmPrompt', { word: phrase })}
             <input
               className="input"
@@ -130,10 +134,10 @@ export default function DeleteAccount({ compact = false }) {
           </label>
 
           {error && (
-            <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
+            <p role="alert" style={{ color: 'var(--red)', fontSize: 13, marginTop: 8 }}>{error}</p>
           )}
 
-          <div style={{ display: 'flex', gap: 8, marginTop: '0.9rem' }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
             <button
               type="button"
               className="btn btn-ghost"
@@ -152,6 +156,8 @@ export default function DeleteAccount({ compact = false }) {
               style={{
                 flex: 1,
                 background: 'var(--red)',
+                color: '#fff',
+                boxShadow: 'none',
                 borderColor: 'var(--red)',
                 opacity: armed && !busy ? 1 : 0.45,
                 cursor: armed && !busy ? 'pointer' : 'not-allowed',

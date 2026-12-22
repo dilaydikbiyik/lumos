@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import FireflyMark from '../components/FireflyMark'
 import AppHeader from '../components/AppHeader'
+import Icon from '../components/Icon'
 import { useNavigate } from 'react-router-dom'
 import api from '../utils/api'
 import { useTranslation } from 'react-i18next'
 import { withRetry } from '../utils/retry'
 
 const FEARS = [
-  { id: 'param_eriyor', icon: '💧', color: 'rgba(91,142,240,0.14)',  border: 'rgba(91,142,240,0.4)'  },
-  { id: 'kandirilirim', icon: '🎭', color: 'rgba(245,81,95,0.12)',   border: 'rgba(245,81,95,0.35)'  },
-  { id: 'anlamiyorum',  icon: '🌫️', color: 'rgba(124,111,247,0.12)', border: 'rgba(124,111,247,0.38)' },
-  { id: 'batiririm',    icon: '📉', color: 'rgba(245,165,36,0.12)',  border: 'rgba(245,165,36,0.4)'  },
+  { id: 'param_eriyor', icon: 'droplet',   accent: '#5B8EF0', color: 'rgba(91,142,240,0.14)',  border: 'rgba(91,142,240,0.4)'  },
+  { id: 'kandirilirim', icon: 'shield',    accent: '#F5515F', color: 'rgba(245,81,95,0.12)',   border: 'rgba(245,81,95,0.35)'  },
+  { id: 'anlamiyorum',  icon: 'book',      accent: '#7C6FF7', color: 'rgba(124,111,247,0.12)', border: 'rgba(124,111,247,0.38)' },
+  { id: 'batiririm',    icon: 'trendDown', accent: '#F5A524', color: 'rgba(245,165,36,0.12)',  border: 'rgba(245,165,36,0.4)'  },
 ]
 
 // Local copy of reassurance messages — matches backend exactly so we can show
@@ -60,7 +61,7 @@ export default function FearCheckInPage() {
             </div>
           </div>
 
-          <div className="card" style={{ textAlign: 'left', maxWidth: 400 }}>
+          <div className="card" style={{ textAlign: 'left', maxWidth: 400, width: '100%' }}>
             <p style={{ fontSize: 15, lineHeight: 1.75, color: 'var(--text)' }}>
               {t('fear.reassurance.' + selectedFear)}
             </p>
@@ -69,7 +70,7 @@ export default function FearCheckInPage() {
           <button
             type="button"
             className="btn btn-primary btn-full"
-            style={{ maxWidth: 340 }}
+            style={{ maxWidth: 400 }}
             onClick={() => navigate('/profile')}
           >
             {t('fear.continue')}
@@ -84,7 +85,7 @@ export default function FearCheckInPage() {
     <div className="page">
       <AppHeader />
 
-      <div className="page-content" style={{ maxWidth: 480, margin: '0 auto' }}>
+      <div className="page-content" style={{ maxWidth: 560, margin: '0 auto' }}>
         {/* Header */}
         <div style={{ marginBottom: 28 }}>
           <p style={{
@@ -131,14 +132,16 @@ export default function FearCheckInPage() {
                   transform: isHovered && !saving ? 'scale(1.01)' : 'scale(1)',
                 }}
               >
-                <span style={{
-                  fontSize: 26,
-                  flexShrink: 0,
-                  marginTop: 1,
+                <span aria-hidden="true" style={{
+                  width: 38, height: 38, borderRadius: 10,
+                  background: f.color,
+                  border: `1px solid ${f.border}`,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  flexShrink: 0, marginTop: 1,
                   transition: 'transform 0.2s',
-                  transform: isHovered ? 'scale(1.1)' : 'scale(1)',
+                  transform: isHovered ? 'scale(1.06)' : 'scale(1)',
                 }}>
-                  {f.icon}
+                  <Icon name={f.icon} size={18} color={f.accent} />
                 </span>
 
                 <div style={{ flex: 1 }}>

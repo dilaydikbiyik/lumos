@@ -8,9 +8,11 @@ import { percent } from '../utils/format'
 
 
 
-export default function PortfolioChart({ allocations = [], onSliceClick }) {
+export default function PortfolioChart({ allocations = [], selectedTicker, onSliceClick }) {
   const { t } = useTranslation()
-  const [active, setActive] = useState(null)
+  const [internalActive, setInternalActive] = useState(null)
+  const isControlled = selectedTicker !== undefined
+  const active = isControlled ? selectedTicker : internalActive
 
   const selectedIndex = allocations.findIndex(a => a.ticker === active)
   const selectedAllocation = selectedIndex >= 0 ? allocations[selectedIndex] : null
@@ -45,8 +47,9 @@ export default function PortfolioChart({ allocations = [], onSliceClick }) {
 
   function handleClick(entry) {
     const ticker = entry.ticker
-    setActive(ticker === active ? null : ticker)
-    onSliceClick?.(ticker === active ? null : ticker)
+    const next = ticker === active ? null : ticker
+    if (!isControlled) setInternalActive(next)
+    onSliceClick?.(next)
   }
 
 
@@ -114,7 +117,7 @@ export default function PortfolioChart({ allocations = [], onSliceClick }) {
       {/* Quick glance card — appears right under the chart, in the slice colour */}
       {selectedAllocation && (
         <AssetCard allocation={selectedAllocation} index={selectedIndex}
-                   color={colors[selectedIndex]} onClose={() => { setActive(null); onSliceClick?.(null) }} />
+                   color={colors[selectedIndex]} onClose={() => { if (!isControlled) setInternalActive(null); onSliceClick?.(null) }} />
       )}
 
     </div>

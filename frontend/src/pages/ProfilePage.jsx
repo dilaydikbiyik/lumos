@@ -86,11 +86,11 @@ export default function ProfilePage() {
     <div className="page">
       <AppHeader />
 
-      <div className="page-content">
+      <div className="page-content" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {!showResult ? (
           <>
             {/* Header — jargon-free copy */}
-            <div style={{ marginBottom: 16 }}>
+            <div>
               <p style={{
                 fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase',
                 color: 'var(--firefly)', fontWeight: 700, marginBottom: 8,
@@ -116,7 +116,6 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   className="btn btn-ghost btn-full"
-                  style={{ marginTop: 10 }}
                   onClick={() => setChatMode(false)}
                 >
                   {t('quiz.backToQuiz')}
@@ -124,6 +123,7 @@ export default function ProfilePage() {
               </>
             ) : (
               <StructuredQuiz
+                onStart={() => { quizStartedRef.current = true }}
                 onComplete={(result) => {
                   // The endpoint already returned the computed profile, so
                   // there is nothing to extract and nothing to re-save.
@@ -141,7 +141,6 @@ export default function ProfilePage() {
               <button
                 type="button"
                 className="btn btn-ghost btn-full"
-                style={{ marginTop: 10 }}
                 onClick={() => setRetaking(false)}
               >
                 {t('common.back')}
@@ -308,7 +307,7 @@ export default function ProfilePage() {
             created, not only for a completed one. */}
         {/* Plans sit with the account, not in the main navigation: they
             change the AI advisor only, never the advice. */}
-        <button type="button" className="btn btn-ghost"
+        <button type="button" className="btn btn-ghost btn-full"
                 onClick={() => navigate('/plans')}>
           {t('plans.title')}
         </button>

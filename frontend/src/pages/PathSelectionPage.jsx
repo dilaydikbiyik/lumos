@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import AppHeader from '../components/AppHeader'
+import Icon from '../components/Icon'
 import { useNavigate } from 'react-router-dom'
 import api from '../utils/api'
 import { useTranslation } from 'react-i18next'
 import { withRetry } from '../utils/retry'
 
 const PATHS = [
-  { id: 'stocks',      icon: '🏦', color: 'rgba(91,142,240,0.15)',  border: 'rgba(91,142,240,0.35)' },
-  { id: 'real_estate', icon: '🏘️', color: 'rgba(61,214,140,0.12)',  border: 'rgba(61,214,140,0.32)' },
-  { id: 'hybrid',      icon: '⚖️', color: 'rgba(245,165,36,0.12)',  border: 'rgba(245,165,36,0.4)'  },
-  { id: 'undecided',   icon: '🤷', color: 'rgba(124,111,247,0.12)', border: 'rgba(124,111,247,0.32)' },
+  { id: 'stocks',      icon: 'trendUp', accent: '#5B8EF0', color: 'rgba(91,142,240,0.15)',  border: 'rgba(91,142,240,0.35)' },
+  { id: 'real_estate', icon: 'home',    accent: '#3DD68C', color: 'rgba(61,214,140,0.12)',  border: 'rgba(61,214,140,0.32)' },
+  { id: 'hybrid',      icon: 'scale',   accent: '#F5A524', color: 'rgba(245,165,36,0.12)',  border: 'rgba(245,165,36,0.4)'  },
+  { id: 'undecided',   icon: 'compass', accent: '#7C6FF7', color: 'rgba(124,111,247,0.12)', border: 'rgba(124,111,247,0.32)' },
 ]
 
 export default function PathSelectionPage() {
@@ -84,15 +85,17 @@ export default function PathSelectionPage() {
                   overflow: 'hidden',
                 }}
               >
-                {/* Icon — grows slightly on hover */}
-                <span style={{
-                  fontSize: 32,
+                {/* Icon badge */}
+                <span aria-hidden="true" style={{
+                  width: 40, height: 40, borderRadius: 10,
+                  background: p.color,
+                  border: `1px solid ${p.border}`,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0,
                   transition: 'transform 0.2s ease',
-                  transform: isHovered ? 'scale(1.12)' : 'scale(1)',
-                  filter: isHovered ? 'drop-shadow(0 0 6px rgba(245,165,36,0.4))' : 'none',
+                  transform: isHovered ? 'scale(1.06)' : 'scale(1)',
                 }}>
-                  {p.icon}
+                  <Icon name={p.icon} size={20} color={p.accent} />
                 </span>
 
                 <div style={{ flex: 1 }}>

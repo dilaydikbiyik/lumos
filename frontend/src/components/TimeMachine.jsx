@@ -88,7 +88,7 @@ export default function TimeMachine({ allocations, budget }) {
               <div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('timeMachine.worstMoment')}</div>
                 <div className="num" style={{ fontSize: 20, fontWeight: 700, color: 'var(--red)' }}>
-                  {money(result.worst_value)} ({percent(result.max_drawdown_pct, { decimals: 1 })})
+                  {money(result.drawdown_trough_value ?? result.worst_value)} ({percent(result.max_drawdown_pct, { decimals: 1 })})
                 </div>
               </div>
             </div>
@@ -114,7 +114,7 @@ export default function TimeMachine({ allocations, budget }) {
             <p style={{ fontSize: 13, marginTop: 10, lineHeight: 1.6 }}>
               {result.max_drawdown_pct <= -15
                 ? t('timeMachine.roughRide', {
-                    lost: money(result.start_value - result.worst_value),
+                    lost: money(result.drawdown_loss_amount ?? Math.max(result.start_value - result.worst_value, 0)),
                     outcome: result.total_return_pct >= 0
                       ? t('timeMachine.inProfit') : t('timeMachine.recovering'),
                   })

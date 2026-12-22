@@ -29,9 +29,9 @@ import useMarket from '../hooks/useMarket'
    never recommends; it belongs here anyway, since the question a reader
    arrives with is usually why their friend's coin is not on the list. */
 const REFERENCE_FACTS = [
-  { endpoint: '/planning/fund-facts', icon: '🏛️', titleKey: 'fundFacts.title', subtitleKey: 'fundFacts.subtitle' },
-  { endpoint: '/planning/gold-facts', icon: '🪙', titleKey: 'goldFacts.title', subtitleKey: 'goldFacts.subtitle' },
-  { endpoint: '/planning/crypto-facts', icon: '₿', titleKey: 'cryptoFacts.title', subtitleKey: 'cryptoFacts.subtitle' },
+  { endpoint: '/planning/fund-facts', icon: 'landmark', titleKey: 'fundFacts.title', subtitleKey: 'fundFacts.subtitle' },
+  { endpoint: '/planning/gold-facts', icon: 'coins', titleKey: 'goldFacts.title', subtitleKey: 'goldFacts.subtitle' },
+  { endpoint: '/planning/crypto-facts', icon: 'activity', titleKey: 'cryptoFacts.title', subtitleKey: 'cryptoFacts.subtitle' },
 ]
 
 /** One stage of the portfolio journey. Collapsed by default so the page opens
@@ -97,28 +97,33 @@ export default function RecommendPage() {
   // nothing is cached: the page shows an error with "Try again" instead of
   // rendering nothing (ui-audit 4.3).
   const [loadFailed, setLoadFailed] = useState(false)
+  const [retrying, setRetrying] = useState(false)
 
   function load() {
     if (!pathChecked || (realEstateOnly && !overrode)) return undefined
-    if (profileState?.risk_score && profileState?.answers?.budget) {
-      recommend(profileState.risk_score, profileState.answers.budget)
+    if (profileState?.risk_score != null) {
+      recommend(profileState.risk_score, profileState.answers?.budget || 100_000)
       return undefined
     }
     // Opened directly (bottom nav, deep link, refresh): no router state —
     // fall back to the saved server profile before bouncing to the quiz.
     let cancelled = false
     ;(async () => {
-      const saved = await loadProfile()
-      if (cancelled) return
-      if (saved?.risk_score != null && saved?.answers?.budget) {
-        recommend(saved.risk_score, saved.answers.budget)
-      } else if (saved === null && !portfolio) {
-        // The server DEFINITIVELY has no profile and nothing is cached —
-        // only then send the user to the quiz. A transient error (undefined)
-        // must never throw someone with a cached portfolio back to step one.
-        navigate('/profile')
-      } else if (saved === undefined && !portfolio) {
-        setLoadFailed(true)
+      try {
+        const saved = await loadProfile()
+        if (cancelled) return
+        if (saved?.risk_score != null) {
+          await recommend(saved.risk_score, saved.answers?.budget || 100_000)
+        } else if (saved === null && !portfolio) {
+          // The server DEFINITIVELY has no profile and nothing is cached —
+          // only then send the user to the quiz. A transient error (undefined)
+          // must never throw someone with a cached portfolio back to step one.
+          navigate('/profile')
+        } else if (!portfolio) {
+          setLoadFailed(true)
+        }
+      } finally {
+        if (!cancelled) setRetrying(false)
       }
     })()
     return () => { cancelled = true }
@@ -156,7 +161,7 @@ export default function RecommendPage() {
     </div>
   )
 
-  if (error || loadFailed) return (
+  if ((error || loadFailed) && !retrying) return (
     <div className="page">
       <AppHeader />
       <div className="page-content">
@@ -170,7 +175,12 @@ export default function RecommendPage() {
           {typeof error === 'string' && error !== t('recommend.error') && (
             <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-muted)' }}>{error}</p>
           )}
-          <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => { setLoadFailed(false); load() }}>
+          <button
+            type="button"
+            className="btn btn-primary btn-full"
+            style={{ marginTop: 16 }}
+            onClick={() => { setLoadFailed(false); setRetrying(true); load() }}
+          >
             {t('common.tryAgain')}
           </button>
         </div>
@@ -180,7 +190,7 @@ export default function RecommendPage() {
 
   // Also covers the moment before the saved profile has answered, which used
   // to render an empty screen.
-  if (isLoading || !portfolio) return (
+  if (isLoading || retrying || !portfolio) return (
     <div className="page" style={{ alignItems: 'center', justifyContent: 'center', gap: 16 }}>
       <div className="light-loader" style={{ width: 24, height: 24 }} />
       <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t('recommend.preparing')}</p>
@@ -231,7 +241,11 @@ export default function RecommendPage() {
         </div>
 
         {/* ── Layer 1: YOUR PORTFOLIO — what you got and why (always visible) ── */}
-        <PortfolioChart allocations={portfolio.allocations} onSliceClick={setSelectedTicker} />
+        <PortfolioChart
+          allocations={portfolio.allocations}
+          selectedTicker={selectedTicker}
+          onSliceClick={setSelectedTicker}
+        />
 
         {selectedAlloc && (
           <AssetExplainer

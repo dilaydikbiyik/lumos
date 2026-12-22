@@ -12,5 +12,7 @@ describe('getCurrency', () => {
   it('follows the listing, not the purchase currency, for tickers', () => {
     expect(getCurrency({ asset_type: 'stock', ticker: 'AAPL', currency: 'TRY' }, 'TRY')).toBe('USD')
     expect(getCurrency({ asset_type: 'stock', ticker: 'THYAO.IS', currency: 'USD' }, 'EUR')).toBe('TRY')
+    expect(getCurrency({ asset_type: 'stock', ticker: 'ASML.AS', currency: 'EUR' }, 'EUR')).toBe('EUR')
+    expect(getCurrency({ asset_type: 'crypto', ticker: 'BTC-EUR', currency: 'EUR' }, 'EUR')).toBe('EUR')
   })
 })

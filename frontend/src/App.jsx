@@ -96,13 +96,13 @@ function AuthPending({ redirecting = false }) {
 /** Panic + advisor floating buttons. Hidden on onboarding intro steps and
     /profile: the quiz screen is itself a chat, and a panic button before a
     reader owns anything makes no sense. */
-const HIDE_FAB_ROUTES = new Set(['/profile', '/path', '/fear-check-in'])
+const HIDE_FAB_ROUTES = new Set(['/', '/profile', '/path', '/fear-check-in', '/privacy', '/terms'])
 
 function FooterFeedback() {
   const { pathname } = useLocation()
   if (pathname === '/path' || pathname === '/fear-check-in') return null
   return (
-    <div className="page-footer-actions" style={{ padding: '4px 16px 96px' }}>
+    <div className="page-footer-actions">
       <FeedbackButton />
     </div>
   )

@@ -30,7 +30,7 @@ const CATEGORY_TO_TYPE = {
 export default function BoughtItBridge({ allocations, budget }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { money } = useMarket()
+  const { money, pack } = useMarket()
   const { userId } = useAuth()
   const [saving, setSaving] = useState(false)
   const [addingMore, setAddingMore] = useState(false)
@@ -47,7 +47,7 @@ export default function BoughtItBridge({ allocations, budget }) {
   // genuinely don't know yet, and offering the button in that state could
   // invite a duplicate transfer — so we show neither until we do.
   const [alreadyRecorded, setAlreadyRecorded] = useState(() => {
-    const cached = readJSON(userKey('holdings', userId))
+    const cached = readJSON(userKey(`holdings-${pack.code}`, userId))
     return cached ? isRecorded(cached.holdings) : null
   })
 

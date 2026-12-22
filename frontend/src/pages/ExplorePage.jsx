@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '@clerk/clerk-react'
+import Icon from '../components/Icon'
 import { parseAmount } from '../utils/number'
 import api, { extractErrorMessage, setAuthToken, getMe } from '../utils/api'
 import AppHeader from '../components/AppHeader'
@@ -75,7 +76,7 @@ function ProvinceScenario({ province, amount }) {
             : t('explore.whatIfBought', { amount: money(parseAmount(amount, pack.locale) || 0), province: province.province })}
         </button>
       )}
-      {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 12 }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--red)', fontSize: 12, marginTop: 8 }}>{error}</p>}
       {fresh && !band.available && <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>{band.reason}</p>}
       {fresh && band.available && (
         <div aria-live="polite" style={{ fontSize: 13, lineHeight: 1.7 }}>
@@ -119,13 +120,13 @@ function ProvinceScenario({ province, amount }) {
                   <option value="arsa">{t('explore.land')}</option>
                   <option value="daire">{t('explore.flat')}</option>
                 </select>
-                <button type="button" className="btn btn-ghost" style={{ fontSize: 12 }}
+                <button type="button" className="btn btn-ghost" style={{ fontSize: 12, flex: '1 1 100px' }}
                         onClick={() => fetchLinks().catch(() => {})}>
                   {t('explore.refresh')}
                 </button>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {links.map(l => (
+                {links.filter(l => typeof l.url === 'string' && l.url.startsWith('https://')).map(l => (
                   <a key={l.site} href={l.url} target="_blank" rel="noopener noreferrer"
                      className="btn btn-ghost" style={{ flex: '1 1 140px', textAlign: 'center', fontSize: 12, textDecoration: 'none' }}>
                     {t('explore.listingsAt', { site: l.site })}
@@ -154,45 +155,54 @@ function ProvinceCard({ province, amount, measure }) {
   const realPositive = (province.real_change_pct ?? 0) > 0
   const [open, setOpen] = useState(false)
   return (
-    <div className="card" onClick={() => setOpen(true)}
-         // Reachable by keyboard until it opens; once open it holds its
-         // own inputs and buttons, so it stops acting as one.
-         role={open ? undefined : 'button'} tabIndex={open ? undefined : 0}
-         aria-expanded={open ? undefined : false}
-         onKeyDown={e => { if (!open && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(true) } }}
-         style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', cursor: open ? 'default' : 'pointer' }}>
-      {/* A rank number invites "pick number one". The backend only sends one
-          when the areas are genuine alternatives; Germany's are nested
-          segments of a single market, where ranking would be nonsense. */}
-      {province.rank != null && (
-        <span style={{
-          fontSize: 13, fontWeight: 700, width: 34, height: 34, borderRadius: '50%',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: withAlpha(realPositive ? 'var(--green)' : 'var(--red)', 14),
-          color: realPositive ? 'var(--green)' : 'var(--red)',
-          flexShrink: 0,
-        }}>{province.rank}</span>
+    <div className="card" style={{ padding: 0 }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        style={{
+          width: '100%', background: 'none', border: 'none', color: 'inherit', font: 'inherit',
+          textAlign: 'left', cursor: 'pointer', padding: '14px 16px',
+          display: 'flex', alignItems: 'center', gap: 12, minHeight: 'var(--touch-target)',
+        }}
+      >
+        {/* A rank number invites "pick number one". The backend only sends one
+            when the areas are genuine alternatives; Germany's are nested
+            segments of a single market, where ranking would be nonsense. */}
+        {province.rank != null && (
+          <span style={{
+            fontSize: 13, fontWeight: 700, width: 34, height: 34, borderRadius: '50%',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: withAlpha(realPositive ? 'var(--green)' : 'var(--red)', 14),
+            color: realPositive ? 'var(--green)' : 'var(--red)',
+            flexShrink: 0,
+          }}>{province.rank}</span>
+        )}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 600, fontSize: 14 }}>{province.province}</div>
+          {/* An index has no unit price; printing an empty one would imply
+              the two markets report the same kind of number. */}
+          <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>
+            {measure === 'unit_price_per_m2'
+              ? `${fmt(province.price_per_m2)} ${unit}/m²`
+              : t('explore.indexOnly')}
+          </div>
+        </div>
+        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+          <div className="num" style={{ fontSize: 13 }}>{signedPercent(province.nominal_change_pct, { decimals: 1 })}</div>
+          <div className="num" style={{
+            fontSize: 13, fontWeight: 700,
+            color: realPositive ? 'var(--green)' : 'var(--red)',
+          }}>
+            {t('explore.real')} {signedPercent(province.real_change_pct, { decimals: 1 })}
+          </div>
+        </div>
+      </button>
+      {open && (
+        <div style={{ padding: '0 16px 14px' }}>
+          <ProvinceScenario province={province} amount={amount} />
+        </div>
       )}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 600, fontSize: 14 }}>{province.province}</div>
-        {/* An index has no unit price; printing an empty one would imply
-            the two markets report the same kind of number. */}
-        <div style={{ fontSize: 12, color: 'var(--text-dim)' }}>
-          {measure === 'unit_price_per_m2'
-            ? `${fmt(province.price_per_m2)} ${unit}/m²`
-            : t('explore.indexOnly')}
-        </div>
-      </div>
-      <div style={{ textAlign: 'right', flexShrink: 0 }}>
-        <div className="num" style={{ fontSize: 13 }}>{signedPercent(province.nominal_change_pct, { decimals: 1 })}</div>
-        <div className="num" style={{
-          fontSize: 13, fontWeight: 700,
-          color: realPositive ? 'var(--green)' : 'var(--red)',
-        }}>
-          {t('explore.real')} {signedPercent(province.real_change_pct, { decimals: 1 })}
-        </div>
-      </div>
-      {open && <div style={{ flexBasis: '100%' }}><ProvinceScenario province={province} amount={amount} /></div>}
     </div>
   )
 }
@@ -231,12 +241,15 @@ function RentVsBuy() {
         if (cancelled) return
         if (res.data?.monthly_income > 0) {
           setSavedIncome(res.data.monthly_income)
-          setForm(f => ({ ...f, income: String(res.data.monthly_income) }))
+          const formatted = new Intl.NumberFormat(pack.locale, {
+            useGrouping: false, maximumFractionDigits: 2,
+          }).format(res.data.monthly_income)
+          setForm(f => ({ ...f, income: formatted }))
         }
       })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [])
+  }, [pack.locale])
 
   async function run(e) {
     e.preventDefault()
@@ -251,6 +264,16 @@ function RentVsBuy() {
       setError(t('quiz.notANumber'))
       return
     }
+    const rate = form.rate ? Number(String(form.rate).trim().replace(',', '.')) : undefined
+    if (form.rate && (!Number.isFinite(rate) || rate <= 0 || rate > 200)) {
+      setError(t('quiz.notANumber'))
+      return
+    }
+    const term = form.term ? Number(String(form.term).trim()) : undefined
+    if (form.term && (!Number.isInteger(term) || term < 1 || term > 30)) {
+      setError(t('quiz.notANumber'))
+      return
+    }
     setError(null)
     setLoading(true)
     try {
@@ -259,8 +282,8 @@ function RentVsBuy() {
         monthly_rent: monthlyRent,
         years: Number(form.years),
         ...(homePrice ? { home_price: homePrice } : {}),
-        ...(form.rate ? { mortgage_annual_rate_pct: Number(String(form.rate).replace(',', '.')) } : {}),
-        ...(form.term ? { mortgage_term_years: Number(form.term) } : {}),
+        ...(rate != null ? { mortgage_annual_rate_pct: rate } : {}),
+        ...(term != null ? { mortgage_term_years: term } : {}),
         down_payment_includes_costs: form.cash_includes_costs,
       })
       setResult(res.data)
@@ -321,10 +344,13 @@ function RentVsBuy() {
         </select>
         {/* Bank offers vary a lot; left blank, the market average is used. */}
         <details>
-          <summary style={{ fontSize: 12.5, color: 'var(--text-dim)', cursor: 'pointer', padding: '10px 0' }}>
+          <summary style={{
+            fontSize: 12.5, color: 'var(--text-dim)', cursor: 'pointer',
+            minHeight: 'var(--touch-target)', display: 'flex', alignItems: 'center',
+          }}>
             {t('rvb.ownLoanTerms')}
           </summary>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'flex-end' }}>
             <Field label={t('rvb.ratePlaceholder')} style={{ flex: 1 }}>
               <input className="input" type="text" inputMode="decimal"
                      value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} />
@@ -421,7 +447,7 @@ function RentVsBuy() {
               background: buyWins ? 'var(--firefly-dim)' : 'transparent',
             }}>
               <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-                🏠 {t('rvb.ifBuy')} {buyWins && '✓'}
+                {t('rvb.ifBuy')} {buyWins && '✓'}
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{t('rvb.netWorthAfter', { years: result.years })}</div>
               <div className="num" style={{ fontSize: 17, fontWeight: 700 }}>{money(result.buy.net_worth)}</div>
@@ -496,7 +522,7 @@ function RentVsBuy() {
               own principle. A rent-vs-buy tool that answers only in money
               is answering a different question than the one people ask. */}
           <div className="card" style={{ marginTop: 12, borderStyle: 'dashed' }}>
-            <strong style={{ fontSize: 14 }}>💚 {t('rvbEmotion.title')}</strong>
+            <strong style={{ fontSize: 14 }}>{t('rvbEmotion.title')}</strong>
             <p style={{ fontSize: 12.5, lineHeight: 1.7, whiteSpace: 'pre-line', margin: '6px 0 0', color: 'var(--text-muted)' }}>
               {t('rvbEmotion.body')}
             </p>
@@ -579,7 +605,7 @@ function ListingLinks() {
       </form>
       {links && (
         <div aria-live="polite" style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-          {links.map(l => (
+          {links.filter(l => typeof l.url === 'string' && l.url.startsWith('https://')).map(l => (
             <a key={l.site} href={l.url} target="_blank" rel="noopener noreferrer"
                className="btn btn-ghost" style={{ flex: '1 1 140px', textAlign: 'center', textDecoration: 'none' }}>
               {l.site} →
@@ -813,7 +839,7 @@ export default function ExplorePage() {
           </Section>
         ) : (
           <div className="card">
-            <div style={{ fontSize: 26, marginBottom: 8 }}>🌍</div>
+            <div style={{ marginBottom: 8 }}><Icon name="globe" size={24} color="var(--text-dim)" /></div>
             <p style={{ fontSize: 14, lineHeight: 1.7 }}>
               <Trans i18nKey="explore.noProvinceTable" values={{ market: pack.name }}
                      components={[<strong key="a" />]} />

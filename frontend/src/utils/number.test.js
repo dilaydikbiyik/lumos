@@ -37,6 +37,10 @@ describe('parseAmount — each market writes money its own way', () => {
       expect(parseAmount('1.250.000,50', locale)).toBe(1250000.5)
       expect(parseAmount('30,5', locale)).toBe(30.5)
       expect(parseAmount('10.5', locale)).toBe(10.5)
+      // Dot-decimal fractions < 1 with 3 decimal digits must not be read as thousands
+      expect(parseAmount('0.005', locale)).toBe(0.005)
+      expect(parseAmount('0.125', locale)).toBe(0.125)
+      expect(parseAmount('0.250', locale)).toBe(0.25)
     }
   })
 })

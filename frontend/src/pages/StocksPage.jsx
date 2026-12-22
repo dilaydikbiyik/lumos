@@ -167,7 +167,7 @@ function CompanyExplorer() {
             <input className="input" style={{ flex: '1 1 180px' }} value={query}
                    placeholder={t('stocks.search')} aria-label={t('stocks.search')}
                    onChange={e => setQuery(e.target.value)} />
-            <select className="input" style={{ flex: '0 1 200px' }} value={sector}
+            <select className="input" style={{ flex: '1 1 180px' }} value={sector}
                     aria-label={t('stocks.sectorFilter')}
                     onChange={e => setSector(e.target.value)}>
               <option value="">{t('stocks.allSectors')}</option>
@@ -219,7 +219,11 @@ function CompanyExplorer() {
                       })}
                     </p>
                     <p style={{ margin: '6px 0 0' }}>
-                      {t('stocks.swing', { times: s.swing_vs_index })}
+                      {t('stocks.swing', {
+                        times: s.swing_vs_index != null
+                          ? new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(s.swing_vs_index)
+                          : '—',
+                      })}
                     </p>
                     <p style={{ margin: '6px 0 0', color: 'var(--text-dim)' }}>
                       {s.real_change_pct == null

@@ -48,7 +48,8 @@ function AdvisorPanel({ onClose }) {
     if (!trimmed || loading) return
     setInput('')
     setError(null)
-    const next = [...messages, { role: 'user', content: trimmed }]
+    const prev = messages
+    const next = [...prev, { role: 'user', content: trimmed }]
     setMessages(next)
     setLoading(true)
     try {
@@ -58,6 +59,10 @@ function AdvisorPanel({ onClose }) {
       const res = await api.post('/chat/advisor', { messages: history })
       setMessages([...next, { role: 'assistant', content: res.data.reply }])
     } catch (err) {
+      // Roll back the failed user bubble and restore the draft so retrying
+      // never creates consecutive user turns or loses what the user wrote.
+      setMessages(prev)
+      setInput(trimmed)
       setError(extractErrorMessage(err, t('advisor.error')))
     } finally {
       setLoading(false)
@@ -70,10 +75,7 @@ function AdvisorPanel({ onClose }) {
       <div onClick={e => e.stopPropagation()} className="card advisor-panel"
            role="dialog" aria-modal="true" aria-label={t('advisor.title')}>
         {/* Header */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 8, padding: '10px 10px 10px 16px',
-          borderBottom: '1px solid var(--border)',
-        }}>
+        <div className="advisor-header">
           <FireflyMark size={22} />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 700, fontSize: 15 }}>{t('advisor.title')}</div>
@@ -122,12 +124,12 @@ function AdvisorPanel({ onClose }) {
         {/* Input */}
         <form onSubmit={e => { e.preventDefault(); send() }}
           className="advisor-input-row">
-          <input ref={inputRef} className="input" style={{ flex: 1 }} placeholder={t('advisor.placeholder')}
+          <input ref={inputRef} className="input" style={{ flex: 1, minWidth: 0 }} placeholder={t('advisor.placeholder')}
             aria-label={t('advisor.placeholder')}
             value={input} onChange={e => setInput(e.target.value)} enterKeyHint="send" />
-          <button className="btn btn-primary" type="submit" disabled={loading} aria-label={t('common.send')}>→</button>
+          <button className="btn btn-primary" type="submit" style={{ flexShrink: 0 }} disabled={loading} aria-label={t('common.send')}>→</button>
         </form>
-        <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', textAlign: 'center', padding: '0 12px 10px' }}>
+        <p className="advisor-footer">
           {t('common.eduFooter')}
         </p>
       </div>

@@ -73,14 +73,18 @@ export default function HoldingsPage() {
   const [loadFailed, setLoadFailed] = useState(false)
   // "Empty portfolio" and "still fetching" must never look the same
   const [loaded, setLoaded] = useState(!!cached)
+  const [deletingId, setDeletingId] = useState(null)
   const lookupSeq = useRef(0)
+  const refreshSeq = useRef(0)
 
   const refresh = useCallback(async () => {
+    const seq = ++refreshSeq.current
     setAuthToken(await getToken())
     const [h, s, hs, p] = await Promise.all([
       api.get('/holdings'), api.get('/holdings/summary'), api.get('/holdings/health'),
       api.get('/profile').catch(() => ({ data: null })),
     ])
+    if (seq !== refreshSeq.current) return
     setHoldings(h.data)
     setSummary(s.data)
     setHealth(hs.data)
@@ -123,14 +127,23 @@ export default function HoldingsPage() {
       const res = await api.get('/holdings/lookup', { params: { ticker: symbol } })
       if (seq !== lookupSeq.current) return
       setLookup({ state: 'found', data: res.data })
-      setForm(f => ({
-        ...f,
-        ticker: res.data.ticker,
-        // Never overwrite a name the user chose to write themselves — and
-        // never invent one: the exchange sometimes returns a price with no
-        // name, in which case the field stays theirs to fill.
-        name: f.name.trim() || res.data.name || '',
-      }))
+      setForm(f => {
+        const qty = parseAmount(f.quantity, pack.locale)
+        const unitPrice = res.data.price_in_user_currency
+        const autoAmount =
+          !f.purchase_amount.trim() && unitPrice != null && Number.isFinite(qty) && qty > 0
+            ? new Intl.NumberFormat(pack.locale, { useGrouping: false, maximumFractionDigits: 2 }).format(unitPrice * qty)
+            : f.purchase_amount
+        return {
+          ...f,
+          ticker: res.data.ticker,
+          // Never overwrite a name the user chose to write themselves — and
+          // never invent one: the exchange sometimes returns a price with no
+          // name, in which case the field stays theirs to fill.
+          name: f.name.trim() || res.data.name || '',
+          purchase_amount: autoAmount,
+        }
+      })
     } catch {
       if (seq !== lookupSeq.current) return
       setLookup({ state: 'notfound', data: null })
@@ -174,9 +187,9 @@ export default function HoldingsPage() {
         name: form.name.trim(),
         purchase_amount: parsedAmount,
       }
-      if (form.ticker.trim()) body.ticker = form.ticker.trim().toUpperCase()
+      if (needsTicker && form.ticker.trim()) body.ticker = form.ticker.trim().toUpperCase()
       // Quantity unlocks live tracking, so keep it when the user gave one.
-      if (Number.isFinite(parsedQty) && parsedQty > 0) body.quantity = parsedQty
+      if (needsTicker && Number.isFinite(parsedQty) && parsedQty > 0) body.quantity = parsedQty
       if (parsedCurrent != null) body.manual_current_value = parsedCurrent
       if (form.note) body.note = form.note
       if (form.emotion_tag) body.emotion_tag = form.emotion_tag
@@ -222,14 +235,18 @@ export default function HoldingsPage() {
   }
 
   async function remove(id) {
+    if (deletingId === id) return
     clearTimeout(confirmTimer.current)
     setConfirmingId(null)
+    setDeletingId(id)
     setError(null)
     try {
       await api.delete(`/holdings/${id}`)
       await refresh()
     } catch (err) {
       setError(extractErrorMessage(err, t('holdings.loadError')))
+    } finally {
+      setDeletingId(curr => (curr === id ? null : curr))
     }
   }
 
@@ -358,8 +375,8 @@ export default function HoldingsPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {holdings.map(h => (
             <div key={h.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 14 }}>{t('holdings.types.' + h.asset_type, { defaultValue: h.asset_type })}</span>
-              <div style={{ flex: 1 }}>
+              <span style={{ fontSize: 14, flexShrink: 0 }}>{t('holdings.types.' + h.asset_type, { defaultValue: h.asset_type })}</span>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{h.name}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   {t('holdings.purchase')}: {money(h.purchase_amount, h.currency || undefined)}
@@ -395,6 +412,7 @@ export default function HoldingsPage() {
                 <button
                   type="button"
                   autoFocus
+                  disabled={deletingId === h.id}
                   className="btn btn-ghost"
                   onClick={() => remove(h.id)}
                   aria-label={t('holdings.deleteLabel2')}
@@ -405,10 +423,11 @@ export default function HoldingsPage() {
               ) : (
                 <button
                   type="button"
+                  disabled={deletingId === h.id}
                   className="btn btn-ghost"
                   onClick={() => askRemove(h.id)}
                   aria-label={t('holdings.deleteLabel')}
-                  style={{ padding: '4px 10px' }}
+                  style={{ padding: '4px 10px', minWidth: 'var(--touch-target)', flexShrink: 0 }}
                 >✕</button>
               )}
             </div>
@@ -471,9 +490,15 @@ export default function HoldingsPage() {
               {t('holdings.selectType')}
               <select className="input" value={form.asset_type}
                       onChange={e => {
+                        const nextType = e.target.value
+                        const offEx = OFF_EXCHANGE.includes(nextType)
                         lookupSeq.current += 1
                         setLookup({ state: 'idle', data: null })
-                        setForm({ ...form, asset_type: e.target.value })
+                        setForm({
+                          ...form,
+                          asset_type: nextType,
+                          ...(offEx ? { ticker: '', quantity: '' } : {}),
+                        })
                       }}>
                 {TYPE_KEYS.map(v => <option key={v} value={v}>{t('holdings.types.' + v)}</option>)}
               </select>
@@ -610,8 +635,8 @@ export default function HoldingsPage() {
               {EMOTION_VALUES.map(v => <option key={v} value={v}>{t(v ? 'holdings.emotions.' + v : 'holdings.emotions.prompt')}</option>)}
             </select>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-primary" type="submit" style={{ flex: 1 }} disabled={submitting}>{t('holdings.add')}</button>
-              <button className="btn btn-ghost" type="button" onClick={() => setShowForm(false)}>{t('common.cancel')}</button>
+              <button className="btn btn-ghost" type="button" style={{ flex: 1 }} onClick={() => setShowForm(false)}>{t('common.cancel')}</button>
+              <button className="btn btn-primary" type="submit" style={{ flex: 2 }} disabled={submitting}>{t('holdings.add')}</button>
             </div>
           </form>
         ) : (

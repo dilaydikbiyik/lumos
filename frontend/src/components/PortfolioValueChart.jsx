@@ -26,18 +26,24 @@ export default function PortfolioValueChart({ holdingsCount }) {
   const gradId = useId()
   const [days, setDays] = useState(30)
   const ck = userKey(`history-${pack.code}-${days}`, userId)   // per market: values are in its currency
-  const [data, setData] = useState(() => readJSON(ck))
-  const [error, setError] = useState(false)
+  const [entry, setEntry] = useState(() => ({ ck, data: readJSON(ck) }))
+  const [errorKey, setErrorKey] = useState(null)
+  const [retryCount, setRetryCount] = useState(0)
   const [coachState, setCoachState] = useState(null)
+
+  // Only show data and error state that belong to the currently selected range + market.
+  const data = entry.ck === ck ? entry.data : readJSON(ck)
+  const error = errorKey === ck
 
   const fetchHistory = useCallback((isCancelled = () => false) => {
     api.get('/holdings/history', { params: { days } })
       .then(res => {
         if (isCancelled()) return
-        setData(res.data); setError(false)
+        setEntry({ ck, data: res.data })
+        setErrorKey(prev => (prev === ck ? null : prev))
         writeJSON(ck, res.data)
       })
-      .catch(() => { if (!isCancelled()) setError(true) })
+      .catch(() => { if (!isCancelled()) setErrorKey(ck) })
   }, [days, ck])
 
   useEffect(() => {
@@ -45,7 +51,7 @@ export default function PortfolioValueChart({ holdingsCount }) {
     let cancelled = false
     fetchHistory(() => cancelled)
     return () => { cancelled = true }
-  }, [holdingsCount, fetchHistory])
+  }, [holdingsCount, fetchHistory, retryCount])
 
   const up = (data?.change_amount ?? 0) >= 0
   const color = up ? 'var(--green)' : 'var(--red)'
@@ -113,13 +119,13 @@ export default function PortfolioValueChart({ holdingsCount }) {
         <div role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <p style={{ fontSize: 12, color: 'var(--text-dim)' }}>{t('chart.error')}</p>
           <button type="button" className="btn btn-ghost" style={{ minHeight: 'var(--touch-target)', fontSize: 12 }}
-                  onClick={() => fetchHistory()}>
+                  onClick={() => { setErrorKey(null); setRetryCount(c => c + 1) }}>
             {t('common.tryAgain')}
           </button>
         </div>
       )}
 
-      {data && data.series.length >= 2 && (
+      {!error && data && data.series.length >= 2 && (
         <>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
             <span className="num-lead">

@@ -72,7 +72,7 @@ export default function UserAccessPanel({ canWriteRoles }) {
     <details className="card">
       {/* Collapsed by default: this screen exists to read feedback, and a
           list of every account pushed that off the first screenful. */}
-      <summary style={{ cursor: 'pointer', listStyle: 'revert' }}>
+      <summary style={{ cursor: 'pointer', listStyle: 'revert', minHeight: 'var(--touch-target)', display: 'flex', alignItems: 'center' }}>
         <strong style={{ fontSize: 15 }}>{t('admin.accessTitle')}</strong>
         {users && (
           <span style={{ fontSize: 12, color: 'var(--text-dim)', marginLeft: 8 }}>
@@ -87,18 +87,18 @@ export default function UserAccessPanel({ canWriteRoles }) {
       <form onSubmit={search} style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
         <input
           className="input"
-          style={{ flex: 1 }}
+          style={{ flex: 1, minWidth: 0 }}
           placeholder={t('admin.searchUsers')}
           aria-label={t('admin.searchUsers')}
           value={query}
           onChange={e => setQuery(e.target.value)}
         />
-        <button className="btn btn-ghost" type="submit">{t('admin.search')}</button>
+        <button className="btn btn-ghost" style={{ flexShrink: 0 }} type="submit">{t('admin.search')}</button>
       </form>
 
       {roles && (
         <details style={{ marginBottom: 12 }}>
-          <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--text-dim)' }}>
+          <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--text-dim)', minHeight: 'var(--touch-target)', display: 'flex', alignItems: 'center' }}>
             {t('admin.whatRolesMean')}
           </summary>
           <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>

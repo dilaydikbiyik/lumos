@@ -36,7 +36,9 @@ export function parseAmount(value, locale = 'tr-TR') {
     const whole = s.slice(0, at).split(group).join('')
     return Number(`${whole}.${s.slice(at + 1)}`)
   }
-  if (new RegExp(`^\\d{1,3}(${escape(group)}\\d{3})+$`).test(s)) {
+  // A valid thousands-grouped integer never starts with 0 ("0.005" is a
+  // dot-decimal fraction, not a thousands-grouped integer).
+  if (new RegExp(`^[1-9]\\d{0,2}(${escape(group)}\\d{3})+$`).test(s)) {
     return Number(s.split(group).join(''))
   }
   return Number(s)

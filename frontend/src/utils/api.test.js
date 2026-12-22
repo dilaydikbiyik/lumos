@@ -93,6 +93,24 @@ describe('in-flight GET coalescing', () => {
     expect(calls).toBe(1)
     expect(inFlightCount()).toBe(0)
   })
+
+  it('forgetMe clears in-flight GETs so post-mutation/switch requests start fresh', async () => {
+    const { default: api, forgetMe } = await import('./api')
+    let calls = 0
+    api.defaults.adapter = async (config) => {
+      const n = ++calls
+      await new Promise(r => setTimeout(r, 25))
+      return { data: { n }, status: 200, statusText: 'OK', headers: {}, config }
+    }
+
+    const first = api.get('/holdings')
+    forgetMe() // e.g., triggered by PATCH /users/me/market or account switch
+    const second = api.get('/holdings')
+    const [r1, r2] = await Promise.all([first, second])
+    expect(calls).toBe(2)
+    expect(r1.data.n).toBe(1)
+    expect(r2.data.n).toBe(2)
+  })
 })
 
 /**

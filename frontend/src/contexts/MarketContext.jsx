@@ -114,8 +114,16 @@ export function MarketProvider({ children }) {
   // when no exchange rate can be read). The selector used to snap back
   // with no explanation.
   const [marketError, setMarketError] = useState(null)
+  const clearMarketError = useCallback(() => setMarketError(null), [])
+
+  useEffect(() => {
+    if (!marketError) return undefined
+    const timer = setTimeout(() => setMarketError(null), 6000)
+    return () => clearTimeout(timer)
+  }, [marketError])
+
   const setMarket = useCallback(async (code) => {
-    if (code === marketCode) return
+    if (pendingMarket || code === marketCode) return
     setPendingMarket(code)
     setMarketError(null)
     try {
@@ -128,11 +136,12 @@ export function MarketProvider({ children }) {
     } finally {
       setPendingMarket(null)
     }
-  }, [marketCode, packs])
+  }, [marketCode, packs, pendingMarket])
 
   const value = useMemo(() => {
     const pack = packs.find(p => p.code === marketCode) ?? TR_FALLBACK
     const nf = new Intl.NumberFormat(pack.locale, { maximumFractionDigits: 0 })
+    const currencyFormatters = new Map()
 
     /** Number: 100000 → "100.000" (tr-TR) / "100,000" (en-US) */
     const fmt = (n) => nf.format(n)
@@ -144,16 +153,24 @@ export function MarketProvider({ children }) {
      */
     const money = (n, currency = pack.currency) => {
       if (currency === 'TRY') return `${nf.format(Math.round(n))} TL`
-      return new Intl.NumberFormat(pack.locale, {
-        style: 'currency', currency, maximumFractionDigits: 0,
-      }).format(n)
+      let cf = currencyFormatters.get(currency)
+      if (!cf) {
+        cf = new Intl.NumberFormat(pack.locale, {
+          style: 'currency', currency, maximumFractionDigits: 0,
+        })
+        currencyFormatters.set(currency, cf)
+      }
+      return cf.format(n)
     }
 
     /** Unit label for "big number + small unit" layouts */
     const unit = pack.currency === 'TRY' ? 'TL' : (pack.currency_symbol || pack.currency)
 
-    return { market: pack.code, pack, packs, fmt, money, unit, setMarket, pendingMarket, marketError }
-  }, [packs, marketCode, setMarket, pendingMarket, marketError])
+    return {
+      market: pack.code, pack, packs, fmt, money, unit,
+      setMarket, pendingMarket, marketError, clearMarketError,
+    }
+  }, [packs, marketCode, setMarket, pendingMarket, marketError, clearMarketError])
 
   return <MarketContext.Provider value={value}>{children}</MarketContext.Provider>
 }

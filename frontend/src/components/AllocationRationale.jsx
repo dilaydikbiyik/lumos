@@ -84,6 +84,7 @@ export default function AllocationRationale({ portfolio }) {
             <details style={{ marginTop: 10 }}>
               <summary style={{
                 cursor: 'pointer', fontSize: 'var(--t-micro)', color: 'var(--text-dim)',
+                minHeight: 'var(--touch-target)', display: 'flex', alignItems: 'center',
               }}>
                 {t('rationale.showFormula')}
               </summary>

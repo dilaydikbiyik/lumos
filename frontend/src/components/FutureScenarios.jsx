@@ -87,12 +87,12 @@ export default function FutureScenarios({ allocations, budget }) {
             <option key={a.ticker} value={a.ticker}>{a.name} ({a.ticker})</option>
           ))}
         </select>
-        <select className="input" style={{ flex: 1 }} value={years}
+        <select className="input" style={{ flex: 1, minWidth: 0 }} value={years}
                 aria-label={t('scenarios.selectYears')}
                 onChange={e => { setYears(Number(e.target.value)); setResult(null) }}>
           {[1, 3, 5].map(y => <option key={y} value={y}>{t('timeMachine.years', { n: y })}</option>)}
         </select>
-        <button type="button" className="btn btn-primary" onClick={run} disabled={loading || !ticker}>
+        <button type="button" className="btn btn-primary" style={{ flexShrink: 0 }} onClick={run} disabled={loading || !ticker}>
           {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : t('scenarios.show')}
         </button>
       </div>

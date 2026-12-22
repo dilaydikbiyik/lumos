@@ -12,18 +12,24 @@
  * sharing a decision — `independence.test.js` exists to keep that true.
  */
 export default function HeaderSelect({
-  label, value, onChange, ariaLabel, compact = false, children,
+  label, value, onChange, ariaLabel, compact = false, disabled = false, children,
 }) {
   return (
     <label style={{
-      display: 'flex', alignItems: 'center', gap: 8,
-      fontSize: compact ? 12 : 13, color: 'var(--text-dim)',
+      display: 'flex',
+      flexDirection: compact ? 'row' : 'column',
+      alignItems: compact ? 'center' : 'stretch',
+      gap: compact ? 8 : 4,
+      fontSize: compact ? 12 : 12.5,
+      color: 'var(--text-dim)',
+      width: compact ? 'auto' : '100%',
     }}>
       {!compact && label && <span style={{ fontWeight: 600 }}>{label}</span>}
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
         aria-label={ariaLabel}
+        disabled={disabled}
         style={{
           background: 'var(--bg-input, rgba(255,255,255,0.05))',
           color: 'var(--text)', border: '1px solid var(--border)',
@@ -33,8 +39,10 @@ export default function HeaderSelect({
           padding: compact ? '0 8px' : '0 10px',
           minHeight: 'var(--touch-target)',
           fontFamily: 'var(--font)', fontSize: compact ? 12 : 13,
-          cursor: 'pointer',
+          cursor: disabled ? 'wait' : 'pointer',
+          opacity: disabled ? 0.65 : 1,
           width: compact ? 'auto' : '100%',
+          minWidth: 0,
         }}
       >
         {children}

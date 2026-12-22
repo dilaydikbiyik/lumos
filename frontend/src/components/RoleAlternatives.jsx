@@ -21,7 +21,7 @@ export default function RoleAlternatives({ role, ticker }) {
 
   return (
     <details style={{ marginTop: 6 }}>
-      <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--text-dim)', minHeight: 24 }}>
+      <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--text-dim)', minHeight: 'var(--touch-target)', display: 'flex', alignItems: 'center' }}>
         {t('rationale.alternativesTitle', { count: role.rows.length - 1 })}
       </summary>
       <p style={{ fontSize: 12, lineHeight: 1.6, margin: '6px 0 8px' }}>{role.note}</p>

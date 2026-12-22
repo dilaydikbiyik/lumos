@@ -1,13 +1,26 @@
 // Which currency an asset's VALUE follows. Listings follow their exchange;
 // cash and physical things follow the currency they were recorded in.
 const LOCAL_TYPES = new Set(['real_estate', 'land', 'vehicle', 'cash'])
-// Listing suffix → currency. A hand-maintained ticker list went stale the
-// moment the app gained a second market; the exchange suffix does not.
-const SUFFIX_CURRENCY = { '.IS': 'TRY', '.DE': 'EUR', '.F': 'EUR', '.PA': 'EUR', '.L': 'GBP' }
+// Listing suffix → currency (kept in sync with backend holdings_valuation.py).
+const SUFFIX_CURRENCY = {
+  '.IS': 'TRY',
+  '.DE': 'EUR',
+  '.F': 'EUR',
+  '.PA': 'EUR',
+  '.AS': 'EUR',
+  '.MI': 'EUR',
+  '.L': 'GBP',
+  '.SW': 'CHF',
+  '.TO': 'CAD',
+}
+const CRYPTO_QUOTE_CURRENCY = { '-EUR': 'EUR', '-TRY': 'TRY', '-USD': 'USD', '-GBP': 'GBP' }
 
 export function getCurrency(holding, homeCurrency) {
   const ticker = (holding.ticker || '').toUpperCase()
   for (const [suffix, ccy] of Object.entries(SUFFIX_CURRENCY)) {
+    if (ticker.endsWith(suffix)) return ccy
+  }
+  for (const [suffix, ccy] of Object.entries(CRYPTO_QUOTE_CURRENCY)) {
     if (ticker.endsWith(suffix)) return ccy
   }
   // Cash, property and vehicles hold the currency they were recorded in: dollar

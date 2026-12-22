@@ -38,5 +38,18 @@ export default defineConfig(({ mode }) => {
   }
   return {
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          // Keep the charting library in its own dedicated cacheable chunk
+          // instead of merging it into an unrelated utility chunk.
+          manualChunks(id) {
+            if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-')) {
+              return 'charts'
+            }
+          },
+        },
+      },
+    },
   }
 })

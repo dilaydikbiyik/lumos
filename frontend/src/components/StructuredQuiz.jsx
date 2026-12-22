@@ -22,7 +22,7 @@ import { parseAmount } from '../utils/number'
  * Talking is still offered, and phrased as a preference rather than a
  * fallback, because for some people it genuinely is the better way in.
  */
-export default function StructuredQuiz({ onComplete, onPreferChat }) {
+export default function StructuredQuiz({ onComplete, onPreferChat, onStart }) {
   const { t, i18n } = useTranslation()
   const { market, unit, pack } = useMarket()
   const [questions, setQuestions] = useState(null)
@@ -87,10 +87,23 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
     }
   }
 
+  function formatDraft(val) {
+    if (val == null) return ''
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      return new Intl.NumberFormat(pack.locale, {
+        useGrouping: false, maximumFractionDigits: 6,
+      }).format(val)
+    }
+    return String(val)
+  }
+
   function advance(value) {
+    onStart?.()
     const collected = { ...answers }
     if (value !== undefined && value !== null && value !== '') {
       collected[question.field] = value
+    } else {
+      delete collected[question.field]
     }
     setAnswers(collected)
     if (isLast) {
@@ -98,7 +111,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
     } else {
       const nextQ = questions[step + 1]
       const prevAns = collected[nextQ.field]
-      setDraft(prevAns != null && nextQ.type !== 'choice' ? String(prevAns) : '')
+      setDraft(prevAns != null && nextQ.type !== 'choice' ? formatDraft(prevAns) : '')
       setStep(step + 1)
     }
   }
@@ -108,7 +121,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
     const prevQ = questions[prevStep]
     const prevAns = answers[prevQ.field]
     setError(null)
-    setDraft(prevAns != null && prevQ.type !== 'choice' ? String(prevAns) : '')
+    setDraft(prevAns != null && prevQ.type !== 'choice' ? formatDraft(prevAns) : '')
     setStep(prevStep)
   }
 
@@ -141,6 +154,16 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       return
     }
     const value = parsed
+    if (value !== undefined && question.type === 'amount') {
+      if ((question.required && value <= 0) || (!question.required && value < 0)) {
+        setError(t('quiz.notANumber'))
+        return
+      }
+    }
+    if (value !== undefined && question.field === 'age' && !Number.isInteger(value)) {
+      setError(t('quiz.notANumber'))
+      return
+    }
     if (outOfRange(value) !== null) {
       setError(t('quiz.outOfRange', { min: question.min, max: question.max }))
       return
@@ -198,9 +221,9 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
             autoFocus
             placeholder={question.type === 'amount' ? unit : t('quiz.yearsPlaceholder')}
             aria-label={question.title}
-            style={{ flex: 1 }}
+            style={{ flex: 1, minWidth: 0 }}
           />
-          <button className="btn btn-primary" type="submit" disabled={saving}>
+          <button className="btn btn-primary" type="submit" style={{ flexShrink: 0 }} disabled={saving}>
             {saving ? '…' : t('common.next')}
           </button>
         </form>
@@ -228,8 +251,8 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
       )}
 
       <div style={{
-        display: 'flex', justifyContent: 'space-between', gap: 8,
-        marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)',
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
+        marginTop: 14, paddingTop: 12, marginBottom: -12, borderTop: '1px solid var(--border)',
       }}>
         <button
           type="button"
@@ -238,7 +261,7 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
           style={{
             background: 'none', border: 'none', color: 'var(--text-dim)',
             cursor: step === 0 ? 'default' : 'pointer', font: 'inherit',
-            fontSize: 'var(--t-small)', padding: '12px 8px',
+            fontSize: 'var(--t-small)', padding: '12px 8px', marginLeft: -8,
             minHeight: 'var(--touch-target)', opacity: step === 0 ? 0.35 : 1,
           }}
         >
@@ -249,8 +272,8 @@ export default function StructuredQuiz({ onComplete, onPreferChat }) {
           onClick={onPreferChat}
           style={{
             background: 'none', border: 'none', color: 'var(--text-dim)',
-            cursor: 'pointer', font: 'inherit',
-            fontSize: 'var(--t-small)', padding: '12px 8px',
+            cursor: 'pointer', font: 'inherit', textAlign: 'right',
+            fontSize: 'var(--t-small)', padding: '12px 8px', marginRight: -8,
             minHeight: 'var(--touch-target)',
           }}
         >

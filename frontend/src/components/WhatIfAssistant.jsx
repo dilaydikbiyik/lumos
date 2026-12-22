@@ -51,14 +51,14 @@ export default function WhatIfAssistant({ riskScore, budget, allocations = [] })
       <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
         <input
           className="input"
-          style={{ flex: 1 }}
+          style={{ flex: 1, minWidth: 0 }}
           aria-label={t('whatIf.questionLabel')}
           placeholder={t('whatIf.placeholder', { unit })}
           value={question}
           onChange={e => setQuestion(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !loading) ask() }}
         />
-        <button type="button" className="btn btn-primary" onClick={() => ask()} disabled={loading}>
+        <button type="button" className="btn btn-primary" style={{ flexShrink: 0 }} onClick={() => ask()} disabled={loading}>
           {loading ? <span className="spinner" style={{ width: 16, height: 16 }} /> : t('whatIf.ask')}
         </button>
       </div>

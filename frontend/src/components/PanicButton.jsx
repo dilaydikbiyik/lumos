@@ -119,7 +119,8 @@ export default function PanicButton() {
             position: 'fixed', inset: 0, zIndex: 200,   /* above the bottom nav (100), as .advisor-overlay */
             background: 'rgba(6,7,12,0.94)', backdropFilter: 'blur(6px)',
             display: 'flex', flexDirection: 'column', alignItems: 'center',
-            justifyContent: 'center', padding: 24, textAlign: 'center',
+            padding: 'max(64px, calc(env(safe-area-inset-top) + 48px)) 24px max(24px, env(safe-area-inset-bottom))',
+            textAlign: 'center',
             overflowY: 'auto',
           }}
         >
@@ -138,7 +139,7 @@ export default function PanicButton() {
           >✕</button>
 
           {stage === 'pause' && (
-            <>
+            <div style={{ margin: 'auto 0', width: '100%', maxWidth: 360 }}>
               <div style={{
                 fontSize: 44, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
                 color: 'var(--firefly)',
@@ -148,19 +149,19 @@ export default function PanicButton() {
               <p style={{ fontSize: 17, fontWeight: 600, marginTop: 18 }}>
                 {t('panic.pauseTitle')}
               </p>
-              <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8, maxWidth: 360, lineHeight: 1.6 }}>
+              <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.6 }}>
                 {t('panic.pauseBody')}
               </p>
               <button type="button" className="btn btn-ghost" style={{ marginTop: 24, fontSize: 13 }}
                       onClick={() => setStage('coach')}>
                 {t('panic.showNow')}
               </button>
-            </>
+            </div>
           )}
 
           {/* Cold server: the facts may still be on their way. Never a blank screen. */}
           {stage === 'coach' && !coach && (
-            <div role="status">
+            <div role="status" style={{ margin: 'auto 0' }}>
               <div className="light-loader" style={{ width: 28, height: 28, margin: '0 auto' }} />
               <p style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 14 }}>
                 {t('panic.loading')}
@@ -169,7 +170,7 @@ export default function PanicButton() {
           )}
 
           {stage === 'coach' && coach && (
-            <div style={{ maxWidth: 460 }}>
+            <div style={{ maxWidth: 460, width: '100%', margin: 'auto 0' }}>
               <p style={{
                 fontSize: 12, fontWeight: 700, letterSpacing: '0.08em',
                 textTransform: 'uppercase', color: 'var(--firefly)', marginBottom: 14,
@@ -197,9 +198,9 @@ export default function PanicButton() {
           )}
 
           {stage === 'done' && (
-            <div style={{ maxWidth: 420 }}>
+            <div style={{ maxWidth: 420, width: '100%', margin: 'auto 0' }}>
               <p style={{ fontSize: 15, lineHeight: 1.7, marginBottom: 22 }}>{closing}</p>
-              <button type="button" className="btn btn-primary" onClick={close}>
+              <button type="button" className="btn btn-primary btn-full" onClick={close}>
                 {t('common.close')}
               </button>
             </div>

@@ -213,8 +213,9 @@ export default function PlansPage() {
 
         {current !== 'free' && mine?.source === 'lemonsqueezy'
           && typeof mine?.portal_url === 'string' && mine.portal_url.startsWith('https://') && !native && (
-          <a className="btn btn-ghost" href={mine.portal_url} target="_blank" rel="noopener noreferrer"
-             style={{ textAlign: 'center' }}>{t('plans.manageWeb')}</a>
+          <a className="btn btn-ghost btn-full" href={mine.portal_url} target="_blank" rel="noopener noreferrer">
+            {t('plans.manageWeb')}
+          </a>
         )}
         {payingWeb && native && (
           <p style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>{t('plans.manageWebFromApp')}</p>
@@ -223,7 +224,7 @@ export default function PlansPage() {
           <p style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>{t('plans.manageApple')}</p>
         )}
         {nativePurchasesAvailable() && (
-          <button type="button" className="btn btn-ghost" disabled={busy !== null} onClick={restore}>
+          <button type="button" className="btn btn-ghost btn-full" disabled={busy !== null} onClick={restore}>
             {t('plans.restore')}
           </button>
         )}
@@ -231,12 +232,21 @@ export default function PlansPage() {
           <p style={{ fontSize: 12.5, color: 'var(--text-dim)' }}>{t('plans.soon')}</p>
         )}
 
-        <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', lineHeight: 1.6 }}>
-          {t(native ? 'plans.renewalApple' : 'plans.renewalWeb')}{' '}
-          <Link to="/terms" style={{ padding: '12px 4px', display: 'inline-block' }}>{t('plans.terms')}</Link>
-          {' · '}
-          <Link to="/privacy" style={{ padding: '12px 4px', display: 'inline-block' }}>{t('plans.privacy')}</Link>
-        </p>
+        <div>
+          <p style={{ fontSize: 'var(--t-micro)', color: 'var(--text-dim)', lineHeight: 1.6 }}>
+            {t(native ? 'plans.renewalApple' : 'plans.renewalWeb')}
+          </p>
+          <nav style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+            <Link to="/terms" style={{
+              fontSize: 'var(--t-micro)', display: 'inline-flex', alignItems: 'center',
+              minHeight: 'var(--touch-target)', padding: '0 8px 0 0',
+            }}>{t('plans.terms')}</Link>
+            <Link to="/privacy" style={{
+              fontSize: 'var(--t-micro)', display: 'inline-flex', alignItems: 'center',
+              minHeight: 'var(--touch-target)', padding: '0 8px',
+            }}>{t('plans.privacy')}</Link>
+          </nav>
+        </div>
       </div>
     </div>
   )

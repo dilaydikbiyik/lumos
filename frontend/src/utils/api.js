@@ -48,10 +48,14 @@ const ME_TTL_MS = 5000
 let meInflight = null
 let meValue = null
 let meAt = 0
+const inFlight = new Map()
 
 export function forgetMe() {
   meValue = null
   meInflight = null
+  // Drop any in-flight GET coalescing entries so a market switch, account
+  // switch, or mutation never returns a pre-switch promise to a fresh mount.
+  inFlight.clear()
 }
 
 export function getMe() {
@@ -208,8 +212,6 @@ api.interceptors.response.use(
  *
  * GET only. Two identical POSTs are two intentions, not one.
  */
-const inFlight = new Map()
-
 function coalesceKey(config) {
   const params = config.params ? JSON.stringify(config.params) : ''
   const lang = i18next.language || 'tr'
