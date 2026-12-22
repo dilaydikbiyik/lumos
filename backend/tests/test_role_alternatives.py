@@ -24,6 +24,8 @@ def _series(seed, years=20):
 
 @pytest.fixture
 def svc(monkeypatch):
+    from types import SimpleNamespace
+
     from backend.services import cache as cache_service
     from backend.services import role_alternatives
 
@@ -36,8 +38,7 @@ def svc(monkeypatch):
     monkeypatch.setattr(role_alternatives, "fetch_price_history", history)
     monkeypatch.setattr(cache_service, "get", lambda k: None)
     monkeypatch.setattr(cache_service, "set", lambda k, v, ttl=None: None)
-    role_alternatives.calls = calls
-    return role_alternatives
+    return SimpleNamespace(alternatives=role_alternatives.alternatives, calls=calls)
 
 
 @pytest.mark.parametrize("market", sorted(MARKET_PACKS))
@@ -45,7 +46,7 @@ def svc(monkeypatch):
 def test_every_fund_shown_says_what_it_holds_in_the_reader_s_language(svc, market, lang):
     body = svc.alternatives(market, lang)
     assert body["roles"], f"{market} has no alternatives at all"
-    for chosen, entry in body["roles"].items():
+    for _chosen, entry in body["roles"].items():
         assert entry["note"] and not entry["note"].startswith("alternatives."), entry["note"]
         assert wrong_language(entry["note"], lang) is None, entry["note"]
         for row in entry["rows"]:

@@ -604,7 +604,9 @@ async def crypto_facts(
 
 
 @router.get("/alternatives")
+@limiter.limit("20/minute")
 async def role_alternatives(
+    request: Request,
     user_id: str = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     lang: str = Depends(language),

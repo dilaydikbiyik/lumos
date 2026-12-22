@@ -1,7 +1,7 @@
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
-from backend.schemas.limits import MAX_AMOUNT, Weight
+from backend.schemas.limits import MAX_AMOUNT, Ticker, Weight
 
 
 class RentVsBuyRequest(BaseModel):
@@ -42,7 +42,7 @@ class ListingBridgeRequest(BaseModel):
 
 
 class AssetProjectionRequest(BaseModel):
-    ticker: str = Field(..., min_length=1, max_length=20)
+    ticker: Ticker
     amount: float = Field(..., gt=0, le=MAX_AMOUNT)
     years: Literal[1, 3, 5] = 5
 
@@ -55,6 +55,6 @@ class RegionProjectionRequest(BaseModel):
 
 
 class PortfolioProjectionRequest(BaseModel):
-    weights: dict[str, Weight] = Field(..., min_length=1, max_length=15)
+    weights: dict[Ticker, Weight] = Field(..., min_length=1, max_length=15)
     amount: float = Field(..., gt=0, le=MAX_AMOUNT)
     years: Literal[1, 3, 5] = 5

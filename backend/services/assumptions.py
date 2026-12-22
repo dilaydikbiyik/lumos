@@ -73,7 +73,7 @@ def annual_inflation_pct(market: str = "TR") -> float:
     try:
         from backend.services import inflation_service
         v = inflation_service.trailing_annual_inflation_pct(market)
-        if v and v > 0:
+        if v is not None and v > -50.0:
             return round(v, 1)
     except Exception as exc:  # data layer down → don't break the calculator
         # A silent fallback makes a static number look like a live one; say so.
@@ -137,25 +137,47 @@ def _apply_spread(base_pct: float, real_spread_pct: float) -> float:
     return round(((1 + base_pct / 100) * (1 + real_spread_pct / 100) - 1) * 100, 1)
 
 
+def _period_ordinal(period: str) -> tuple[int, int]:
+    """(per_year, ordinal_index) for 'YYYY-MM' or 'YYYY-Qn' keys."""
+    if "-Q" in period:
+        y, q = period.split("-Q", 1)
+        return 4, int(y) * 4 + (int(q) - 1)
+    y, m = period.split("-", 1)
+    return 12, int(y) * 12 + (int(m) - 1)
+
+
 def _yoy_from_index(index: dict) -> float | None:
     """
-    Trailing 12-period change from a {period: value} index.
+    Trailing 12-month (or 4-quarter) change from a {period: value} index.
 
-    Works for monthly ("2026-07") and quarterly ("2026-Q1") keys alike: both
-    sort lexicographically, and stepping back 4 or 12 entries is what "a year
-    ago" means for each. Returns None when there isn't a full year of data —
-    a partial year would understate growth without saying so.
+    Uses actual calendar span rather than array-index counting: if a single
+    month is missing (e.g. US BLS October 2025), stepping back 12 entries
+    spans 13 months and overstates annual growth. Annualises by the exact
+    elapsed calendar span when snapping to an adjacent available period.
     """
-    if not index:
+    if not index or len(index) < 2:
         return None
     periods = sorted(index)
-    step = 4 if "Q" in periods[-1] else 12
-    if len(periods) <= step:
+    latest = periods[-1]
+    per_year, latest_ord = _period_ordinal(latest)
+    target_ord = latest_ord - per_year
+    # Closest available period at or before target_ord (or exact match).
+    prior = None
+    for p in reversed(periods[:-1]):
+        _, p_ord = _period_ordinal(p)
+        if p_ord <= target_ord:
+            prior = p
+            break
+    if prior is None or not index.get(prior):
         return None
-    latest, prior = periods[-1], periods[-1 - step]
-    if not index.get(prior):
+    _, prior_ord = _period_ordinal(prior)
+    actual_span = latest_ord - prior_ord
+    if actual_span <= 0:
         return None
-    return round((index[latest] / index[prior] - 1) * 100, 1)
+    ratio = index[latest] / index[prior]
+    if ratio <= 0:
+        return None
+    return round((ratio ** (per_year / actual_span) - 1) * 100, 1)
 
 
 def portfolio_growth_pct(market: str = "TR") -> float:
@@ -168,28 +190,33 @@ HOUSING_GROWTH_YEARS = 10
 
 def _annualized_from_index(index: dict, years: int = HOUSING_GROWTH_YEARS) -> float | None:
     """
-    Annualised growth over the last `years` of a {period: value} index.
+    Annualised growth over the last `years` of a {period: value} index,
+    measured by true calendar span (resilient to missing periods).
 
-    The rent-vs-buy model carries this rate forward for ten to thirty years,
-    and it used the last twelve months alone: Germany's index rose 0.6% in
-    the year to 2026-Q2, so every German buyer was modelled as owning a home
-    that loses about 2% a year in real terms for a decade — one soft year
-    deciding a ten-year verdict, the same flaw the one-year volatility
-    window had. Over ten years the same index grew about 3.5% a year. Uses
-    what the index covers when it is shorter, but never less than five
+    Uses what the index covers when it is shorter, but never less than five
     years; below that the caller's spread over inflation applies.
     """
-    if not index:
+    if not index or len(index) < 2:
         return None
     periods = sorted(index)
-    per_year = 4 if "Q" in periods[-1] else 12
-    span = min(years * per_year, len(periods) - 1)
-    if span < 5 * per_year:
+    latest = periods[-1]
+    per_year, latest_ord = _period_ordinal(latest)
+    target_ord = latest_ord - years * per_year
+    # Pick the closest available period at or after target_ord (or earliest if shorter).
+    first_key = periods[0]
+    for p in periods:
+        _, p_ord = _period_ordinal(p)
+        if p_ord >= target_ord:
+            first_key = p
+            break
+    _, first_ord = _period_ordinal(first_key)
+    actual_span = latest_ord - first_ord
+    if actual_span < 5 * per_year:
         return None
-    first, last = index.get(periods[-1 - span]), index.get(periods[-1])
-    if not first or not last:
+    first, last = index.get(first_key), index.get(latest)
+    if not first or not last or first <= 0 or last <= 0:
         return None
-    return round(((last / first) ** (per_year / span) - 1) * 100, 1)
+    return round(((last / first) ** (per_year / actual_span) - 1) * 100, 1)
 
 
 def housing_growth_pct(market: str = "TR") -> float:

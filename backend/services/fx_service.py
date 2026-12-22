@@ -12,6 +12,7 @@ backed by a last-known-good copy, because a missing rate must degrade to
 "we can't value this right now" rather than to a wrong number.
 """
 
+from bisect import bisect_right
 import logging
 import math
 from datetime import date
@@ -47,10 +48,10 @@ def _series(base: str, quote: str) -> Optional[dict]:
         import yfinance as yf
 
         inverted = False
-        history = yf.Ticker(_pair_symbol(base, quote)).history(period="5y")
+        history = yf.Ticker(_pair_symbol(base, quote)).history(period="max")
         if history is None or history.empty:
             # Not every pair is quoted directly; invert the mirror pair.
-            history = yf.Ticker(_pair_symbol(quote, base)).history(period="5y")
+            history = yf.Ticker(_pair_symbol(quote, base)).history(period="max")
             inverted = True
         if history is None or history.empty:
             raise RuntimeError(f"no data for {base}/{quote}")
@@ -79,7 +80,7 @@ def _series(base: str, quote: str) -> Optional[dict]:
         return None
 
 
-def rate(base: str, quote: str, on: Optional[date] = None) -> Optional[float]:
+def rate(base: Optional[str], quote: Optional[str], on: Optional[date] = None) -> Optional[float]:
     """
     How many `quote` units one `base` unit buys — e.g. rate("USD", "TRY").
 
@@ -105,16 +106,16 @@ def rate(base: str, quote: str, on: Optional[date] = None) -> Optional[float]:
         return series[days[-1]]
 
     target = on.isoformat()
-    eligible = [d for d in days if d <= target]
-    if not eligible:
+    pos = bisect_right(days, target) - 1
+    if pos < 0:
         # A purchase older than the series: the earliest known rate beats
         # refusing to value the holding at all, and it is the closest truth
         # available.
         return series[days[0]]
-    return series[eligible[-1]]
+    return series[days[pos]]
 
 
-def convert(amount: float, base: str, quote: str, on: Optional[date] = None) -> Optional[float]:
+def convert(amount: float, base: Optional[str], quote: Optional[str], on: Optional[date] = None) -> Optional[float]:
     """`amount` expressed in `base`, converted to `quote`. None if unknown."""
     if amount is None:
         return None

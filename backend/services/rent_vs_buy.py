@@ -100,7 +100,10 @@ def compare_rent_vs_buy(
     if down_payment_includes_costs:
         cash_available = min(max(down_payment, 0.0), home_price + purchase_costs)
         down_payment = min(max(cash_available - purchase_costs, 0.0), home_price)
-        rent_portfolio_start = cash_available
+        # Preserve equal initial outlay even when cash_available < purchase_costs:
+        # the buyer still must fund purchase_costs at closing, so the renter starts
+        # from the same total cash required (down_payment + purchase_costs).
+        rent_portfolio_start = down_payment + purchase_costs
     else:
         down_payment = min(max(down_payment, 0.0), home_price)
         cash_available = down_payment

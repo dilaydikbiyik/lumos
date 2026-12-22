@@ -3,8 +3,11 @@ Portfolio explainer — uses the configured AI provider for plain-language summa
 """
 
 from pathlib import Path
+from typing import Optional
+
 from backend.schemas.portfolio import PortfolioRecommendResponse
-from backend.services.ai_service import generate_text
+from backend.services import cache as cache_service
+from backend.services.ai_service import ai_text_cache_key, generate_text
 
 _REIT_PROMPT_PATH = Path(__file__).parent.parent / "prompts" / "reit_explain_prompt.txt"
 _REIT_PROMPT_TEMPLATE = _REIT_PROMPT_PATH.read_text()
@@ -18,10 +21,9 @@ def _respond_in(lang: str) -> str:
     return _LANGUAGE_NAMES.get(lang, _LANGUAGE_NAMES["tr"])
 
 
-def explain_portfolio(portfolio: PortfolioRecommendResponse, user_profile: dict,
+def _portfolio_prompt(portfolio: PortfolioRecommendResponse, user_profile: dict,
                       lang: str = "tr", currency: str = "TRY",
                       market: str = "TR") -> str:
-    """Generate a plain-language portfolio explanation."""
     alloc_lines = "\n".join(
         f"  - {a.name} ({a.ticker}): {a.weight * 100:.1f}%"
         for a in portfolio.allocations
@@ -41,7 +43,7 @@ def explain_portfolio(portfolio: PortfolioRecommendResponse, user_profile: dict,
             f"planned separately), ")
     else:
         money_line = f"and a budget of {portfolio.budget:,.0f} {currency}, "
-    prompt = (
+    return (
         f"The user has a risk score of {portfolio.risk_score}/10 "
         f"{money_line}"
         f"investing in the {market} market.\n"
@@ -58,12 +60,10 @@ def explain_portfolio(portfolio: PortfolioRecommendResponse, user_profile: dict,
         "even though this prompt is English, write the whole answer in it. Do NOT "
         "append a legal disclaimer; the app already shows one right below this text."
     )
-    return generate_text(prompt, cache=True)
 
 
-def explain_reit_inclusion(portfolio: PortfolioRecommendResponse, user_profile: dict,
-                           lang: str = "tr", market: str = "TR") -> str:
-    """Generate a personalised REIT explanation (3 sentences per prompt template)."""
+def _reit_prompt(portfolio: PortfolioRecommendResponse, user_profile: dict,
+                 lang: str = "tr", market: str = "TR") -> str:
     # The reader's own market's funds and currency. The prompt named VNQ and
     # SCHH to every reader — US-domiciled funds a German broker must refuse —
     # and quoted a US return figure.
@@ -71,7 +71,7 @@ def explain_reit_inclusion(portfolio: PortfolioRecommendResponse, user_profile: 
 
     pack = get_market_pack(market)
     reit_funds = ", ".join(f"{a['name']} ({a['ticker']})" for a in pack.reit_assets) or "REIT funds"
-    filled_prompt = _REIT_PROMPT_TEMPLATE.format(
+    return _REIT_PROMPT_TEMPLATE.format(
         risk_score=portfolio.risk_score,
         budget=f"{portfolio.budget:,.0f}",
         currency=pack.currency,
@@ -83,4 +83,32 @@ def explain_reit_inclusion(portfolio: PortfolioRecommendResponse, user_profile: 
         experience=user_profile.get("experience", "beginner"),
         language=_respond_in(lang),
     )
-    return generate_text(filled_prompt, cache=True)
+
+
+def has_cached_portfolio_explanation(portfolio: PortfolioRecommendResponse, user_profile: dict,
+                                     lang: str = "tr", currency: str = "TRY",
+                                     market: str = "TR") -> bool:
+    prompt = _portfolio_prompt(portfolio, user_profile, lang, currency, market)
+    return cache_service.get(ai_text_cache_key(prompt)) is not None
+
+
+def has_cached_reit_explanation(portfolio: PortfolioRecommendResponse, user_profile: dict,
+                                lang: str = "tr", market: str = "TR") -> bool:
+    prompt = _reit_prompt(portfolio, user_profile, lang, market)
+    return cache_service.get(ai_text_cache_key(prompt)) is not None
+
+
+def explain_portfolio(portfolio: PortfolioRecommendResponse, user_profile: dict,
+                      lang: str = "tr", currency: str = "TRY",
+                      market: str = "TR", tier: Optional[str] = None) -> str:
+    """Generate a plain-language portfolio explanation."""
+    prompt = _portfolio_prompt(portfolio, user_profile, lang, currency, market)
+    return generate_text(prompt, cache=True, language=lang, tier=tier)
+
+
+def explain_reit_inclusion(portfolio: PortfolioRecommendResponse, user_profile: dict,
+                           lang: str = "tr", market: str = "TR",
+                           tier: Optional[str] = None) -> str:
+    """Generate a personalised REIT explanation (3 sentences per prompt template)."""
+    filled_prompt = _reit_prompt(portfolio, user_profile, lang, market)
+    return generate_text(filled_prompt, cache=True, language=lang, tier=tier)

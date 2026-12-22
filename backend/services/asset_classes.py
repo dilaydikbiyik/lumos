@@ -73,10 +73,10 @@ def _on_business_days(s: pd.Series) -> pd.Series:
     leaves the weekend's move where it belongs, in Monday's return.
     """
     s = s.dropna()
-    s.index = pd.to_datetime(s.index)
-    if s.index.tz is not None:
-        s.index = s.index.tz_localize(None)
-    s.index = s.index.normalize()
+    dt_index = pd.DatetimeIndex(pd.to_datetime(s.index))
+    if dt_index.tz is not None:
+        dt_index = dt_index.tz_localize(None)
+    s.index = pd.DatetimeIndex(dt_index.strftime("%Y-%m-%d"))
     s = s[~s.index.duplicated(keep="last")].sort_index()
     days = pd.bdate_range(s.index[0], s.index[-1])
     return s.reindex(days, method="ffill").dropna()
@@ -133,6 +133,26 @@ def compare(market: str) -> dict:
     except MarketDataError as exc:
         logger.warning("asset classes: no market data (%s)", exc)
         return {"available": False, "market": pack.code, "classes": []}
+
+    # Mirror-pair fallback when a direct FX pair is absent on Yahoo Finance.
+    missing_fx: list[str] = []
+    for c in classes:
+        if c["ticker"] and c["currency"] != home:
+            fx_series = prices.get(f"{c['currency']}{home}=X")
+            if fx_series is None or fx_series.empty:
+                missing_fx.append(c["currency"])
+    if missing_fx:
+        inv_pairs = sorted({f"{home}{ccy}=X" for ccy in missing_fx})
+        try:
+            inv_prices = fetch_price_history(inv_pairs, period=period)
+            for ccy in set(missing_fx):
+                inv = inv_prices.get(f"{home}{ccy}=X")
+                if inv is not None and not inv.empty:
+                    inv = inv[inv > 0]
+                    if not inv.empty:
+                        prices[f"{ccy}{home}=X"] = 1.0 / inv
+        except MarketDataError:
+            pass
 
     rows = []
     for c in classes:

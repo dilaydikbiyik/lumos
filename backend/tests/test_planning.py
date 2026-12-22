@@ -69,7 +69,8 @@ def test_inflation_is_measured_not_hardcoded():
     # so it reflects real data rather than a frozen constant.
     from backend.services import assumptions
     from backend.services.inflation_service import trailing_annual_inflation_pct
-    assert trailing_annual_inflation_pct() > 0
+    trailing = trailing_annual_inflation_pct()
+    assert trailing is not None and trailing > 0
     assert assumptions.annual_inflation_pct() > 0
 
 

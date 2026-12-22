@@ -295,3 +295,170 @@ def test_band_percentiles_match_numpy_and_stay_ordered():
     assert band["typical"]["value"] == pytest.approx(10_000 * (1 + p50), abs=0.01)
     assert (band["pessimistic"]["value"] <= band["typical"]["value"]
             <= band["optimistic"]["value"])
+
+
+# ── Regression tests from forensic math audit ────────────────────────────────
+
+def test_project_portfolio_rolling_windows_reset_to_target_weights():
+    """Rolling windows must start at target weights rather than drifting with
+    decades of buy-and-hold compounding from t=0."""
+    import pandas as pd
+    from backend.services.projection import _rolling_portfolio_returns
+
+    # 15 years of calm asset (+1.5%/yr) + fast asset (+15%/yr), then 1y crash
+    # where calm gains +4% and fast drops -30%.
+    days_pre = 252 * 15
+    days_win = 252
+    idx = pd.bdate_range("2005-01-03", periods=days_pre + days_win + 1)
+    calm = np.concatenate([
+        100.0 * (1.015 ** (np.arange(days_pre) / 252.0)),
+        100.0 * (1.015 ** 15) * np.linspace(1.0, 1.04, days_win + 1),
+    ])
+    fast = np.concatenate([
+        100.0 * (1.15 ** (np.arange(days_pre) / 252.0)),
+        100.0 * (1.15 ** 15) * np.linspace(1.0, 0.70, days_win + 1),
+    ])
+    frame = pd.DataFrame({"BIL": calm, "QQQ": fast}, index=idx)
+    windowed = _rolling_portfolio_returns(frame, {"BIL": 0.5, "QQQ": 0.5}, days_win, step=1)
+    last_start, last_ret = windowed[-1]
+    assert last_start == days_pre
+    # True 50/50 return: 0.5*(+4%) + 0.5*(-30%) = -13.0% (drifted series gave -25.5%)
+    assert last_ret == pytest.approx(-0.13, abs=1e-4)
+
+
+def test_eurostat_quarterly_hpi_normalizes_for_real_estate_valuation():
+    """German Eurostat keys ('2022-Q3') must normalize to '2022-09' so
+    purchases in 2022-11 compare against 2022-Q3, not 2021-Q4."""
+    from datetime import date
+    from types import SimpleNamespace
+    from backend.services import holdings_valuation as hv
+
+    hpi = {"2021-Q4": 152.0, "2022-Q3": 165.0, "2026-Q1": 154.0}
+    holding = SimpleNamespace(
+        id=1, asset_type="real_estate", purchase_date=date(2022, 11, 1),
+        purchase_amount=300_000.0, currency="EUR", manual_current_value=None,
+    )
+    with patch("backend.services.eurostat_service.get_house_price_index", return_value=hpi):
+        vals = hv._real_estate_values([holding], market="DE")
+    assert vals[1]["value"] == pytest.approx(300_000.0 * 154.0 / 165.0, abs=0.05)
+    assert vals[1]["change_pct"] == pytest.approx(-6.7, abs=0.1)
+
+
+def test_rent_vs_buy_conserves_initial_outlay_when_cash_below_closing_costs():
+    """With down_payment_includes_costs=True and cash < purchase_costs,
+    lowering cash further must not leave buyer identical while worsening renter."""
+    r_at_costs = compare_rent_vs_buy(
+        down_payment=320_000, monthly_rent=20_000, years=10,
+        home_price=5_000_000, housing_annual_growth_pct=30.0,
+        portfolio_annual_growth_pct=33.0, rent_annual_growth_pct=30.0,
+        mortgage_annual_rate_pct=39.0, mortgage_term_years=10,
+        down_payment_includes_costs=True, market="TR",
+    )
+    r_below = compare_rent_vs_buy(
+        down_payment=100_000, monthly_rent=20_000, years=10,
+        home_price=5_000_000, housing_annual_growth_pct=30.0,
+        portfolio_annual_growth_pct=33.0, rent_annual_growth_pct=30.0,
+        mortgage_annual_rate_pct=39.0, mortgage_term_years=10,
+        down_payment_includes_costs=True, market="TR",
+    )
+    assert r_below["buy"]["net_worth"] == pytest.approx(r_at_costs["buy"]["net_worth"], abs=1.0)
+    assert r_below["rent"]["net_worth"] == pytest.approx(r_at_costs["rent"]["net_worth"], abs=1.0)
+
+
+def test_backtest_drawdown_reports_trough_loss_and_exact_recovery_days():
+    """Drawdown loss must be peak - trough (not start - global_min) and
+    recovery_trading_days must not overcount the trough day."""
+    import pandas as pd
+    from backend.services.backtest import _max_drawdown
+
+    # Start 100 -> rally 200 -> crash -25% to 150 -> recover to 200 next day
+    s = pd.Series(
+        [100.0, 200.0, 150.0, 200.0],
+        index=pd.bdate_range("2024-01-01", periods=4),
+    )
+    dd = _max_drawdown(s)
+    assert dd["max_drawdown_pct"] == pytest.approx(-25.0, abs=0.01)
+    assert dd["drawdown_peak_value"] == pytest.approx(200.0)
+    assert dd["drawdown_trough_value"] == pytest.approx(150.0)
+    assert dd["drawdown_loss_amount"] == pytest.approx(50.0)
+    assert dd["recovery_trading_days"] == 1
+
+
+def test_assumptions_yoy_uses_calendar_span_when_month_missing():
+    """A missing month (like 2025-10 in US BLS) must not stretch YoY to 13 months."""
+    from backend.services.assumptions import _yoy_from_index
+
+    idx = {
+        "2025-06": 434.594, "2025-07": 435.489, "2025-08": 436.0,
+        "2025-09": 437.0, "2025-11": 439.0, "2025-12": 440.0,
+        "2026-01": 441.0, "2026-02": 442.0, "2026-03": 443.0,
+        "2026-04": 444.0, "2026-05": 446.38, "2026-06": 446.945,
+        "2026-07": 447.963,
+    }
+    assert _yoy_from_index(idx) == pytest.approx(2.9, abs=0.05)
+
+
+def test_debt_check_returns_none_when_portfolio_beats_debt_rate():
+    """Never show a negative repayment advantage."""
+    from backend.services import debt_check
+
+    assert debt_check.check(
+        debt=100_000, budget=100_000, card_monthly_rate_pct=4.25,
+        portfolio_annual_growth_pct=70.0, market="TR",
+    ) is None
+
+
+def test_budget_split_percentages_always_sum_to_100():
+    from backend.services.budget_split import split
+
+    res = split(
+        budget=1000, risk_score=4.4444, monthly_outgoings=55.566,
+        entry_threshold=300, path="hybrid",
+    ).as_dict()
+    assert res["reserve_pct"] + res["property_pct"] + res["market_pct"] == pytest.approx(100.0, abs=1e-9)
+
+
+def test_portfolio_history_seeds_day_zero_price_across_market_holidays():
+    """A cross-market holiday on idx[0] must not drop a holding to 0 and invent +100%."""
+    from datetime import date, timedelta
+    from types import SimpleNamespace
+    import pandas as pd
+    from backend.services import portfolio_history as ph
+
+    today = date.today()
+    d_prev = today - timedelta(days=5)
+    d0 = today - timedelta(days=2)
+    d1 = today - timedelta(days=1)
+    # BIST trades on d0 and d1; SPY traded on d_prev and d1 (holiday on d0).
+    bist = pd.Series([100.0, 100.0], index=pd.to_datetime([d0, d1]))
+    spy = pd.Series([100.0, 100.0], index=pd.to_datetime([d_prev, d1]))
+
+    h1 = SimpleNamespace(
+        id=1, asset_type="stock", ticker="THYAO.IS", quantity=10.0,
+        purchase_amount=1000.0, purchase_date=today - timedelta(days=60),
+        currency="TRY", manual_current_value=None,
+    )
+    h2 = SimpleNamespace(
+        id=2, asset_type="etf", ticker="SPY", quantity=10.0,
+        purchase_amount=1000.0, purchase_date=today - timedelta(days=60),
+        currency="TRY", manual_current_value=None,
+    )
+    with patch.object(ph, "fetch_price_history", return_value={"THYAO.IS": bist, "SPY": spy}), \
+         patch.object(ph, "enrich_holdings", return_value={}), \
+         patch.object(ph.fx_service, "rate", return_value=1.0), \
+         patch.object(ph, "_daily_rates", return_value={d0: 1.0, d1: 1.0}):
+        out = ph.portfolio_value_history([h1, h2], days=3, user_currency="TRY", market="TR")
+    assert out["change_pct"] == pytest.approx(0.0, abs=0.01)
+    assert out["series"][0]["value"] == pytest.approx(2000.0)
+
+
+def test_lookup_ticker_does_not_default_unknown_currency_to_usd(client):
+    """When fast_info fails on a .IS ticker and currency is None, resolve via
+    ticker_currency -> TRY instead of multiplying by USD/TRY (~40x)."""
+    fake_lookup = {"ticker": "THYAO.IS", "name": "Turkish Airlines", "price": 300.0, "currency": None, "exchange": None}
+    with patch("backend.services.ticker_lookup.lookup", return_value=fake_lookup):
+        res = client.get("/holdings/lookup", params={"ticker": "THYAO.IS"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["currency"] == "TRY"
+    assert body["price_in_user_currency"] == pytest.approx(300.0)

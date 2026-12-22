@@ -23,14 +23,13 @@ from backend.exceptions import MarketDataError
 MIN_WEIGHT_COVERAGE = 0.8
 
 
-def build_normalized_series(history: dict, weights: dict[str, float]) -> pd.Series:
+def align_weighted_frame(
+    history: dict, weights: dict[str, float]
+) -> tuple[pd.DataFrame, dict[str, float]]:
     """
-    Combine per-ticker price series into one portfolio series that starts
-    at exactly 1.0, using ONLY tickers that have data, with their weights
-    renormalized to sum to 1.0.
-
-    Raises MarketDataError if no overlapping history exists or if the
-    covered weight is below MIN_WEIGHT_COVERAGE.
+    Build the overlapping price DataFrame for tickers with data, enforce
+    MIN_WEIGHT_COVERAGE, and return `(frame, renormalized_weights)` where
+    the surviving weights sum to 1.0.
     """
     frame = pd.DataFrame({t: s for t, s in history.items() if s is not None and not s.empty}).dropna()
     if frame.empty:
@@ -47,9 +46,23 @@ def build_normalized_series(history: dict, weights: dict[str, float]) -> pd.Seri
             f"missing data for {missing}"
         )
 
-    # Renormalize the surviving weights so the series is a faithful 1.0-based
-    # representation of the ACTUAL held mix, not a shrunken fraction of it.
     scale = 1.0 / covered_weight
+    norm_weights = {t: w * scale for t, w in covered.items()}
+    return frame[list(norm_weights)], norm_weights
+
+
+def build_normalized_series(history: dict, weights: dict[str, float]) -> pd.Series:
+    """
+    Combine per-ticker price series into one portfolio series that starts
+    at exactly 1.0, using ONLY tickers that have data, with their weights
+    renormalized to sum to 1.0.
+
+    Raises MarketDataError if no overlapping history exists or if the
+    covered weight is below MIN_WEIGHT_COVERAGE.
+    """
+    frame, norm_weights = align_weighted_frame(history, weights)
     normalised = frame / frame.iloc[0]  # each asset starts at 1.0
-    series = sum(normalised[t] * (w * scale) for t, w in covered.items())
+    series = pd.Series(0.0, index=frame.index, dtype=float)
+    for t, w in norm_weights.items():
+        series = series + normalised[t] * w
     return series

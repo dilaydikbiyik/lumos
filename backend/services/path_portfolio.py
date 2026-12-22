@@ -65,13 +65,35 @@ def build_for_path(path: Optional[str], risk_score: float, budget: float, market
 
 
 async def committed_property(db, user) -> float:
-    """What the reader already holds in property — the split plans around it."""
+    """What the reader already holds in property — in their current market's
+    currency — so the split plans around it accurately even after a market switch."""
+    import asyncio
     from backend.repositories import holding_repository
-    from backend.services.holdings_valuation import REAL_ESTATE_TYPES
+    from backend.services import fx_service
+    from backend.services.holdings_valuation import LEGACY_CURRENCY, REAL_ESTATE_TYPES
 
     holdings = await holding_repository.list_for_user(db, user.id)
-    return sum((h.manual_current_value or h.purchase_amount or 0)
-               for h in holdings if h.asset_type in REAL_ESTATE_TYPES)
+    prop_holdings = [h for h in holdings if h.asset_type in REAL_ESTATE_TYPES]
+    if not prop_holdings:
+        return 0.0
+    target_ccy = get_market_pack(getattr(user, "market", None)).currency
+
+    def _sum_converted() -> float:
+        total = 0.0
+        for h in prop_holdings:
+            amt = float(h.manual_current_value or h.purchase_amount or 0)
+            if amt <= 0:
+                continue
+            held_ccy = (getattr(h, "currency", None) or LEGACY_CURRENCY).upper()
+            if held_ccy == target_ccy:
+                total += amt
+            else:
+                rate = fx_service.rate(held_ccy, target_ccy)
+                if rate:
+                    total += amt * rate
+        return total
+
+    return await asyncio.to_thread(_sum_converted)
 
 
 def plan_targets(portfolio, plan, market: str | None = None, holdings=None) -> list[dict]:

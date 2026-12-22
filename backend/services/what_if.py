@@ -33,9 +33,10 @@ same language as the user's question. Do not append a legal disclaimer — the
 interface already displays a persistent educational notice."""
 
 
-def _extract_change(question: str, lang: str = "tr") -> dict:
+def _extract_change(question: str, lang: str = "tr", tier: str | None = None) -> dict:
     raw = _dispatch(
         [{"role": "user", "content": question}], _EXTRACT_PROMPT, max_tokens=200,
+        tier=tier,
         language=lang,
         # Pulling a number and a field name out of one sentence does not need
         # the model that later has to explain the result.
@@ -72,12 +73,14 @@ def _diff_summary(before: PortfolioRecommendResponse, after: PortfolioRecommendR
 
 def answer_what_if(question: str, current_risk_score: float, current_budget: float,
                    market: str = "TR", lang: str = "tr", path: str | None = None,
-                   monthly_outgoings: float | None = None) -> dict:
+                   monthly_outgoings: float | None = None,
+                   committed_property: float = 0.0,
+                   tier: str | None = None) -> dict:
     """
     Returns {"understood": bool, "answer": str|None, "diff": dict|None}.
     When not understood, the caller should fall back to normal chat.
     """
-    change = _extract_change(question, lang)
+    change = _extract_change(question, lang, tier=tier)
     if not change.get("understood"):
         return {"understood": False, "answer": None, "diff": None}
 
@@ -108,9 +111,11 @@ def answer_what_if(question: str, current_risk_score: float, current_budget: flo
     from backend.services.path_portfolio import build_for_path
 
     before, _ = build_for_path(path, current_risk_score, current_budget, market, lang,
-                               monthly_outgoings=monthly_outgoings)
+                               monthly_outgoings=monthly_outgoings,
+                               committed_property=committed_property)
     after, _ = build_for_path(path, new_risk, new_budget, market, lang,
-                              monthly_outgoings=monthly_outgoings)
+                              monthly_outgoings=monthly_outgoings,
+                              committed_property=committed_property)
     diff = _diff_summary(before, after)
     diff["before_budget"], diff["after_budget"] = current_budget, new_budget
 
@@ -119,7 +124,7 @@ def answer_what_if(question: str, current_risk_score: float, current_budget: flo
         f"REAL before/after numbers (computed by the portfolio engine):\n"
         f"{json.dumps(diff, ensure_ascii=False, indent=2)}"
     )
-    answer = generate_text(context, system=_ANSWER_SYSTEM, language=lang)
+    answer = generate_text(context, system=_ANSWER_SYSTEM, language=lang, tier=tier)
     # _ANSWER_SYSTEM tells the model to use only the numbers it was given.
     # That is an instruction, not a guarantee — and this is the riskiest
     # prose in the app, because the answer is a claim about what CHANGES

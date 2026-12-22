@@ -42,12 +42,14 @@ _ADVISOR_PROMPT = _ADVISOR_PROMPTS["tr"]
 # per-request language and market — an English reader looking at the German
 # market still got Turkish prose about Türkiye.
 _ONESHOT_SYSTEM = (
-    "You are Lumos's financial-education writer for absolute beginners. "
-    "Follow the user prompt exactly, including the language and market it "
-    "specifies, and return ONLY the requested text. Plain everyday language; "
-    "explain any finance term inline the first time it appears. Never ask the "
-    "reader questions, never run a quiz, never give buy/sell advice or "
-    "predictions, and never append legal disclaimers (the app shows a "
+    "You are Lumos's financial-education writer for beginners. Follow the user "
+    "prompt exactly, including the language and market it specifies, and "
+    "return ONLY the requested text. Use plain, direct, human phrasing; "
+    "explain any finance term inline the first time it appears. Never use "
+    "emojis, filler praise, 'not only X, but also Y' clichés, or repeated "
+    "em-dashes (use periods, commas, colons, or parentheses instead). Never "
+    "ask the reader questions, never run a quiz, never give buy/sell advice "
+    "or predictions, and never append legal disclaimers (the app shows a "
     "persistent notice)."
 )
 
@@ -571,11 +573,14 @@ _LANGUAGE_NAMES = {"tr": "Turkish", "en": "English", "de": "German"}
 def _language_directive(language: str) -> str:
     name = _LANGUAGE_NAMES.get(language, "English")
     return (
-        f"\n\n---\nFINAL INSTRUCTION, OVERRIDES EVERYTHING ABOVE — LANGUAGE: "
+        f"\n\n---\nFINAL INSTRUCTION, OVERRIDES EVERYTHING ABOVE — LANGUAGE & STYLE: "
         f"Write every word of your reply in {name}. This includes greetings, "
-        f"button-like phrases, encouragement and any closing line. Do not mix "
-        f"in another language even for a single word, whatever language the "
-        f"data above happens to be written in."
+        f"encouragement and any closing line. Do not mix in another language "
+        f"even for a single word, whatever language the data above happens to "
+        f"be written in. Write plainly and naturally: never use emojis, skip "
+        f"canned praise openers ('Great!', 'Harika!', 'Sehr gut!'), avoid "
+        f"'not just X, but also Y' phrasing, and prefer periods, commas, colons "
+        f"or parentheses over repeated em-dashes."
     )
 
 
@@ -658,7 +663,12 @@ def chat(
     )
 
 
-def extract_profile(messages: list[dict], language: str = "tr", currency: str = "TRY") -> dict:
+def extract_profile(
+    messages: list[dict],
+    language: str = "tr",
+    currency: str = "TRY",
+    tier: Optional[str] = None,
+) -> dict:
     """
     Extract structured risk-profile answers from a completed profiling
     conversation. Returns a dict matching RiskProfileAnswers fields.
@@ -678,6 +688,7 @@ def extract_profile(messages: list[dict], language: str = "tr", currency: str = 
         [{"role": "user", "content": f"CONVERSATION:\n{transcript}"}],
         extract_system,
         max_tokens=512,
+        tier=tier,
         language=language,
     )
 
@@ -716,21 +727,36 @@ _LIGHT_JOB_MODELS = ("gemini-2.5-flash-lite", "gemini-2.5-flash",
                      "gemma-3-27b-it", "llama-3.1-8b-instant")
 
 
-def generate_text(prompt: str, system: Optional[str] = None, cache: bool = False,
-                  job: str = "standard") -> str:
+def ai_text_cache_key(prompt: str, system: Optional[str] = None) -> str:
+    return "ai_text:" + hashlib.sha1(
+        (prompt + "||" + (system or "")).encode()
+    ).hexdigest()
+
+
+def generate_text(
+    prompt: str,
+    system: Optional[str] = None,
+    cache: bool = False,
+    job: str = "standard",
+    language: Optional[str] = None,
+    tier: Optional[str] = None,
+) -> str:
     """
-    One-shot text generation (used for explainer / REIT prompt calls).
+    One-shot text generation (used for explainer / REIT / what-if calls).
 
     Args:
-        prompt:  The user-turn prompt.
-        system:  Optional override system prompt.
-        cache:   Daily cache for deterministic calls — quota isn't burned
-                 again and again for the same portfolio explanation.
-        job:     "light" for mechanical work — summarising a few headlines,
-                 pulling a number out of a sentence. These run on small fast
-                 models, because spending the advisor's model on them is how
-                 a fifty-a-day quota disappears before anyone asks a real
-                 question.
+        prompt:   The user-turn prompt.
+        system:   Optional override system prompt.
+        cache:    Daily cache for deterministic calls — quota isn't burned
+                  again and again for the same portfolio explanation.
+        job:      "light" for mechanical work — summarising a few headlines,
+                  pulling a number out of a sentence. These run on small fast
+                  models, because spending the advisor's model on them is how
+                  a fifty-a-day quota disappears before anyone asks a real
+                  question.
+        language: Optional language code for language-aware model checks.
+        tier:     Optional user plan tier ("free"/"plus"/"pro") so paying
+                  readers' prompts stay on their tier's provider chain.
 
     Returns:
         Generated text.
@@ -739,9 +765,7 @@ def generate_text(prompt: str, system: Optional[str] = None, cache: bool = False
     if cache:
         from backend.services import cache as cache_service
 
-        cache_key = "ai_text:" + hashlib.sha1(
-            (prompt + "||" + (system or "")).encode()
-        ).hexdigest()
+        cache_key = ai_text_cache_key(prompt, system)
         hit = cache_service.get(cache_key)
         if hit is not None:
             logger.info("ai_text_cache_hit key=%s", cache_key[:20])
@@ -751,8 +775,10 @@ def generate_text(prompt: str, system: Optional[str] = None, cache: bool = False
         [{"role": "user", "content": prompt}],
         system or _ONESHOT_SYSTEM,
         max_tokens=512,
+        tier=tier,
         model_filter=(lambda m: any(name in m.lower() for name in _LIGHT_JOB_MODELS))
         if job == "light" else None,
+        language=language,
     )
     if cache_key:
         from backend.services import cache as cache_service

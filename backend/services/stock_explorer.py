@@ -61,14 +61,27 @@ def _measure(series: Optional[pd.Series]) -> Optional[dict]:
     }
 
 
-def _real(change_pct: float, market: str) -> Optional[float]:
-    """Inflation-adjusted, or None when the deflator cannot be read."""
+def _deflator(market: str) -> Optional[float]:
+    """Cumulative CPI factor (1 + cpi_change/100) for WINDOW_YEARS, or None."""
     try:
         start, end = inflation_service.inflation_window(WINDOW_YEARS, market)
-        return round(inflation_service.real_return_pct(change_pct, start, end, market), 1)
+        cpi_pct = inflation_service.cpi_change_pct(start, end, market)
+        factor = 1.0 + cpi_pct / 100.0
+        return factor if factor > 0 else None
     except (ValueError, KeyError, ZeroDivisionError):   # missing CPI months — nominal only
         logger.info("no deflator for %s over %sy", market, WINDOW_YEARS)
         return None
+
+
+def _real(change_pct: float, market: str) -> Optional[float]:
+    """Inflation-adjusted return, or None when the deflator cannot be read."""
+    factor = _deflator(market)
+    if factor is None:
+        return None
+    return round(((1.0 + change_pct / 100.0) / factor - 1.0) * 100.0, 1)
+
+
+_DEFAULT_REAL = _real
 
 
 def explore(market: str) -> dict:
@@ -96,16 +109,28 @@ def explore(market: str) -> dict:
         logger.warning("stock explorer: no market data (%s)", exc)
         return {"available": False, "market": pack.code, "stocks": []}
 
+    # Compute the market CPI deflator once outside the loop (while still
+    # honouring monkeypatched `_real` in unit tests).
+    if _real is _DEFAULT_REAL:
+        factor = _deflator(pack.code)
+        def to_real(chg: float) -> Optional[float]:
+            if factor is None:
+                return None
+            return round(((1.0 + chg / 100.0) / factor - 1.0) * 100.0, 1)
+    else:
+        def to_real(chg: float) -> Optional[float]:
+            return _real(chg, pack.code)
+
     index = _measure(history.get(index_ticker))
     if index:
-        index["real_change_pct"] = _real(index["change_pct"], pack.code)
+        index["real_change_pct"] = to_real(index["change_pct"])
 
     rows = []
     for stock in stocks:
         facts = _measure(history.get(stock["ticker"]))
         if facts is None:
             continue             # a company with too short a record is left out, not estimated
-        facts["real_change_pct"] = _real(facts["change_pct"], pack.code)
+        facts["real_change_pct"] = to_real(facts["change_pct"])
         if index and index["volatility_pct"]:
             facts["swing_vs_index"] = round(facts["volatility_pct"] / index["volatility_pct"], 1)
         rows.append({**stock, **facts})

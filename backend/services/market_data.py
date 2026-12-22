@@ -8,6 +8,8 @@ Supported asset classes:
   - REIT ETFs: VNQ, SCHH  (added in Phase 3.5)
 """
 
+import hashlib
+import json
 import logging
 
 import pandas as pd
@@ -57,11 +59,12 @@ def fetch_price_history(
         dict mapping ticker → pd.Series of daily adjusted close prices.
     """
     tickers = tickers or DEFAULT_TICKERS
-    # `adjusted=False` returns plain prices with no dividends folded in. Every
-    # existing caller wants adjusted (total-return) prices and keeps its old
-    # cache key; the unadjusted series gets its own, so the two can never be
-    # served for each other.
-    cache_key = f"price_history:{'_'.join(sorted(tickers))}:{period}"
+    # Hash the JSON-serialized sorted ticker list so tickers containing `_` or
+    # punctuation can never collide on a delimiter.
+    tickers_digest = hashlib.sha256(
+        json.dumps(sorted(tickers), separators=(",", ":")).encode()
+    ).hexdigest()[:24]
+    cache_key = f"price_history:{tickers_digest}:{period}"
     if not adjusted:
         cache_key += ":unadjusted"
     stale_key = f"stale:{cache_key}"

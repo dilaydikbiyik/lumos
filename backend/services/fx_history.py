@@ -26,6 +26,14 @@ from backend.services.market_data import fetch_price_history
 logger = logging.getLogger("lumos.fx_history")
 
 
+def _needs_normalise(s: pd.Series) -> bool:
+    if not isinstance(s.index, pd.DatetimeIndex):
+        return True
+    if s.index.tz is not None:
+        return True
+    return bool((s.index != s.index.normalize()).any())
+
+
 def _naive(s: pd.Series) -> pd.Series:
     s = s.dropna().copy()
     idx = pd.to_datetime(s.index)
@@ -48,16 +56,33 @@ def in_home_currency(history: dict[str, pd.Series], home: str,
         except Exception as exc:          # no rates means no foreign series, said below
             logger.warning("fx history unavailable for %s (%s)", pairs, type(exc).__name__)
             fetched = {}
+        missing_fx = []
         for c, pair in zip(foreign, pairs):
             series = fetched.get(pair)
             if series is not None and not series.empty:
                 rates[c] = _naive(series)
+            else:
+                missing_fx.append(c)
+        if missing_fx:
+            inv_pairs = [f"{home}{c}=X" for c in missing_fx]
+            try:
+                inv_fetched = fetch_price_history(inv_pairs, period=period)
+            except Exception as exc:
+                logger.warning("inverse fx history unavailable for %s (%s)", inv_pairs, type(exc).__name__)
+                inv_fetched = {}
+            for c, inv_pair in zip(missing_fx, inv_pairs):
+                inv_series = inv_fetched.get(inv_pair)
+                if inv_series is not None and not inv_series.empty:
+                    cleaned = _naive(inv_series)
+                    cleaned = cleaned[cleaned > 0]
+                    if not cleaned.empty:
+                        rates[c] = 1.0 / cleaned
 
     out = {}
     for ticker, cur in currency.items():
         series = history[ticker]
         if cur == home:
-            out[ticker] = series
+            out[ticker] = _naive(series) if _needs_normalise(series) else series
         elif cur in rates:
             s = _naive(series)
             rate = rates[cur].reindex(s.index, method="ffill")

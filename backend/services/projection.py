@@ -17,7 +17,7 @@ from backend.i18n import t
 from backend.markets import get_market_pack
 from backend.services.fx_history import in_home_currency
 from backend.services.market_data import fetch_price_history
-from backend.services.portfolio_series import build_normalized_series
+from backend.services.portfolio_series import align_weighted_frame
 
 logger = logging.getLogger("lumos.projection")
 
@@ -160,7 +160,7 @@ def _paired_bands(returns, series, window: int, amount: float, market: str) -> d
     window is used and there is no real figure to pair it with.
     """
     real_band, nominals = _real_band_daily(series, window, 21, market)
-    if real_band is None:
+    if real_band is None or nominals is None:
         return {**_band(returns, amount), "real_band": None,
                 "windows_analysed": len(returns)}
     return {**_band(nominals, amount), "real_band": real_band,
@@ -231,30 +231,90 @@ def project_asset(ticker: str, amount: float, years: int, lang: str = "tr",
     }
 
 
+def _rolling_portfolio_returns(
+    frame, norm_weights: dict[str, float], window: int, step: int,
+) -> list[tuple[int, float]]:
+    """
+    (start_idx, total_return) for every `window`-length rolling slice where
+    the portfolio begins EACH window at its target `norm_weights`.
+
+    Normalising once at t=0 lets high-growth equities drift to 80–90% of a
+    conservative portfolio over 15–20 years, mismeasuring every recent window.
+    """
+    cols = list(norm_weights)
+    w_vec = np.array([norm_weights[c] for c in cols], dtype=float)
+    arr = frame[cols].to_numpy(dtype=float)
+    out: list[tuple[int, float]] = []
+    for start in range(0, len(arr) - window, step):
+        begin = arr[start]
+        if np.any(begin <= 0):
+            continue
+        end = arr[start + window]
+        ret = float(np.dot(w_vec, end / begin) - 1.0)
+        out.append((start, ret))
+    return out
+
+
+def _paired_portfolio_bands(
+    frame,
+    windowed: list[tuple[int, float]],
+    window: int,
+    amount: float,
+    market: str,
+) -> dict:
+    """Nominal and real bands over the same target-weighted rolling windows."""
+    from backend.services import inflation_service
+
+    index = [str(i)[:7] for i in frame.index]
+    all_nominals = [ret for _, ret in windowed]
+    reals: list[float] = []
+    paired_nominals: list[float] = []
+    for start, nominal in windowed:
+        try:
+            reals.append(
+                inflation_service.real_return_pct(
+                    nominal * 100, index[start], index[start + window], market
+                ) / 100
+            )
+            paired_nominals.append(nominal)
+        except Exception:
+            continue
+    if len(reals) < MIN_WINDOWS:
+        return {**_band(all_nominals, amount), "real_band": None,
+                "windows_analysed": len(all_nominals)}
+    p10, p50, p90 = np.percentile(np.array(reals), [10, 50, 90])
+    real_band = {
+        "pessimistic_pct": round(float(p10) * 100, 1),
+        "typical_pct": round(float(p50) * 100, 1),
+        "optimistic_pct": round(float(p90) * 100, 1),
+        "windows_analysed": len(reals),
+    }
+    return {**_band(paired_nominals, amount), "real_band": real_band,
+            "windows_analysed": len(paired_nominals)}
+
+
 def project_portfolio(weights: dict[str, float], amount: float, years: int,
                       lang: str = "tr", market: str = "TR") -> dict:
     """
     Scenario band for a whole weighted portfolio, not a single asset.
 
-    We build the combined daily value series (same normalisation as
-    backtest.py) and run the rolling-window distribution on THAT series —
-    so diversification's smoothing effect shows up in the band width.
+    Each rolling window begins at the target weights (renormalized over
+    covered tickers) and runs buy-and-hold within that window (no intra-window
+    rebalancing), so diversification's smoothing effect is measured at the
+    intended mix rather than a decades-drifted series.
     """
     # Same reasoning as the single asset: the whole record. A portfolio band
     # is bounded by its SHORTEST member's history, so the cap bit hardest
     # exactly where a mix includes one young fund.
     history = in_home_currency(fetch_price_history(list(weights), period="max"),
                                get_market_pack(market).currency, "max")
-    # Renormalized, coverage-guarded series (starts at 1.0) — partial
-    # yfinance data can no longer shrink the portfolio into a fake tiny return.
-    portfolio_series = build_normalized_series(history, weights)
-    values = portfolio_series.to_numpy()
+    frame, norm_weights = align_weighted_frame(history, weights)
 
     window = years * TRADING_DAYS_PER_YEAR
-    returns = _rolling_window_returns(values, window, step=21)
+    windowed = _rolling_portfolio_returns(frame, norm_weights, window, step=21)
 
-    independent = _independent_periods(len(values), window)
-    if len(returns) < MIN_WINDOWS or independent < MIN_INDEPENDENT_PERIODS:
+    independent = _independent_periods(len(frame), window)
+    if len(windowed) < MIN_WINDOWS or independent < MIN_INDEPENDENT_PERIODS:
         return {
             "available": False,
             "reason": (
@@ -262,7 +322,7 @@ def project_portfolio(weights: dict[str, float], amount: float, years: int,
             ),
         }
 
-    years_covered = round(len(values) / TRADING_DAYS_PER_YEAR, 1)
+    years_covered = round(len(frame) / TRADING_DAYS_PER_YEAR, 1)
     return {
         "available": True,
         "independent_periods": independent,
@@ -270,7 +330,7 @@ def project_portfolio(weights: dict[str, float], amount: float, years: int,
         "years": years,
         "history_years": years_covered,
         "tickers": list(weights),
-        **_paired_bands(returns, portfolio_series, window, amount, market),
+        **_paired_portfolio_bands(frame, windowed, window, amount, market),
         "honesty_note": (
             t("projection.note_portfolio", lang, years=years)
         ),

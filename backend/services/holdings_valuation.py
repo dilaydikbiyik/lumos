@@ -57,7 +57,7 @@ _KNOWN_CURRENCY = {
 }
 
 
-def ticker_currency(ticker: str) -> str:
+def ticker_currency(ticker: str) -> Optional[str]:
     """
     ISO 4217 the symbol is quoted in.
 
@@ -94,7 +94,9 @@ def ticker_currency(ticker: str) -> str:
 def _price_on_or_before(series, target: date) -> Optional[float]:
     """Closest closing price at or before the target date."""
     try:
-        eligible = series[series.index.date <= target]
+        import pandas as pd
+
+        eligible = series[pd.DatetimeIndex(series.index).date <= target]
         if len(eligible) == 0:
             return None
         return float(eligible.iloc[-1])
@@ -213,7 +215,19 @@ def _national_housing_index(market: str) -> dict[str, float]:
     if source == "eurostat":
         from backend.services import eurostat_service
 
-        return eurostat_service.get_house_price_index(market) or {}
+        raw = eurostat_service.get_house_price_index(market) or {}
+        # Eurostat keys are quarterly ("2022-Q3"); normalise to quarter-end
+        # "YYYY-MM" ("2022-09") so lexicographical comparison against
+        # purchase_date.strftime("%Y-%m") never rejects the purchase year
+        # ('Q' > '1' in ASCII).
+        normalised: dict[str, float] = {}
+        for k, v in raw.items():
+            if "-Q" in k:
+                year, q = k.split("-Q", 1)
+                normalised[f"{year}-{int(q) * 3:02d}"] = v
+            else:
+                normalised[k[:7]] = v
+        return normalised
     return {}
 
 

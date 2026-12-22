@@ -10,14 +10,14 @@ from backend.limiter import limiter
 from backend.middleware.language import language
 from backend.middleware.verify_clerk import get_current_user
 from backend.repositories import user_repository
-from backend.schemas.limits import MAX_AMOUNT, Weight
+from backend.schemas.limits import MAX_AMOUNT, Ticker, Weight
 from backend.services.practice_mode import practice_snapshot
 
 router = APIRouter()
 
 
 class PracticeSnapshotRequest(BaseModel):
-    weights: dict[str, Weight] = Field(..., min_length=1, max_length=15)
+    weights: dict[Ticker, Weight] = Field(..., min_length=1, max_length=15)
     # Omitted: the market's own practice sum (MarketPack.practice_budget).
     virtual_budget: float | None = Field(None, gt=0, le=MAX_AMOUNT)
 

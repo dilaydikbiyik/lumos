@@ -64,14 +64,26 @@ class BudgetSplit:
 
     def as_dict(self) -> dict:
         total = self.total or 1.0
+        pcts = [
+            round(self.reserve / total * 100, 1),
+            round(self.property_amount / total * 100, 1),
+            round(self.market_amount / total * 100, 1),
+        ]
+        # Keep published percentages summing to 100.0 when total > 0 (avoids
+        # e.g. 33.3 + 33.3 + 33.3 = 99.9%).
+        if self.total > 0:
+            diff = round(100.0 - sum(pcts), 1)
+            if diff != 0.0:
+                largest = max(range(3), key=lambda i: pcts[i])
+                pcts[largest] = round(pcts[largest] + diff, 1)
         return {
             "reserve": round(self.reserve, 2),
             "property_amount": round(self.property_amount, 2),
             "market_amount": round(self.market_amount, 2),
             "property_vehicle": self.property_vehicle,
-            "reserve_pct": round(self.reserve / total * 100, 1),
-            "property_pct": round(self.property_amount / total * 100, 1),
-            "market_pct": round(self.market_amount / total * 100, 1),
+            "reserve_pct": pcts[0],
+            "property_pct": pcts[1],
+            "market_pct": pcts[2],
             "reasons": self.reasons,
             "reserve_is_assumed": self.reserve_is_assumed,
         }

@@ -24,7 +24,12 @@ from backend.schemas.holding import (
 )
 from backend.markets import get_market_pack
 from backend.services import fx_service, inflation_service, ticker_lookup
-from backend.services.holdings_valuation import current_value, enrich_holdings, purchase_in
+from backend.services.holdings_valuation import (
+    current_value,
+    enrich_holdings,
+    purchase_in,
+    ticker_currency,
+)
 
 router = APIRouter()
 
@@ -63,20 +68,27 @@ async def lookup_ticker(
 
     user = await user_repository.get_or_create(db, user_id)
     user_ccy = _currency_of(user)
-    asset_ccy = (result.get("currency") or "USD").upper()
-    converted = await asyncio.to_thread(
-        fx_service.convert, result["price"], asset_ccy, user_ccy
-    )
+    raw_ccy = result.get("currency")
+    if not raw_ccy:
+        raw_ccy = await asyncio.to_thread(ticker_currency, cleaned)
+    asset_ccy = raw_ccy.upper() if isinstance(raw_ccy, str) and raw_ccy else None
+    if asset_ccy:
+        result["currency"] = asset_ccy
+        converted = await asyncio.to_thread(
+            fx_service.convert, result["price"], asset_ccy, user_ccy
+        )
+    else:
+        converted = None
     result["user_currency"] = user_ccy
-    # None when the rate is unknown — the client then declines to auto-fill
-    # rather than filling in a number from the wrong currency.
+    # None when the currency or FX rate is unknown — never guess "USD" on a
+    # local ticker like THYAO.IS when fast_info fails.
     result["price_in_user_currency"] = round(converted, 4) if converted is not None else None
     return result
 
 
 def _currency_of(user) -> str:
     """The currency a user's totals are expressed in — their market's."""
-    return get_market_pack(getattr(user, "market", None)).currency
+    return get_market_pack(getattr(user, "market", None) or "TR").currency
 
 
 # Names the portfolio engine writes from a translation key. A holding
@@ -242,11 +254,15 @@ async def portfolio_drift(
     # the holdings are everything they own. Built as given (no property
     # "already committed"): a home bought with the plan's property part is
     # the plan being followed, not a reason to re-plan the target around it.
+    risk_score = user.risk_score
     target, plan = await asyncio.to_thread(
-        lambda: path_portfolio.build_for_path(
-            user.investment_path, user.risk_score, user.budget or sum(values.values()),
-            user.market or "TR", lang, monthly_outgoings=user.monthly_outgoings,
-        )
+        path_portfolio.build_for_path,
+        user.investment_path,
+        risk_score,
+        user.budget or sum(values.values()),
+        user.market or "TR",
+        lang,
+        monthly_outgoings=user.monthly_outgoings,
     )
     return compute_drift(holdings, values, path_portfolio.plan_targets(target, plan, user.market or "TR", holdings), lang)
 
@@ -289,9 +305,10 @@ async def portfolio_summary(
     enrichment = await asyncio.to_thread(enrich_holdings, holdings, _currency_of(user),
                                          user.market or "TR")
     ccy = _currency_of(user)
-    total_invested = await asyncio.to_thread(
-        lambda: sum(purchase_in(h, ccy) for h in holdings)
+    purchase_costs = await asyncio.to_thread(
+        lambda: {h.id: purchase_in(h, ccy) for h in holdings}
     )
+    total_invested = sum(purchase_costs.values())
     total_value = sum(current_value(h, enrichment) for h in holdings)
     by_type: dict[str, float] = {}
     for h in holdings:
@@ -325,14 +342,11 @@ async def portfolio_summary(
 
     # Monthly-plan tracking: what entered the portfolio this calendar month
     today = datetime.now(timezone.utc).date()
-    invested_this_month = await asyncio.to_thread(
-        lambda: sum(
-            purchase_in(h, ccy) for h in holdings
-            if (h.purchase_date or (h.created_at.date() if h.created_at else None))
-            and (h.purchase_date or h.created_at.date()).year == today.year
-            and (h.purchase_date or h.created_at.date()).month == today.month
-        )
-    )
+    invested_this_month = 0.0
+    for h in holdings:
+        entry_date = h.purchase_date or (h.created_at.date() if h.created_at else None)
+        if entry_date and entry_date.year == today.year and entry_date.month == today.month:
+            invested_this_month += purchase_costs[h.id]
 
     return PortfolioSummary(
         total_budget=user.budget,

@@ -129,23 +129,16 @@ def compare(*, amount: float, region_code: str, weights: dict[str, float],
 
     # ── Property, with the costs only it pays ───────────────────────────
     entry_cost_pct = pack_costs["transfer_tax_pct"] + pack_costs["agency_pct"]
-    # The purchase costs come out of the amount, so less is actually invested.
-    invested = amount * (1 - entry_cost_pct / 100)
+    # Total cash = property price * (1 + entry_cost_pct/100), so closing costs
+    # are charged on the property price itself rather than on total cash.
+    invested = amount / (1 + entry_cost_pct / 100)
     gross_value = invested * (1 + region_pct / 100)
-    upkeep = invested * (pack_costs["annual_upkeep_pct"] / 100) * covered_years
-    # Rent received over the period, at the market's documented gross yield.
-    rent = invested * assumptions.gross_rental_yield(market) * covered_years
-    property_value = gross_value - upkeep + rent
 
     portfolio_value = amount * (1 + portfolio["total_return_pct"] / 100)
 
-    # The inflation that actually happened over the same backward window —
-    # not today's annual rate compounded. Both sides are history, so the
-    # deflator must be too: with Türkiye's current 29.8% raised to the fifth
-    # power (+268%) against a realized +667%, every "real" figure on this
-    # page came out about fifty times too large (+111% real for both sides
-    # when the truth was +1-2%).
-    start, end = inflation_service.inflation_window(covered_years, market)
+    # The inflation that actually happened over each side's OWN backward window.
+    portfolio_years = portfolio.get("actual_years") or years
+    start, end = inflation_service.inflation_window(portfolio_years, market)
     inflation = round(inflation_service.cpi_change_pct(start, end, market), 1)
     deflator = 1 + inflation / 100
     # The property side is deflated over ITS OWN months. The region index
@@ -157,6 +150,16 @@ def compare(*, amount: float, region_code: str, weights: dict[str, float],
             region_start, region_end, market) / 100
     except Exception:
         property_deflator = deflator
+
+    # Rent and upkeep track the home's real value over the window rather than
+    # staying frozen at Year-0 nominal prices (which deflated Year-0 nominal TL
+    # rent by full 5-year CPI and erased >80% of real rental income in TR).
+    avg_real_home_value = 0.5 * (invested + gross_value / property_deflator)
+    real_upkeep = avg_real_home_value * (pack_costs["annual_upkeep_pct"] / 100) * covered_years
+    real_rent = avg_real_home_value * assumptions.gross_rental_yield(market) * covered_years
+    upkeep = real_upkeep * property_deflator
+    rent = real_rent * property_deflator
+    property_value = gross_value - upkeep + rent
 
     def _side(nominal: float, deflator: float = deflator) -> dict:
         return {

@@ -1,3 +1,4 @@
+import asyncio
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Request
@@ -62,7 +63,9 @@ async def save_profile(
     # this market's card rate, and scoring without it quoted Turkish card
     # interest to every reader in every country.
     user = await user_repository.get_or_create(db, user_id)
-    profile = compute_risk_score(answers, lang, market=user.market or "TR")
+    profile = await asyncio.to_thread(
+        compute_risk_score, answers, lang, user.market or "TR"
+    )
     await user_repository.save_risk_profile(
         db, user_id,
         risk_score=profile.risk_score,
@@ -90,17 +93,28 @@ async def get_profile(
     if user is None or user.risk_score is None:
         return None
 
+    if (
+        user.budget is None
+        or not user.time_horizon
+        or not user.loss_tolerance
+        or not user.goal
+        or not user.experience
+    ):
+        return None
+
     # Recompute with ALL stored answers — age/income modifiers included,
     # so the score matches the quiz-time score exactly (consistency = trust).
-    answers = RiskProfileAnswers(
-        budget=user.budget,
-        monthly_contribution=user.monthly_contribution,
-        time_horizon=user.time_horizon,
-        loss_tolerance=user.loss_tolerance,
-        goal=user.goal,
-        experience=user.experience,
-        age=user.age,
-        income_stability=user.income_stability,
-        high_interest_debt=user.high_interest_debt,
+    answers = RiskProfileAnswers.model_validate({
+        "budget": user.budget,
+        "monthly_contribution": user.monthly_contribution,
+        "time_horizon": user.time_horizon,
+        "loss_tolerance": user.loss_tolerance,
+        "goal": user.goal,
+        "experience": user.experience,
+        "age": user.age,
+        "income_stability": user.income_stability,
+        "high_interest_debt": user.high_interest_debt,
+    })
+    return await asyncio.to_thread(
+        compute_risk_score, answers, lang, user.market or "TR"
     )
-    return compute_risk_score(answers, lang, market=user.market or "TR")

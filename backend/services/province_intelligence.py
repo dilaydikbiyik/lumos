@@ -46,6 +46,10 @@ def _change_over_periods(prices: dict[str, float], periods_back: int) -> Optiona
     if len(prices) < 2:
         return None
     months = sorted(prices)
+    # Require at least 80% of the requested horizon so a short-history area is
+    # not silently ranked alongside full-horizon areas.
+    if len(months) - 1 < max(1, int(periods_back * 0.8)):
+        return None
     latest = months[-1]
     base_pos = max(len(months) - 1 - periods_back, 0)
     base = months[base_pos]

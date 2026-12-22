@@ -89,10 +89,10 @@ def lookup(ticker: str) -> Optional[dict]:
         try:
             info = tk.info
             name = info.get("longName") or info.get("shortName")
-        except Exception:
+        except Exception as exc:
             # .info is the slow, fragile path; a missing name is survivable,
             # a missing price is not.
-            pass
+            logger.debug("ticker .info failed for %s (%s)", symbol, type(exc).__name__)
         if not name:
             name = _name_from_search(symbol)
 
@@ -117,14 +117,24 @@ def lookup(ticker: str) -> Optional[dict]:
             cache_service.set(cache_key, {}, ttl=_MISS_TTL_SECONDS)
             return None
 
+        # Minor/sub-unit exchange currencies (e.g. LSE quotes in pence "GBp"/"GBX"):
+        # convert to major ISO currency before downstream FX conversion sees it.
+        _SUBUNIT_CURRENCIES = {"GBp": ("GBP", 100.0), "GBX": ("GBP", 100.0),
+                               "ZAc": ("ZAR", 100.0), "ILA": ("ILS", 100.0)}
+        price_val = float(price)
+        if isinstance(currency, str) and currency in _SUBUNIT_CURRENCIES:
+            major_ccy, divisor = _SUBUNIT_CURRENCIES[currency]
+            price_val /= divisor
+            currency = major_ccy
+
         result = {
             "ticker": symbol,
             # None, not the symbol: echoing "THYAO.IS" back as the asset's name
             # would look like a successful lookup and quietly become the name
             # the user stores. The client leaves the field for them instead.
             "name": name or None,
-            "price": round(float(price), 4),
-            "currency": currency or None,
+            "price": round(price_val, 4),
+            "currency": currency.upper() if isinstance(currency, str) and currency else None,
             "exchange": exchange or None,
         }
         cache_service.set(cache_key, result, ttl=_TTL_SECONDS)

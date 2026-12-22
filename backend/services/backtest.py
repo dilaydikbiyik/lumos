@@ -28,19 +28,25 @@ def _max_drawdown(series: pd.Series) -> dict:
     drawdown = series / running_max - 1.0
     trough_idx = drawdown.idxmin()
     depth = float(drawdown.min())
+    peak_value = float(running_max.loc[trough_idx])
+    trough_value = float(series.loc[trough_idx])
 
-    # Recovery: first index after trough where the previous peak is regained
+    # Recovery: trading days after the trough until the previous peak is regained
     if depth >= 0.0:
         recovery_days: int | None = 0
     else:
-        peak_value = running_max.loc[trough_idx]
         after = series.loc[trough_idx:]
         recovered = after[after >= peak_value]
-        recovery_days = int(len(after.loc[:recovered.index[0]])) if not recovered.empty else None
+        recovery_days = (
+            len(after.loc[:recovered.index[0]]) - 1 if not recovered.empty else None
+        )
 
     return {
         "max_drawdown_pct": round(depth * 100, 2),
         "recovery_trading_days": recovery_days,  # None = never recovered in window
+        "drawdown_peak_value": round(peak_value, 2),
+        "drawdown_trough_value": round(trough_value, 2),
+        "drawdown_loss_amount": round(max(peak_value - trough_value, 0.0), 2),
     }
 
 
@@ -111,15 +117,24 @@ def run_backtest(weights: dict[str, float], budget: float, period: str = "5y",
     if len(value_series) > 0 and sampled.index[-1] != value_series.index[-1]:
         sampled = pd.concat([sampled, value_series.iloc[[-1]]])
     chart = [
-        {"date": str(idx.date() if hasattr(idx, "date") else idx), "value": round(float(v), 2)}
+        {"date": str(idx.date() if isinstance(idx, pd.Timestamp) else idx), "value": round(float(v), 2)}
         for idx, v in sampled.items()
     ]
 
     total_return_pct = round((float(value_series.iloc[-1]) / budget - 1) * 100, 2)
 
-    # Real (inflation-adjusted) return — the honest number most apps hide
-    years = {"1y": 1, "3y": 3, "5y": 5}.get(period, 1)
-    start_month, end_month = inflation_service.inflation_window(years, market)
+    # Real (inflation-adjusted) return — deflated by the ACTUAL covered span
+    # of the overlapping price series, not the nominal requested period (if a
+    # young fund shortened a 5y backtest to 2y, deflating by 5y of CPI would
+    # manufacture a huge fake loss).
+    requested_years = {"1y": 1, "3y": 3, "5y": 5}.get(period, 1)
+    try:
+        span_days = (pd.Timestamp(value_series.index[-1]) - pd.Timestamp(value_series.index[0])).days
+        actual_years = max(round(span_days / 365.25, 2), 1 / 12) if span_days > 0 else float(requested_years)
+    except Exception:
+        actual_years = float(requested_years)
+    deflate_years = min(actual_years, float(requested_years)) if actual_years < requested_years * 0.9 else float(requested_years)
+    start_month, end_month = inflation_service.inflation_window(deflate_years, market)
     try:
         # Deflated by the READER'S inflation. This omitted the market, so
         # "the honest number most apps hide" was deflated by Turkish
@@ -134,6 +149,7 @@ def run_backtest(weights: dict[str, float], budget: float, period: str = "5y",
 
     return {
         "period": period,
+        "actual_years": round(deflate_years, 2),
         "start_value": budget,
         "final_value": round(float(value_series.iloc[-1]), 2),
         "total_return_pct": total_return_pct,

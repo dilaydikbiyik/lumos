@@ -11,7 +11,8 @@ Honest by construction:
     in the market can't have moved).
 """
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from typing import Optional
 
 import pandas as pd
 
@@ -32,21 +33,58 @@ logger = logging.getLogger("lumos.portfolio_history")
 _PERIODS = ((85, "3mo"), (175, "6mo"), (360, "1y"), (725, "2y"), (1820, "5y"), (3640, "10y"))
 
 
-def _daily_rates(base: str, quote: str, days, period: str = "3mo") -> dict:
+def _to_date(val) -> Optional[date]:
+    """Convert an index element to a plain Python `date`, or None for NaT."""
+    if val is None or val is pd.NaT:
+        return None
+    if isinstance(val, datetime):
+        d = val.date()
+        return d if isinstance(d, date) else None
+    if isinstance(val, date):
+        return val
+    ts = pd.to_datetime(val, errors="coerce")
+    if not isinstance(ts, pd.Timestamp) or ts is pd.NaT:
+        return None
+    d = ts.date()
+    return d if isinstance(d, date) else None
+
+
+def _daily_rates(base: Optional[str], quote: Optional[str], days, period: str = "3mo") -> dict:
     """{day: rate} carrying the last known rate forward; {} when unknown."""
     base, quote = (base or "").upper(), (quote or "").upper()
     if not base or not quote or base == quote:
         return {d: 1.0 for d in days}
+    inverted = False
     try:
         series = fetch_price_history([f"{base}{quote}=X"], period=period).get(f"{base}{quote}=X")
     except MarketDataError:
         series = None
     if series is None or series.empty:
+        try:
+            series = fetch_price_history([f"{quote}{base}=X"], period=period).get(f"{quote}{base}=X")
+            inverted = series is not None and not series.empty
+        except MarketDataError:
+            series = None
+    if series is None or series.empty:
         now = fx_service.rate(base, quote)
         return {d: now for d in days} if now else {}
-    by_day = {i.date(): float(v) for i, v in series.dropna().items()}
-    out, last = {}, None
-    for d in sorted(days):
+    clean = series.dropna()
+    by_day: dict[date, float] = {}
+    for i, v in zip(clean.index, clean.to_numpy()):
+        day = _to_date(i)
+        fv = float(v)
+        if day is not None and fv > 0:
+            by_day[day] = 1.0 / fv if inverted else fv
+    if not by_day:
+        return {}
+    sorted_days: list[date] = sorted(days)
+    first_day = sorted_days[0]
+    # Seed `last` from the closest known FX close on or before the first day
+    # of the window so a holiday on Day 0 never falls back to today's spot FX.
+    prior_fx_days = [d for d in by_day if d <= first_day]
+    last = by_day[max(prior_fx_days)] if prior_fx_days else None
+    out = {}
+    for d in sorted_days:
         last = by_day.get(d, last)
         if last is not None:
             out[d] = last
@@ -90,8 +128,15 @@ def portfolio_value_history(holdings, days: int = 30, user_currency: str = "TRY"
             history = {}
 
     # Trading-day index from whatever price data we have
+    idx: list[date]
     if history:
-        idx = sorted({d.date() for s in history.values() for d in s.index if d.date() >= window_start})
+        seen_days: set[date] = set()
+        for s in history.values():
+            for d in s.index:
+                day = _to_date(d)
+                if day is not None and day >= window_start:
+                    seen_days.add(day)
+        idx = sorted(seen_days)
     else:
         idx = [window_start + timedelta(days=i) for i in range(days + 1) if window_start + timedelta(days=i) <= date.today()]
     if not idx:
@@ -99,7 +144,7 @@ def portfolio_value_history(holdings, days: int = 30, user_currency: str = "TRY"
 
     enrichment = enrich_holdings(holdings, user_currency, market)
     live_ids = set()
-    per_day = {d: 0.0 for d in idx}
+    per_day: dict[date, float] = {d: 0.0 for d in idx}
 
     for h in holdings:
         series = history.get(h.ticker) if h.ticker else None
@@ -121,7 +166,7 @@ def portfolio_value_history(holdings, days: int = 30, user_currency: str = "TRY"
         if (h in live and series is not None and not series.empty
                 and fx_now is not None and to_user_now is not None):
             units = h.quantity
-            if units is None:
+            if units is None and h.purchase_date is not None:
                 entry = _price_on_or_before(series, h.purchase_date)
                 fx_then = fx_service.rate(asset_ccy, held_ccy, h.purchase_date)
                 if entry and entry > 0 and fx_then:
@@ -129,8 +174,14 @@ def portfolio_value_history(holdings, days: int = 30, user_currency: str = "TRY"
         if units is not None and series is not None and not series.empty:
             live_ids.add(h.id)
             daily = series.copy()
-            daily.index = [d.date() for d in daily.index]
-            last_price = None
+            daily.index = pd.Index([_to_date(d) for d in daily.index])
+            # Seed last_price on or before Day 0 so a cross-market holiday on
+            # idx[0] does not drop the holding to 0 and invent a +100% jump.
+            last_price = (
+                _price_on_or_before(series, idx[0])
+                if (h.purchase_date is None or h.purchase_date <= idx[0])
+                else None
+            )
             for d in idx:
                 if h.purchase_date is not None and d < h.purchase_date:
                     continue

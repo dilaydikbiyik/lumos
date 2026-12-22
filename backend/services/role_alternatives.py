@@ -91,10 +91,15 @@ def _facts(market: str, tickers: list[str]) -> dict[str, dict]:
             continue
         s = s.dropna()
         recent = s.tail(_DAYS * _WINDOW)
+        log_ret = np.log(recent / recent.shift(1)).dropna()
+        if len(log_ret) < 2:
+            continue
+        vol = float(log_ret.std() * np.sqrt(_DAYS)) * 100
+        if not np.isfinite(vol):
+            continue
         out[tk] = {
             "history_years": round(len(s) / _DAYS, 1),
-            "volatility_pct": round(float(np.log(recent / recent.shift(1)).dropna().std()
-                                          * np.sqrt(_DAYS)) * 100, 1),
+            "volatility_pct": round(vol, 1),
             "worst_drop_pct": round(float((recent / recent.cummax() - 1).min()) * 100, 1),
         }
     cache_service.set(key, out, ttl=_CACHE_TTL)

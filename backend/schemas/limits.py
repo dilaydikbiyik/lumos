@@ -18,3 +18,7 @@ MAX_ID = 2**31 - 1  # Postgres integer: a larger id is a 500, not a 404
 
 # A portfolio weight is a fraction; the routes check that they sum to 1.
 Weight = Annotated[float, Field(ge=0, le=1)]
+
+# Safe market ticker symbol — blocks arbitrary strings from reaching yfinance
+# or cache keys.
+Ticker = Annotated[str, Field(min_length=1, max_length=20, pattern=r"^[A-Za-z0-9._^-]{1,20}$")]

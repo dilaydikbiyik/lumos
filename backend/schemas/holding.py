@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from backend.schemas.limits import MAX_AMOUNT
+from backend.schemas.limits import MAX_AMOUNT, Ticker
 
 AssetType = Literal[
     "stock", "fund", "etf", "real_estate", "land",
@@ -45,7 +45,7 @@ def _strip_name(value: str) -> str:
 class HoldingCreate(BaseModel):
     asset_type: AssetType
     name: str = Field(..., min_length=1, max_length=120)
-    ticker: Optional[str] = Field(None, max_length=20)
+    ticker: Optional[Ticker] = None
     purchase_date: Optional[date] = None
     _purchase_date_ok = field_validator("purchase_date")(_not_in_the_future)
     purchase_amount: float = Field(..., gt=0, le=MAX_AMOUNT)

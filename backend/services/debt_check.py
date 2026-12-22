@@ -56,6 +56,11 @@ def check(
     investment_gain = applied * portfolio_annual_growth_pct / 100
     advantage = interest_avoided - investment_gain
 
+    # Only interrupt the user with "clear debt first" when repayment actually
+    # beats the baseline investment return; never render a negative advantage.
+    if advantage <= 0:
+        return None
+
     # Covering the debt entirely still leaves something to start with.
     leftover = max(budget - debt, 0.0)
 

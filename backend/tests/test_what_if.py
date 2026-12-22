@@ -36,7 +36,7 @@ def _mock_market_data():
 
 def test_what_if_budget_increase_uses_real_engine():
     with patch("backend.services.what_if._dispatch", return_value=EXTRACT_ADD_BUDGET), \
-         patch("backend.services.what_if.generate_text", return_value="Açıklama metni."):
+         patch("backend.services.what_if.generate_text", autospec=True, return_value="Açıklama metni."):
         result = answer_what_if("10.000 TL daha eklesem?", 5.0, 100000)
 
     assert result["understood"] is True
@@ -49,7 +49,7 @@ def test_what_if_budget_increase_uses_real_engine():
 
 def test_what_if_risk_change_shifts_allocations():
     with patch("backend.services.what_if._dispatch", return_value=EXTRACT_MORE_AGGRESSIVE), \
-         patch("backend.services.what_if.generate_text", return_value="Daha agresif olurdun."):
+         patch("backend.services.what_if.generate_text", autospec=True, return_value="Daha agresif olurdun."):
         result = answer_what_if("daha agresif olsam?", 4.0, 100000)
 
     assert result["diff"]["after_risk_score"] == 7.0
@@ -67,14 +67,14 @@ def test_what_if_unrelated_question_falls_back():
 def test_what_if_risk_score_clamped_to_bounds():
     extreme = '{"budget_delta": 0, "risk_score_delta": 20, "understood": true}'
     with patch("backend.services.what_if._dispatch", return_value=extreme), \
-         patch("backend.services.what_if.generate_text", return_value="ok"):
+         patch("backend.services.what_if.generate_text", autospec=True, return_value="ok"):
         result = answer_what_if("çok daha riskli olsam?", 9.0, 100000)
     assert result["diff"]["after_risk_score"] == 10
 
 
 def test_what_if_endpoint(client):
     with patch("backend.services.what_if._dispatch", return_value=EXTRACT_ADD_BUDGET), \
-         patch("backend.services.what_if.generate_text", return_value="Açıklama."):
+         patch("backend.services.what_if.generate_text", autospec=True, return_value="Açıklama."):
         res = client.post("/chat/what-if", json={
             "question": "10.000 TL eklesem?", "risk_score": 5.0, "budget": 100000,
         })

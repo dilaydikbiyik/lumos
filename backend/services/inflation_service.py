@@ -148,23 +148,23 @@ def cpi_change_pct(start_month: str, end_month: str, market: str = "TR") -> floa
     return (end_idx / start_idx - 1) * 100
 
 
-def trailing_annual_inflation_pct(market: str = "TR") -> float:
+def trailing_annual_inflation_pct(market: str = "TR") -> Optional[float]:
     """
     Realized inflation over the last ~12 months from the CPI index (live TCMB
     when configured, else the bundled static file). This is a MEASURED number,
     not a guess — it's what planning tools use as the live inflation assumption.
-    Returns 0.0 only if the index has too few points to compute.
+    Returns None if the index has too few points to compute.
     """
     index = _get_index(market)
     months = sorted(index)
     if len(months) < 2:
-        return 0.0
+        return None
     latest = months[-1]
     year, month = latest.split("-")
     a_year_ago = _month_at_or_before(months, f"{int(year) - 1}-{month}")
     span = _months_between(a_year_ago, latest)
     if span <= 0:
-        return 0.0
+        return None
     change = cpi_change_pct(a_year_ago, latest, market) / 100
     # A missing month is a longer span, not a higher rate. The US series has
     # no October 2025 (never published), so "a year ago" snapped to September
