@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
 import api, { extractErrorMessage } from '../utils/api'
 import useMarket from '../hooks/useMarket'
 import { percent, signedPercent } from '../utils/format'
@@ -67,7 +68,7 @@ export default function PropertyVsPortfolio({ regions = [] }) {
       if (data.available === false) setError(data.reason)
       else setResult(data)
     } catch (err) {
-      setError(extractErrorMessage(err))
+      setError(extractErrorMessage(err, t('common.error')))
     } finally {
       setLoading(false)
     }
@@ -79,7 +80,7 @@ export default function PropertyVsPortfolio({ regions = [] }) {
 
   return (
     <div className="card">
-      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>⚖️ {t('vsCompare.title')}</h3>
+      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{t('vsCompare.title')}</h3>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>{t('vsCompare.subtitle')}</p>
 
             {/* Fields carry `className="input"` and the form is a column with the
@@ -91,7 +92,7 @@ export default function PropertyVsPortfolio({ regions = [] }) {
           className="input"
           value={region}
           onChange={e => setRegion(e.target.value)}
-          aria-label={t(`explore.areaKind.${pack?.area_kind || 'region'}`, {
+          aria-label={t(`area.${pack?.area_kind || 'region'}`, {
             defaultValue: t('vsCompare.area'),
           })}
         >
@@ -142,15 +143,17 @@ export default function PropertyVsPortfolio({ regions = [] }) {
         {result && (
           <div style={{ marginTop: 14 }}>
             {[
-              { key: 'property', data: result.property, icon: '🏘️' },
-              { key: 'portfolio', data: result.portfolio, icon: '📈' },
+              { key: 'property', data: result.property, icon: 'home' },
+              { key: 'portfolio', data: result.portfolio, icon: 'trendUp' },
             ].map(({ key, data, icon }) => (
               <div key={key} style={{
                 padding: '10px 12px', borderRadius: 10, marginBottom: 8,
                 border: `1px solid ${winner === key ? 'var(--firefly)' : 'var(--border)'}`,
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <strong style={{ fontSize: 14 }}>{icon} {t(`vsCompare.${key}`)}</strong>
+                  <strong style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <Icon name={icon} size={15} /> {t(`vsCompare.${key}`)}
+                  </strong>
                   <span className="num" style={{ fontSize: 14, fontWeight: 600 }}>{money(data.real_value)}</span>
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>

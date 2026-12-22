@@ -70,7 +70,7 @@ export default function BudgetSplit() {
 
   return (
     <div className="card">
-      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>🧮 {t('budgetSplit.title')}</h3>
+      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{t('budgetSplit.title')}</h3>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
         {t('budgetSplit.subtitle', { total: money(total) })}
       </p>
@@ -129,13 +129,13 @@ export default function BudgetSplit() {
             inputMode="decimal"
             placeholder={t('budgetSplit.outgoingsPlaceholder')}
             aria-label={t('budgetSplit.outgoingsPlaceholder')}
-            style={{ flex: 1, minWidth: 160 }}
+            style={{ flex: '1 1 160px', minWidth: 0 }}
           />
-          <button className="btn btn-ghost" type="submit" disabled={saving}>
+          <button className="btn btn-ghost" type="submit" disabled={saving} style={{ flex: '1 1 100px' }}>
             {saving ? '…' : t('common.save')}
           </button>
           {editing && (
-            <button type="button" className="btn btn-ghost" onClick={() => { setEditing(false); setSaveError(null) }}>
+            <button type="button" className="btn btn-ghost" style={{ flex: '1 1 100px' }} onClick={() => { setEditing(false); setSaveError(null) }}>
               {t('common.cancel')}
             </button>
           )}
@@ -143,7 +143,7 @@ export default function BudgetSplit() {
       ) : (
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-ghost btn-full"
           onClick={() => setEditing(true)}
           style={{ marginTop: 10, fontSize: 'var(--t-micro)', color: 'var(--text-dim)', minHeight: 'var(--touch-target)' }}
         >

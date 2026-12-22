@@ -10,24 +10,24 @@ import Icon from './Icon'
  */
 
 const TIPS = [
-  { id: 'etf', emoji: '🧺' },
-  { id: 'diversification', emoji: '🥚' },
-  { id: 'inflation', emoji: '📉' },
-  { id: 'dividend', emoji: '💰' },
-  { id: 'reel-return', emoji: '📊' },
-  { id: 'liquidity', emoji: '💧' },
+  { id: 'etf', icon: 'layers' },
+  { id: 'diversification', icon: 'pieChart' },
+  { id: 'inflation', icon: 'trendDown' },
+  { id: 'dividend', icon: 'coins' },
+  { id: 'reel-return', icon: 'chart' },
+  { id: 'liquidity', icon: 'droplet' },
   // Market liquidity — "how fast can I sell this" — was the only kind the
   // app taught. It says nothing about the WRAPPER freezing: a fund closed
   // to trading, a portfolio company in liquidation, the asset inside sound
   // and the money still out of reach. Türkiye learned the difference in
   // September 2026, when the regulator suspended 131 funds at once.
-  { id: 'counterparty', emoji: '🏛️' },
-  { id: 'drawdown', emoji: '🎢' },
-  { id: 'gold', emoji: '🥇' },
-  { id: 'patience', emoji: '⏳' },
-  { id: 'reit', emoji: '🏢' },
-  { id: 'fomo', emoji: '🔥' },
-  { id: 'cost-avg', emoji: '📅' },
+  { id: 'counterparty', icon: 'landmark' },
+  { id: 'drawdown', icon: 'activity' },
+  { id: 'gold', icon: 'coins' },
+  { id: 'patience', icon: 'clock' },
+  { id: 'reit', icon: 'building' },
+  { id: 'fomo', icon: 'flame' },
+  { id: 'cost-avg', icon: 'calendar' },
 ]
 
 const STORAGE_KEY = 'lumos-learned-tips'
@@ -122,9 +122,14 @@ export default function DailyTip() {
       {/* Content */}
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <span aria-hidden="true" style={{
-          fontSize: 28, flexShrink: 0,
-          filter: 'drop-shadow(0 0 6px rgba(245,165,36,0.3))',
-        }}>{tip.emoji}</span>
+          width: 34, height: 34, borderRadius: 10,
+          background: 'rgba(245,165,36,0.1)',
+          border: '1px solid rgba(245,165,36,0.22)',
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          flexShrink: 0, marginTop: 2,
+        }}>
+          <Icon name={tip.icon} size={17} />
+        </span>
         <div>
           <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>{t(`dailyTip.tips.${tip.id}.title`)}</p>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.65 }}>{t(`dailyTip.tips.${tip.id}.body`, { unit, ...inflationExample(pack), ...realReturnExample(pack) })}</p>

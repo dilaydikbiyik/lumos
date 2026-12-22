@@ -127,7 +127,7 @@ export default function NewsDigest() {
                         lineHeight: 1.55,
                         display: 'flex', alignItems: 'flex-start', gap: 6,
                       }}>
-                        <span style={{ flexShrink: 0, fontSize: 14 }}>💡</span>
+                        <Icon name="bulb" size={14} style={{ marginTop: 2 }} />
                         <span style={{ fontStyle: 'italic' }}>{item.calmness_note}</span>
                       </div>
                     </div>

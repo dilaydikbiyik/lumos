@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
 import { isIosSafari, isStandaloneDisplay } from '../utils/install'
 import { pushSupported, subscribeToPush } from '../utils/push'
 import { isNativeApp } from '../utils/platform'
@@ -116,7 +117,9 @@ export default function InstallHint() {
     return (
       <div className="card" style={{ borderColor: 'var(--firefly-dim)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <strong style={{ fontSize: '0.95rem' }}>🔔 {t('install.notifyTitle')}</strong>
+          <strong style={{ fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+            <Icon name="bell" size={16} /> {t('install.notifyTitle')}
+          </strong>
           <button type="button" onClick={close} aria-label={t('install.dismiss')}
                   style={{
                     background: 'none', border: 'none', cursor: 'pointer',
@@ -150,7 +153,9 @@ export default function InstallHint() {
   return (
     <div className="card" style={{ borderColor: 'var(--firefly-dim)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <strong style={{ fontSize: '0.95rem' }}>📲 {t('install.title')}</strong>
+        <strong style={{ fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+          <Icon name="smartphone" size={16} /> {t('install.title')}
+        </strong>
         <button
           type="button"
           onClick={close}

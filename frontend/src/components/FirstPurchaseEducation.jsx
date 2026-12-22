@@ -13,6 +13,20 @@ import { useTranslation } from 'react-i18next'
  * Shown once per asset type, and only ever once — a card that reappears on
  * the second purchase is nagging, and the reader has already read it.
  */
+// Map holding asset_type values to the corresponding explainer.byCategory key.
+const CATEGORY_FOR_TYPE = {
+  stock: 'stocks',
+  stocks: 'stocks',
+  etf: 'fund',
+  fund: 'fund',
+  real_estate: 'reit',
+  land: 'reit',
+  reit: 'reit',
+  gold: 'gold',
+  cash: 'cash',
+  bond: 'bond',
+}
+
 export default function FirstPurchaseEducation({ assetType, onClose }) {
   const { t, i18n } = useTranslation()
   const titleRef = useRef(null)
@@ -21,16 +35,15 @@ export default function FirstPurchaseEducation({ assetType, onClose }) {
   useEffect(() => { if (assetType) titleRef.current?.focus() }, [assetType])
   if (!assetType) return null
 
-  // The category explainers already exist for every type the app can hold,
-  // enforced by a conformance test, so there is nothing to invent here.
-  const base = `explainer.byCategory.${assetType}`
+  const category = CATEGORY_FOR_TYPE[assetType] || assetType
+  const base = `explainer.byCategory.${category}`
   if (!i18n.exists(`${base}.what`)) return null
 
   return (
     <div className="card" style={{ border: '1px solid var(--firefly)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
         <strong ref={titleRef} tabIndex={-1} style={{ fontSize: '1rem' }}>
-          🎉 {t('firstPurchase.title', {
+          {t('firstPurchase.title', {
             type: t(`holdings.types.${assetType}`, { defaultValue: assetType }),
           })}
         </strong>

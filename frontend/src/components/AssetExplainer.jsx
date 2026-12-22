@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import useMarket from '../hooks/useMarket'
 import { percentFromWeight } from '../utils/format'
 import { withAlpha, CATEGORY_COLORS } from '../utils/palette'
+import Icon, { CountryBadge } from './Icon'
 
 /**
  * "What is it / why is it in your portfolio / what's the risk" card for
@@ -14,34 +15,34 @@ import { withAlpha, CATEGORY_COLORS } from '../utils/palette'
  */
 
 const ASSET_META = {
-  'XU100.IS': { icon: '🇹🇷' },
-  'SPY':      { icon: '🇺🇸' },
-  'QQQ':      { icon: '💻' },
-  'GLD':      { icon: '🥇' },
-  'VNQ':      { icon: '🏢' },
-  'SCHH':     { icon: '🏠' },
-  'VXUS':     { icon: '🌍' },
+  'XU100.IS': { country: 'TR' },
+  'SPY':      { country: 'US' },
+  'QQQ':      { icon: 'cpu' },
+  'GLD':      { icon: 'coins' },
+  'VNQ':      { icon: 'building' },
+  'SCHH':     { icon: 'home' },
+  'VXUS':     { icon: 'globe' },
   // The German UCITS universe. EU retail cannot hold US-domiciled ETFs, so
   // these are the only funds a German reader is ever shown.
-  'EXS1.DE':  { icon: '🇩🇪' },
-  'IUSA.DE':  { icon: '🇺🇸' },
-  'EUNL.DE':  { icon: '🌍' },
-  '4GLD.DE':  { icon: '🥇' },
-  'IQQP.DE':  { icon: '🏢' },
-  'XEON.DE':  { icon: '💶' },
-  'EXHA.DE':  { icon: '🏛️' },
+  'EXS1.DE':  { country: 'DE' },
+  'IUSA.DE':  { country: 'US' },
+  'EUNL.DE':  { icon: 'globe' },
+  '4GLD.DE':  { icon: 'coins' },
+  'IQQP.DE':  { icon: 'building' },
+  'XEON.DE':  { icon: 'banknote' },
+  'EXHA.DE':  { icon: 'landmark' },
 }
 
 // A category with no entry here fell through to 'stocks', so a German BOND
 // ETF was explained as a stock — the right shape of card with the wrong
 // content in it, which is worse than no card at all.
 const CATEGORY_META = {
-  stocks: { icon: '📈' },
-  gold:   { icon: '🥇' },
-  fund:   { icon: '🧺' },
-  reit:   { icon: '🏢' },
-  cash:   { icon: '💵' },
-  bond:   { icon: '🏛️' },
+  stocks: { icon: 'trendUp' },
+  gold:   { icon: 'coins' },
+  fund:   { icon: 'layers' },
+  reit:   { icon: 'building' },
+  cash:   { icon: 'banknote' },
+  bond:   { icon: 'landmark' },
 }
 
 export default function AssetExplainer({ allocation, onClose, color }) {
@@ -83,9 +84,9 @@ export default function AssetExplainer({ allocation, onClose, color }) {
   const accent = color || CATEGORY_COLORS[category]
 
   const tabs = [
-    { key: 'what', label: t('explainer.tabs.what'), icon: '📖' },
-    { key: 'why',  label: t('explainer.tabs.why'),  icon: '🎯' },
-    { key: 'risk', label: t('explainer.tabs.risk'), icon: '⚡' },
+    { key: 'what', label: t('explainer.tabs.what') },
+    { key: 'why',  label: t('explainer.tabs.why') },
+    { key: 'risk', label: t('explainer.tabs.risk') },
   ]
 
   return (
@@ -111,11 +112,20 @@ export default function AssetExplainer({ allocation, onClose, color }) {
       </button>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, paddingRight: 40 }}>
-        <span aria-hidden="true" style={{
-          fontSize: 28,
-          filter: `drop-shadow(0 0 8px ${withAlpha(accent, 25)})`,
-        }}>{meta.icon}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, paddingRight: 40 }}>
+        {meta.country ? (
+          <CountryBadge code={meta.country} size={34} color={accent} accent={withAlpha(accent, 35)} />
+        ) : (
+          <span aria-hidden="true" style={{
+            width: 34, height: 34, borderRadius: 10,
+            background: withAlpha(accent, 10),
+            border: `1px solid ${withAlpha(accent, 28)}`,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0,
+          }}>
+            <Icon name={meta.icon} size={18} color={accent} />
+          </span>
+        )}
         <div>
           <h3 style={{ fontSize: 15, fontWeight: 700 }}>
             {allocation.name}
@@ -156,7 +166,6 @@ export default function AssetExplainer({ allocation, onClose, color }) {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
             }}
           >
-            <span aria-hidden="true" style={{ fontSize: 13 }}>{tab.icon}</span>
             {tab.label}
           </button>
         ))}
@@ -177,8 +186,8 @@ export default function AssetExplainer({ allocation, onClose, color }) {
         <div style={{
           marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)',
         }}>
-          <strong style={{ fontSize: 12.5, color: 'var(--firefly)' }}>
-            💱 {t('explainer.fxExposure.label')}
+          <strong style={{ fontSize: 12.5, color: 'var(--firefly)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Icon name="exchange" size={14} /> {t('explainer.fxExposure.label')}
           </strong>
           <p style={{ fontSize: 12.5, lineHeight: 1.7, marginTop: 4 }}>
             {t('explainer.fxExposure.text', { assetCurrency, marketCurrency })}

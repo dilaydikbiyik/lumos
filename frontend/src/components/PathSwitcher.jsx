@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api, { getMe } from '../utils/api'
+import Icon from './Icon'
 
 const PATHS = ['stocks', 'real_estate', 'hybrid', 'undecided']
 
 const PATH_ICON = {
-  stocks: '🏦',
-  real_estate: '🏘️',
-  hybrid: '⚖️',
-  undecided: '🤷',
+  stocks: 'trendUp',
+  real_estate: 'home',
+  hybrid: 'scale',
+  undecided: 'compass',
 }
 
 /**
@@ -45,6 +46,7 @@ export default function PathSwitcher({ onChanged }) {
     setCurrent(pathId)              // optimistic — the UI responds at once
     try {
       await api.patch('/users/me/investment-path', { investment_path: pathId })
+      window.dispatchEvent(new Event('lumos:profile-saved'))
       onChanged?.(pathId)
     } catch {
       setCurrent(previous)          // a failed save must not leave a lie on screen
@@ -55,9 +57,9 @@ export default function PathSwitcher({ onChanged }) {
   }
 
   return (
-    <div className="card" style={{ marginTop: '1rem' }}>
+    <div className="card">
       <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{t('pathSwitch.title')}</h3>
-      <p style={{ fontSize: 13, marginTop: 0 }}>{t('pathSwitch.subtitle')}</p>
+      <p style={{ fontSize: 13, margin: '0 0 12px' }}>{t('pathSwitch.subtitle')}</p>
 
       <div style={{ display: 'grid', gap: 8 }}>
         {PATHS.map(id => {
@@ -78,7 +80,14 @@ export default function PathSwitcher({ onChanged }) {
                 color: 'inherit', font: 'inherit',
               }}
             >
-              <span style={{ fontSize: 20 }} aria-hidden="true">{PATH_ICON[id]}</span>
+              <span style={{
+                width: 32, height: 32, borderRadius: 8,
+                background: active ? 'rgba(245,165,36,0.12)' : 'rgba(255,255,255,0.04)',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                flexShrink: 0,
+              }} aria-hidden="true">
+                <Icon name={PATH_ICON[id]} size={16} color={active ? 'var(--firefly)' : 'var(--text-muted)'} />
+              </span>
               <span style={{ flex: 1 }}>
                 <strong style={{ fontSize: 14 }}>{t(`path.options.${id}.title`)}</strong>
                 <span style={{ display: 'block', fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
@@ -92,9 +101,9 @@ export default function PathSwitcher({ onChanged }) {
       </div>
 
       {error && (
-        <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13, margin: '10px 0 0' }}>{error}</p>
       )}
-      <p style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 0 }}>
+      <p style={{ fontSize: 12, color: 'var(--text-dim)', margin: '10px 0 0' }}>
         {t('pathSwitch.note')}
       </p>
     </div>

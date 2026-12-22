@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
 import useMarket from '../hooks/useMarket'
 import { inflationExample, realReturnExample } from '../utils/inflationExample'
 
@@ -14,6 +15,7 @@ export default function IsikTut({ term, children }) {
   const { pack, unit } = useMarket()
   const [open, setOpen] = useState(false)
   const [shiftX, setShiftX] = useState(0)
+  const [below, setBelow] = useState(false)
   const wrapRef = useRef(null)
   const tipRef = useRef(null)
   const tipId = useId()
@@ -32,8 +34,8 @@ export default function IsikTut({ term, children }) {
     }
   }, [open])
 
-  // Keep the tooltip inside the mobile viewport even when the term sits near
-  // the left or right edge of a 375px screen.
+  // Keep the tooltip inside the mobile viewport horizontally and flip below
+  // when opening upward would collide with the sticky navbar.
   useLayoutEffect(() => {
     if (!open || !tipRef.current) return
     const rect = tipRef.current.getBoundingClientRect()
@@ -42,7 +44,8 @@ export default function IsikTut({ term, children }) {
     if (rect.left < pad) delta = pad - rect.left
     else if (rect.right > window.innerWidth - pad) delta = (window.innerWidth - pad) - rect.right
     if (delta !== 0) setShiftX(prev => prev + delta)
-  }, [open])
+    if (!below && rect.top < 72) setBelow(true)
+  }, [open, below])
 
   // The term is a stable identifier, not display text: printing the key
   // itself put "reel getiri" in the middle of an English sentence. Each
@@ -61,6 +64,7 @@ export default function IsikTut({ term, children }) {
         type="button"
         onClick={() => {
           setShiftX(0)
+          setBelow(false)
           setOpen(o => !o)
         }}
         aria-expanded={open}
@@ -74,10 +78,10 @@ export default function IsikTut({ term, children }) {
       >
         {children || label}
         <span aria-hidden="true" style={{
-          fontSize: '0.75em', marginLeft: 2,
-          filter: open ? 'drop-shadow(0 0 6px var(--firefly))' : 'none',
-          transition: 'filter 0.3s ease',
-        }}>💡</span>
+          display: 'inline-flex', alignItems: 'center', marginLeft: 3, verticalAlign: 'middle',
+        }}>
+          <Icon name="bulb" size={13} glow={open} />
+        </span>
       </button>
 
       {open && (
@@ -98,8 +102,10 @@ export default function IsikTut({ term, children }) {
             id={tipId}
             role="tooltip"
             style={{
-              position: 'absolute', bottom: '130%', left: '50%',
-              transform: `translateX(calc(-50% + ${shiftX}px))`, zIndex: 30,
+              position: 'absolute',
+              ...(below ? { top: '130%', bottom: 'auto' } : { bottom: '130%' }),
+              left: '50%',
+              transform: `translateX(calc(-50% + ${shiftX}px))`, zIndex: 120,
               width: 'min(260px, calc(100vw - 24px))', padding: '12px 14px', borderRadius: 'var(--radius-sm)',
               background: 'var(--bg-card)',
               border: '1px solid var(--firefly-dim)',

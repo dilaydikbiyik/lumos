@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
 
 /**
  * One card of structural reference about a kind of holding.
@@ -28,7 +29,10 @@ export default function ReferenceFacts({ data, icon, titleKey, subtitleKey }) {
 
   return (
     <div className="card">
-      <strong style={{ fontSize: '1rem' }}>{icon} {t(titleKey)}</strong>
+      <strong style={{ fontSize: '1rem', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+        {icon && <Icon name={icon} size={16} />}
+        <span>{t(titleKey)}</span>
+      </strong>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>
         {t(subtitleKey)}
       </p>

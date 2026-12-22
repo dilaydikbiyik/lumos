@@ -48,7 +48,7 @@ export default function BehaviorMirror() {
   return (
     <div className="card" style={{ borderColor: 'var(--firefly)' }}>
       <h3 style={{ margin: '0 0 6px', fontSize: '1rem' }}>
-        🪞 {t('mirror.title')}
+        {t('mirror.title')}
       </h3>
       <p style={{ fontSize: 13, lineHeight: 1.7, margin: 0 }}>
         {data.note}

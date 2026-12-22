@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import api from '../utils/api'
 import useMarket from '../hooks/useMarket'
+import Icon from './Icon'
 
 /**
  * The guided first-investment journey: broker, deposit, first order.
@@ -21,11 +22,11 @@ import useMarket from '../hooks/useMarket'
  */
 
 const STEPS = [
-  { id: 1, emoji: '🏦' },
-  { id: 2, emoji: '📋' },
-  { id: 3, emoji: '💳' },
-  { id: 4, emoji: '🛒' },
-  { id: 5, emoji: '📊' },
+  { id: 1, icon: 'landmark' },
+  { id: 2, icon: 'clipboard' },
+  { id: 3, icon: 'creditCard' },
+  { id: 4, icon: 'shoppingBag' },
+  { id: 5, icon: 'chart' },
 ]
 
 export default function BeginnerGuide({ defaultExpanded = false }) {
@@ -64,7 +65,7 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
           minHeight: 'var(--touch-target)',
         }}
       >
-        <span aria-hidden="true" style={{ fontSize: 20 }}>🎓</span>
+        <Icon name="book" size={18} />
         <div style={{ flex: 1 }}>
           <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
             {t('guide.title')}
@@ -97,9 +98,11 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
                   background: activeStep === i ? 'var(--firefly)' : 'var(--bg)',
                   color: activeStep === i ? '#000' : 'var(--text-dim)',
                   transition: 'all 0.2s ease',
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
                 }}
               >
-                {s.emoji} {s.id}
+                <Icon name={s.icon} size={13} color={activeStep === i ? '#000' : 'var(--text-dim)'} />
+                {s.id}
               </button>
             ))}
           </div>
@@ -109,8 +112,9 @@ export default function BeginnerGuide({ defaultExpanded = false }) {
             padding: 16, borderRadius: 'var(--radius-xs)',
             background: 'var(--bg)', border: '1px solid var(--border)',
           }}>
-            <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 10 }}>
-              {STEPS[activeStep].emoji} {t(`guide.steps.${STEPS[activeStep].id}.title`, facts)}
+            <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Icon name={STEPS[activeStep].icon} size={16} />
+              <span>{t(`guide.steps.${STEPS[activeStep].id}.title`, facts)}</span>
             </p>
             <p style={{
               fontSize: 13, color: 'var(--text-muted)',

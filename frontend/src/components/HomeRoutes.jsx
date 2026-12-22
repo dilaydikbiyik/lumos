@@ -48,7 +48,7 @@ export default function HomeRoutes() {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-          <strong style={{ fontSize: '1rem' }}>🔑 {t('homeRoutes.title')}</strong>
+          <strong style={{ fontSize: '1rem' }}>{t('homeRoutes.title')}</strong>
           <span aria-hidden="true" style={{ color: 'var(--text-dim)' }}>{open ? '▲' : '▼'}</span>
         </div>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>

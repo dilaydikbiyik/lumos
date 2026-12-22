@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import Icon from './Icon'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@clerk/clerk-react'
 import { getMe } from '../utils/api'
@@ -60,7 +61,7 @@ export default function PathInvitation() {
   return (
     <div className="card" style={{ borderStyle: 'dashed' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-        <span style={{ fontSize: 20 }} aria-hidden="true">💡</span>
+        <Icon name="bulb" size={18} style={{ marginTop: 2 }} />
         <div style={{ flex: 1 }}>
           <strong style={{ fontSize: 14 }}>{t(`pathInvite.${invite.copy}.title`)}</strong>
           <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 10px', lineHeight: 1.6 }}>

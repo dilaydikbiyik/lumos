@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import api, { extractErrorMessage } from '../utils/api'
+import Icon from './Icon'
 import useMarket from '../hooks/useMarket'
 import { parseAmount } from '../utils/number'
 import { Trans, useTranslation } from 'react-i18next'
@@ -146,7 +147,7 @@ export default function GoalPlanner() {
             {/* "What is this based on?" — every other engine in the app shows
                 its formula; this one quietly did not, and a user asked. */}
             <details style={{ marginTop: 10 }}>
-              <summary style={{ cursor: 'pointer', fontSize: 'var(--t-micro)', color: 'var(--text-dim)', minHeight: 36, display: 'flex', alignItems: 'center' }}>
+              <summary style={{ cursor: 'pointer', fontSize: 'var(--t-micro)', color: 'var(--text-dim)', minHeight: 'var(--touch-target)', display: 'flex', alignItems: 'center' }}>
                 {t('goal.howTitle')}
               </summary>
               <div style={{
@@ -172,11 +173,17 @@ export default function GoalPlanner() {
                 {progress.on_track ? (
                   <p style={{ fontSize: 14, color: 'var(--green)' }}>{t('goal.onTrack')}</p>
                 ) : progress.reachable === false ? (
-                  <p style={{ fontSize: 14, color: 'var(--red)' }}>⏳ {t('goal.unreachable')}</p>
+                  <p style={{ fontSize: 14, color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Icon name="clock" size={15} color="var(--red)" />
+                    <span>{t('goal.unreachable')}</span>
+                  </p>
                 ) : (
-                  <p style={{ fontSize: 14, color: 'var(--red)' }}>
-                    ⏳ <Trans i18nKey="goal.delayed" values={{ months: progress.delay_months }}
-                              components={[<strong key="a" />]} />
+                  <p style={{ fontSize: 14, color: 'var(--red)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Icon name="clock" size={15} color="var(--red)" />
+                    <span>
+                      <Trans i18nKey="goal.delayed" values={{ months: progress.delay_months }}
+                             components={[<strong key="a" />]} />
+                    </span>
                   </p>
                 )}
                 <div style={{ marginTop: 8, height: 8, borderRadius: 4, background: 'var(--border)', overflow: 'hidden' }}>

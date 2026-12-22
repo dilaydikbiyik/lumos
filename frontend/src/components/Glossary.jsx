@@ -61,13 +61,13 @@ export default function Glossary({ onClose }) {
   }, [entries, query, lang])
 
   return (
-    <div className="card" style={{ marginTop: '1rem' }}>
+    <div className="card">
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         gap: 12, marginBottom: 4,
       }}>
         <h3 style={{ margin: 0, fontSize: '1rem' }}>
-          💡 {t('glossaryPage.title')}
+          {t('glossaryPage.title')}
         </h3>
         {onClose && (
           <button
@@ -86,7 +86,7 @@ export default function Glossary({ onClose }) {
           </button>
         )}
       </div>
-      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '0 0 12px' }}>
         {t('glossaryPage.subtitle')}
       </p>
 

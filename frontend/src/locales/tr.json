@@ -17,7 +17,7 @@
     "tryAgain": "Tekrar dene",
     "error": "Lütfen geçerli değerler gir.",
     "back": "← Geri",
-    "eduFooter": "Yalnızca eğitim amaçlıdır — yatırım tavsiyesi değildir.",
+    "eduFooter": "Yalnızca eğitim amaçlıdır, yatırım tavsiyesi değildir.",
     "close": "Kapat",
     "value": "Değer",
     "loading": "Yükleniyor…",
@@ -38,7 +38,7 @@
       "livePrices": "Gerçek piyasa fiyatları",
       "formula": "Formülü görünür"
     },
-    "inAppBrowser": "Bu sayfayı uygulama içi tarayıcıda açtın. Google ile giriş burada çalışmıyor — sağ üstteki menüden <1>\"Tarayıcıda aç\"</1> dersen sorunsuz giriş yapabilirsin.",
+    "inAppBrowser": "Bu sayfayı uygulama içi tarayıcıda açtın. Google ile giriş burada çalışmıyor. Sağ üstteki menüden <1>\"Tarayıcıda aç\"</1> dersen sorunsuz giriş yapabilirsin.",
     "features": {
       "realReturn": {
         "title": "Enflasyon Sonrası Gerçek Getiri",
@@ -46,7 +46,7 @@
       },
       "realEstate": {
         "title": "Emlak ve Borsa Yan Yana",
-        "desc": "Konutun m² fiyatı ve gerçek değerlenmesi, hisse portföyünle aynı ekranda. Kirada mı otur, ev mi al — hesabı burada."
+        "desc": "Konutun m² fiyatı ve gerçek değerlenmesi, hisse portföyünle aynı ekranda. Kirada mı otur, ev mi al: hesabı burada."
       },
       "panic": {
         "title": "Panik Anında Yanında",
@@ -62,7 +62,7 @@
     "doesBody": "risk profilini çıkarır, sana uygun bir portföy dağılımı hesaplar, her rakamı canlı piyasa ve resmî enflasyon verisiyle arındırıp gösterir, kararlarının arkasındaki formülü açıklar.",
     "doesnt": "Yapmaz:",
     "doesntBody": "senin adına alım satım yapmaz, paranı tutmaz. Yatırım tavsiyesi, finansal planlama veya düzenlemeye tabi bir finansal hizmet vermez.",
-    "detail": "Bu uygulamanın gösterdiği her şey — örnek dağılımlar, senaryolar, rakamlar — halka açık piyasa verisi ve yapay zekâ analiziyle hazırlanmış genel bir eğitimdir. Senin durumunun tamamını bilmez, bu yüzden kişisel tavsiye değildir. Yatırım yapmadan önce lisanslı bir finansal danışmana başvur.",
+    "detail": "Bu uygulamanın gösterdiği her şey (örnek dağılımlar, senaryolar, rakamlar) halka açık piyasa verisi ve yapay zekâ analiziyle hazırlanmış genel bir eğitimdir. Senin durumunun tamamını bilmez, bu yüzden kişisel tavsiye değildir. Yatırım yapmadan önce lisanslı bir finansal danışmana başvur.",
     "checkbox": "Bu uygulamanın yalnızca eğitim amaçlı olduğunu ve yatırım tavsiyesi niteliği taşımadığını anlıyorum.",
     "accept": "Anladım, devam et"
   },
@@ -70,18 +70,18 @@
     "label": "Dil"
   },
   "quiz": {
-    "loadError": "Sorular yüklenemedi — sunucu uyanıyor olabilir.",
-    "intro": "Merhaba! Ben Lumos.\n\nSana 9 kısa soru soracağım ve kişisel risk profilini oluşturacağım. Hazır mısın?\n\n**1. soru — Yatırıma ayırabileceğin bütçen nedir?** (Örn: 50.000 {{unit}})",
+    "loadError": "Sorular yüklenemedi. Sunucu uyanıyor olabilir.",
+    "intro": "Merhaba! Ben Lumos.\n\nSana 9 kısa soru soracağım ve kişisel risk profilini oluşturacağım. Hazır mısın?\n\n**1. soru: Yatırıma ayırabileceğin bütçen nedir?** (Örn: 50.000 {{unit}})",
     "reveal": "Okudum, risk profilimi göster →",
-    "noRush": "Acelen yok — yukarıyı istediğin kadar okuyabilirsin.",
-    "answersKept": "Cevapların kayıtlı — baştan başlaman gerekmiyor.",
+    "noRush": "Acelen yok, yukarıyı istediğin kadar okuyabilirsin.",
+    "answersKept": "Cevapların kayıtlı, baştan başlaman gerekmiyor.",
     "inputPlaceholder": "Cevabını yaz…",
-    "extractError": "Cevapların özetlenemedi — tekrar deneyebilirsin.",
-    "saveError": "Profilin kaydedilemedi — tekrar deneyebilirsin, cevapların duruyor.",
-    "sendError": "Mesaj gönderilemedi — tekrar dene",
+    "extractError": "Cevapların özetlenemedi, tekrar deneyebilirsin.",
+    "saveError": "Profilin kaydedilemedi. Tekrar deneyebilirsin, cevapların duruyor.",
+    "sendError": "Mesaj gönderilemedi, tekrar dene.",
     "progress": "Soru {{step}} / {{total}}",
-    "skip": "Bunu atla",
-    "preferChat": "Ben konuşarak yapayım →",
+    "skip": "Atla",
+    "preferChat": "Sohbet ederek tamamlamak istiyorum →",
     "yearsPlaceholder": "Bir sayı",
     "backToQuiz": "← Kısa forma dön",
     "outOfRange": "Lütfen {{min}} ile {{max}} arasında bir sayı gir.",
@@ -89,29 +89,29 @@
   },
   "profile": {
     "step": "Adım 3 / 3",
-    "title": "Seni Tanıyalım",
-    "subtitle": "9 kısa soru. Cevapların doğrudan skora giriyor — burada tahmin edilen hiçbir şey yok ve her puanı sonrasında sana gösteriyoruz.",
+    "title": "Yatırımcı Profilin",
+    "subtitle": "9 kısa soru. Yanıtların doğrudan risk skoruna yansır. Her puanın kaynağı sonuç ekranında açıkça gösterilir.",
     "readyTitle": "Risk Profilin Hazır",
-    "readySubtitle": "Cevapların analiz edildi — sana özel portföy hesaplanıyor.",
+    "readySubtitle": "Cevapların analiz edildi, sana özel portföy hesaplanıyor.",
     "riskScoreCaption": "Risk skorun",
-    "budgetNote": "Senin bütçen <0>{{budget}}</0>. Bu risk seviyesinde, sert bir düşüşte portföyün geçici olarak yaklaşık <1>%{{pct}}</1> gerileyip <2>{{worst}}</2>'ye inebilir. Bu, bu profil için normal bir dalgalanma aralığı — satmadığın sürece zarar kesinleşmez.",
+    "budgetNote": "Senin bütçen <0>{{budget}}</0>. Bu risk seviyesinde, sert bir düşüşte portföyün geçici olarak yaklaşık <1>%{{pct}}</1> gerileyip <2>{{worst}}</2>'ye inebilir. Bu profil için normal bir dalgalanma aralığıdır; satmadığın sürece zarar kesinleşmez.",
     "whyTitle": "Bu skor nereden geldi?",
-    "whySubtitle": "Kara kutu yok — her puanın kaynağı ve gerekçesi:",
+    "whySubtitle": "Gizli hesap yok. Her puanın kaynağı ve gerekçesi:",
     "total": "Toplam ≈ <0>{{score}}/10</0> (katkıların toplamı, 1-10 aralığına sabitlenir)",
     "seePortfolio": "Portföyümü Gör",
     "retake": "← Risk Analizini Güncelle"
   },
   "debt": {
     "title": "Önce şunu konuşalım",
-    "body": "<0>{{debt}}</0> kredi kartı / ihtiyaç kredisi borcun var. Bu borç yılda yaklaşık <1>%{{debtPct}}</1> faizle büyüyor. Senin risk profiline uygun bir portföyün uzun vadeli beklentisi ise yılda yaklaşık <2>%{{portPct}}</2> — ve bu bir beklenti, garanti değil.",
+    "body": "<0>{{debt}}</0> kredi kartı / ihtiyaç kredisi borcun var. Bu borç yılda yaklaşık <1>%{{debtPct}}</1> faizle büyüyor. Senin risk profiline uygun bir portföyün uzun vadeli beklentisi ise yılda yaklaşık <2>%{{portPct}}</2> (üstelik bu bir beklenti, garanti değil).",
     "ifRepay": "{{amount}} ile borcu kapatırsan",
-    "repayCaption": "bir yılda ödemediğin faiz — kesin",
+    "repayCaption": "bir yılda ödemediğin faiz (kesin)",
     "ifInvest": "Aynı parayı yatırırsan",
-    "investCaption": "bir yılda beklenen getiri — garanti değil",
-    "verdict": "Borcu kapatmak, bu yıl için <0>{{advantage}}</0> daha iyi — üstelik risk almadan.",
+    "investCaption": "bir yılda beklenen getiri (garanti değil)",
+    "verdict": "Borcu kapatmak bu yıl için <0>{{advantage}}</0> daha avantajlı, üstelik risk almadan.",
     "covers": "Bütçen borcu kapatmaya yetiyor; kalan <0>{{leftover}}</0> ile yatırıma gönül rahatlığıyla başlayabilirsin.",
     "notCovered": "Önce borcu bitir, sonra buraya dön. Portföyün seni bekliyor olacak.",
-    "assumption": "Hesapta kart faizi aylık %{{monthly}} varsayıldı (yıllık bileşik %{{annual}}). Bu bir planlama varsayımıdır, güncel resmî oran değil — merkez bankası dönemsel olarak günceller. Kendi ekstrendeki orana bak; rakam değişir, yön değişmez. Aşağıdaki portföyü yine de inceleyebilirsin — hazır olduğunda burada."
+    "assumption": "Hesapta kart faizi aylık %{{monthly}} varsayıldı (yıllık bileşik %{{annual}}). Bu bir planlama varsayımıdır, güncel resmî oran değildir; merkez bankası oranı dönemsel olarak günceller. Kendi ekstrendeki orana bak; rakam değişir, yön değişmez. Aşağıdaki portföyü yine de inceleyebilirsin, hazır olduğunda burada."
   },
   "recommend": {
     "preparing": "Portföyün hazırlanıyor…",
@@ -127,8 +127,8 @@
     "disclaimer": "Bu bilgiler yalnızca eğitim amaçlıdır. Geçmiş performans, gelecek sonuçların garantisi değildir. Yatırım kararlarınız için lisanslı bir finansal danışmana başvurun.",
     "backToDashboard": "Panele dön →",
     "error": "Portföy önerisi alınamadı",
-    "planPart": "Bu portföy, planının piyasa kısmı: {{total}} bütçenin {{market}} kadarı. {{reserve}} acil durum yedeği olarak kenarda, {{property}} gayrimenkule ({{vehicle}}) ayrıldı — dağılım Panel'deki bütçe planında.",
-    "planPartNoProperty": "Bu portföy, planının piyasa kısmı: {{total}} bütçenin {{market}} kadarı. {{reserve}} acil durum yedeği olarak kenarda — dağılım Panel'deki bütçe planında.",
+    "planPart": "Bu portföy, planının piyasa kısmı: {{total}} bütçenin {{market}} kadarı. {{reserve}} acil durum yedeği olarak kenarda, {{property}} gayrimenkule ({{vehicle}}) ayrıldı. Tüm dağılım Panel'deki bütçe planında.",
+    "planPartNoProperty": "Bu portföy, planının piyasa kısmı: {{total}} bütçenin {{market}} kadarı. {{reserve}} acil durum yedeği olarak kenarda. Tüm dağılım Panel'deki bütçe planında.",
     "planVehicle": {
       "physical": "konut",
       "reit": "gayrimenkul fonu",
@@ -137,9 +137,9 @@
   },
   "rationale": {
     "title": "Neden bu dağılım?",
-    "subtitle": "Bu oranlar yapay zekanın değil, deterministik bir formülün çıktısı — her adımı burada:",
+    "subtitle": "Bu oranlar deterministik bir formülle hesaplanır (yapay zekâ tahmini değildir). Her adım burada:",
     "intro": "Risk skorun <0>{{score}}/10</0>. Dağılım iki adımda çıkıyor:",
-    "step1": "<0>Ne kadarı güvenli tarafta dursun?</0><1/>Risk skoru yükseldikçe nakit ve tahvilin payı azalır. Seninkiyle güvenli taraf <2>%{{pct}}</2> oldu — bu kısım sert düşüşlerde portföyünün sarsıntısını yumuşatır.",
+    "step1": "<0>Ne kadarı güvenli tarafta dursun?</0><1/>Risk skoru yükseldikçe nakit ve tahvilin payı azalır. Senin skorunla güvenli taraf <2>%{{pct}}</2> oldu; bu kısım sert düşüşlerde portföyündeki sarsıntıyı yumuşatır.",
     "step2": "<0>Kalan %{{pct}} nasıl paylaşıldı?</0><1/>Büyüme tarafındaki varlıklar oynaklıklarına (fiyatın ne kadar inip çıktığına) göre tartıldı. Düşük risk skorunda sakin varlıklar ağır basar, yüksek skorda hareketli olanlar.",
     "lowBand": "Senin skorun düşük tarafta, ağırlık sakin varlıklarda.",
     "highBand": "Senin skorun yüksek tarafta, ağırlık hareketli varlıklarda.",
@@ -152,7 +152,7 @@
     "alternativesTitle": "Aynı rolü oynayabilecek fonlar ({{count}})",
     "inPortfolio": "portföyünde",
     "altFacts": "oynaklık {{vol}} · en kötü düşüş {{drop}} · {{years}} yıllık geçmiş",
-    "altWindow": "Oynaklık ve en kötü düşüş son {{years}} yıldan, temettüler dahil; geçmiş, fonun var olduğu süre. Hiçbiri öneri değil — farkın ne kadar olduğunu görmen için."
+    "altWindow": "Oynaklık ve en kötü düşüş son {{years}} yıldan, temettüler dahil; geçmiş, fonun var olduğu süre. Bunlar bir öneri değil, aradaki farkı görmen için listelendi."
   },
   "categories": {
     "stocks": "Hisse Senetleri",
@@ -165,21 +165,21 @@
   "bridge": {
     "checking": "Varlıklarım kontrol ediliyor…",
     "recordedTitle": "Bu portföy Varlıklarım'da ✓",
-    "recordedBody": "Bu varlıkları daha önce işledin — güncel değerlerini Varlıklarım'dan takip edebilirsin.",
+    "recordedBody": "Bu varlıkları daha önce işledin. Güncel değerlerini Varlıklarım'dan takip edebilirsin.",
     "goHoldings": "Varlıklarım'a git →",
     "addAnother": "Yeni bir alım daha işlemek istiyorum",
     "newPurchaseTitle": "Yeni alımını işle",
     "boughtTitle": "Bu portföyü aldın mı?",
-    "body": "Alımını kendi aracı kurumunda yaptıysan, portföyü tek tıkla Varlıklarım'a işleyelim — kalan bütçen otomatik güncellenir.",
-    "recordCta": "Aldım — {{amount}}'lik dağılımı işle",
-    "transferError": "Aktarım tamamlanamadı — Varlıklarım sayfasından tek tek ekleyebilirsin.",
+    "body": "Alımını kendi aracı kurumunda yaptıysan, portföyü tek tıkla Varlıklarım'a işleyelim. Kalan bütçen otomatik güncellenir.",
+    "recordCta": "Aldım, {{amount}}'lik dağılımı işle",
+    "transferError": "Aktarım tamamlanamadı. Varlıklarım sayfasından tek tek ekleyebilirsin.",
     "shareLabel": "Portföydeki payı",
     "chartTitle": "Dağılımın"
   },
   "reit": {
     "included": "Dahil",
     "title": "Gayrimenkul Yatırımı: REIT ETF",
-    "body": "Bütçen doğrudan emlak almaya yetmediğinde, <0>REIT ETF'leri</0> ile gayrimenkul piyasasına yatırım yapabilirsin. Bunlar hisse gibi alınıp satılan, içinde onlarca ticari bina ve konut barındıran sepetlerdir — mülk almadan emlak getirisine ortak olursun."
+    "body": "Bütçen doğrudan emlak almaya yetmediğinde, <0>REIT ETF'leri</0> ile gayrimenkul piyasasına yatırım yapabilirsin. Bunlar hisse gibi alınıp satılan, içinde onlarca ticari bina ve konut barındıran sepetlerdir; mülk almadan emlak getirisine ortak olursun."
   },
   "explainer": {
     "tabs": {
@@ -196,88 +196,88 @@
       },
       "SPY": {
         "type": "Amerikan Hisse ETF",
-        "what": "S&P 500 — dünyanın en büyük 500 Amerikan şirketinin sepeti. Apple, Google, Amazon, Tesla hepsi içinde.",
+        "what": "S&P 500: dünyanın en büyük 500 Amerikan şirketinin sepeti. Apple, Google, Amazon, Tesla hepsi içinde.",
         "why": "Dolar bazlı getiri, tarihin en istikrarlı büyüyen piyasalarından birinden.",
-        "risk": "10+ yıllık dönemlerin büyük çoğunluğunda kazandırmıştır; istisna da var — 2000-2009 arası \"kayıp on yıl\" düşüşle kapandı. Uzun vade çoğu zaman yeter, garanti etmez."
+        "risk": "10+ yıllık dönemlerin büyük çoğunluğunda kazandırmıştır. İstisnası da var: 2000-2009 arası \"kayıp on yıl\" düşüşle kapandı. Uzun vade çoğu zaman yeter, garanti etmez."
       },
       "QQQ": {
         "type": "Teknoloji ETF",
-        "what": "Nasdaq 100 — dünya teknoloji devlerinin sepeti. Apple, Microsoft, NVIDIA, Meta gibi şirketler.",
+        "what": "Nasdaq 100: dünya teknoloji devlerinin sepeti. Apple, Microsoft, NVIDIA, Meta gibi şirketler.",
         "why": "Teknoloji sektörü uzun vadede en hızlı büyüyen sektör. Dolar bazlı, yüksek büyüme potansiyeli.",
-        "risk": "Teknoloji hisseleri daha çok dalgalanır. 2022'de %33 düşüp 2023'te %55 çıktı — kalp dayanıklılığı gerektirir."
+        "risk": "Teknoloji hisseleri daha çok dalgalanır. 2022'de %33 düşüp 2023'te %55 çıktı; sabır gerektirir."
       },
       "GLD": {
         "type": "Altın ETF",
         "what": "Fiziksel altının borsa hissesi versiyonu. Gram altın almak yerine, dolar bazlı altın fiyatına ortak olursun.",
-        "why": "Altın, kriz dönemlerinde \"güvenli liman\" görevi görür. Hisse düşerken altın genelde yükselir — portföyünü dengeye getirir.",
+        "why": "Altın, kriz dönemlerinde \"güvenli liman\" görevi görür. Hisse düşerken altın genelde yükselir ve portföyünü dengeler.",
         "risk": "Altın uzun vadede hisse kadar hızlı büyümez. Ama paranı koruma gücü çok yüksektir."
       },
       "VNQ": {
         "type": "Gayrimenkul ETF (REIT)",
-        "what": "Vanguard REIT ETF — ABD'deki ticari binalar, alışveriş merkezleri ve konutlara yatırım yapan bir emlak sepeti.",
+        "what": "Vanguard REIT ETF: ABD'deki ticari binalar, alışveriş merkezleri ve konutlara yatırım yapan bir emlak sepeti.",
         "why": "Daire almaya bütçen yetmese bile, küçük tutarlarla gayrimenkul geliri elde edebilirsin. Kira gibi düzenli temettü öder.",
         "risk": "Faiz oranları yükseldiğinde gayrimenkul fiyatları baskılanabilir. Fiziksel emlak gibi \"dokunulabilir\" değil."
       },
       "SCHH": {
         "type": "ABD Konut REIT ETF",
-        "what": "Schwab US REIT ETF — konut ağırlıklı Amerikan gayrimenkul sepeti.",
+        "what": "Schwab US REIT ETF: konut ağırlıklı Amerikan gayrimenkul sepeti.",
         "why": "VNQ'ya benzer ama daha konut ağırlıklı. Emlak piyasasına hisse kolaylığında ortak olursun.",
         "risk": "REIT ETF'leri hisse gibi dalgalanır. Ama gerçek mülk alıp satma derdi yok, anında nakde çevirebilirsin."
       },
       "VXUS": {
         "type": "Uluslararası Hisse ETF'i",
-        "what": "Vanguard Total International Stock — ABD HARİÇ tüm gelişmiş ve gelişmekte olan piyasalardaki şirketler.",
+        "what": "Vanguard Total International Stock: ABD HARİÇ tüm gelişmiş ve gelişmekte olan piyasalardaki şirketler.",
         "why": "Portföyünün tek bir ülkeye oynanmış bir bahis olmasını engeller. ABD geride kaldığında dünyanın geri kalanı çoğu zaman kalmaz.",
         "risk": "Kur hareketleri iki yönlü çalışır ve gelişmekte olan piyasalar gelişmişlerden daha sert oynar."
       },
       "EXS1_DE": {
         "type": "Alman Hisse ETF'i (DAX)",
-        "what": "iShares Core DAX — Almanya'nın borsaya kote en büyük 40 şirketi: SAP, Siemens, Allianz ve diğerleri.",
+        "what": "iShares Core DAX: Almanya'nın borsaya kote en büyük 40 şirketi (SAP, Siemens, Allianz ve diğerleri).",
         "why": "Kendi ülke piyasan, tek alımda, kazandığın ve harcadığın para biriminde.",
         "risk": "Tek ülkede kırk şirket, ağırlıklı olarak sanayi ve ihracat. Almanya'da bir daralma hepsini aynı anda vurur."
       },
       "IUSA_DE": {
         "type": "ABD Hisse ETF'i (UCITS)",
-        "what": "iShares S&P 500 UCITS — en büyük 500 ABD şirketi; AB'deki yatırımcıların alabildiği bir fon yapısında.",
+        "what": "iShares S&P 500 UCITS: en büyük 500 ABD şirketi, AB'deki yatırımcıların alabildiği bir fon yapısında.",
         "why": "Ünlü ABD endeks fonlarıyla aynı içerik, ama senin için yasal olan bir sarmalda. AB kuralları ABD merkezli ETF'leri bireysel yatırımcıya kapatıyor.",
         "risk": "Tek ülke ve kazanmadığın bir para birimi: dolar düşerse endeks yükselse bile getirin erir."
       },
       "EUNL_DE": {
         "type": "Dünya Hisse ETF'i (UCITS)",
-        "what": "iShares Core MSCI World — 23 gelişmiş ülkede yaklaşık 1.500 büyük şirket, tek fonda.",
+        "what": "iShares Core MSCI World: 23 gelişmiş ülkede yaklaşık 1.500 büyük şirket, tek fonda.",
         "why": "Hangi ülkenin kazanacağını tahmin etmeyi bırakmanın en basit yolu. Tek bir hisse fonu tutacaksan, genelde aday budur.",
         "risk": "\"Dünya\" adı yanıltıcı: yaklaşık %70'i ABD ve gelişmekte olan piyasalardan hiç içermiyor."
       },
       "4GLD_DE": {
         "type": "Altın (Xetra-Gold)",
-        "what": "Xetra-Gold — Frankfurt'ta bir kasada tutulan fiziksel altınla teminatlandırılmış, prensipte teslimatını talep edebileceğin bir menkul kıymet.",
+        "what": "Xetra-Gold: Frankfurt'ta bir kasada tutulan fiziksel altınla teminatlandırılmış, prensipte teslimatını talep edebileceğin bir menkul kıymet.",
         "why": "Hisseler düşerken altın çoğu zaman düşmez. Motor değil, denge ağırlığı.",
         "risk": "Faiz de temettü de ödemez. Uzun dönemler boyunca her şey hareket ederken o olduğu yerde durabilir."
       },
       "IQQP_DE": {
         "type": "Avrupa Gayrimenkul ETF'i (UCITS)",
-        "what": "iShares European Property Yield — Avrupa genelinde borsaya kote gayrimenkul şirketleri; kira gelirlerini dağıtıyorlar.",
+        "what": "iShares European Property Yield: Avrupa genelinde borsaya kote, kira gelirlerini dağıtan gayrimenkul şirketleri.",
         "why": "Euro cinsinden gayrimenkul; kredi, noter ya da daha eline geçmeden ~%10 alım masrafı (vergi, noter, emlakçı) olmadan.",
         "risk": "Borsaya kote gayrimenkul, çöküşte tam da istemediğin anda borsayla birlikte düşer. Faiz artışı onu iki kere vurur."
       },
       "XEON_DE": {
         "type": "Euro Para Piyasası ETF'i",
-        "what": "Xtrackers Overnight Rate Swap — euro gecelik faizini takip eder. Bir fonun \"getiri sağlayan nakit\"e en çok yaklaştığı hâli.",
+        "what": "Xtrackers Overnight Rate Swap: euro gecelik faizini takip eder. Bir fonun \"getiri sağlayan nakit\"e en çok yaklaştığı hâlidir.",
         "why": "Portföyün sakin kısmının beklediği yer. Bir günde erişilebilir ve borsaya hiç maruz değil.",
         "risk": "Merkez bankasının faizini izler. O faiz enflasyonun altındayken sessizce alım gücü kaybedersin."
       },
       "EXHA_DE": {
         "type": "Alman Devlet Tahvili ETF'i (UCITS)",
-        "what": "iShares eb.rexx Government Germany — Alman devletine verilen borçlar, tüm vadeler, tek fonda. Euro cinsinden; ek bir kur katmanı yok.",
-        "why": "Hisselerin klasik karşı ağırlığı: panikte hisseler düşerken insanların onun yerine aldığı şey devlet tahvilidir — ve Almanya, Euro bölgesinin en güvenilir borçlusu sayılır.",
-        "risk": "2022 bu karşı ağırlığın işlemeyebileceğini gösterdi — faizler hızla artarken hisse ve tahvil birlikte düştü. Uzun vadeli tahviller en sert düşer."
+        "what": "iShares eb.rexx Government Germany: Alman devletine verilen tüm vadelerdeki borçlar, tek fonda. Euro cinsinden, ek bir kur katmanı yok.",
+        "why": "Hisselerin klasik karşı ağırlığı: panikte hisseler düşerken insanların yöneldiği araç devlet tahvilidir. Almanya, Euro bölgesinin en güvenilir borçlusu sayılır.",
+        "risk": "2022 bu karşı ağırlığın her zaman işlemediğini gösterdi: faizler hızla artarken hisse ve tahvil birlikte düştü. Uzun vadeli tahviller en sert düşer."
       }
     },
     "byCategory": {
       "stocks": {
         "type": "Hisse / Hisse ETF",
         "what": "Bir şirketin veya şirket sepetinin sahiplik payı. Şirket büyüdükçe, senin payın da değerlenir.",
-        "why": "Uzun vadede en yüksek getiriyi sağlayan varlık sınıfı — enflasyonun çok üstünde büyüme potansiyeli.",
+        "why": "Uzun vadede en yüksek getiriyi sağlayan varlık sınıfı; enflasyonun belirgin biçimde üstünde büyüme potansiyeli sunar.",
         "risk": "Kısa vadede sert düşüşler olabilir. Toparlanma tarihsel olarak çoğu zaman gelmiştir, ama süresi yıllar alabilir."
       },
       "gold": {
@@ -294,7 +294,7 @@
       },
       "reit": {
         "type": "Gayrimenkul Fonu (GYO)",
-        "what": "Kira getiren mülklerden oluşan bir sepet — ofisler, depolar, konutlar. Borsadan bir dilimini alabilirsin.",
+        "what": "Ofisler, depolar ve konutlar gibi kira getiren mülklerden oluşan bir sepet. Borsadan bir dilimini alabilirsin.",
         "why": "Daire fiyatına ihtiyaç duymadan, alım satım ve resmî devir işleriyle uğraşmadan gayrimenkulde yer almak. Kira, temettü olarak geliyor.",
         "risk": "Faizler yükselince mülk değerleri baskılanır. Bir de kendi dairen gibi \"elle tutulur\" değil."
       },
@@ -307,33 +307,33 @@
       "bond": {
         "type": "Tahvil Fonu",
         "what": "Devletlere ve büyük şirketlere verilen borçlardan oluşan bir sepet. Sana faiz öder, vade sonunda anaparayı geri verir.",
-        "why": "Genelde hisselerden daha az oynar, çoğu zaman da ters yönde — portföyün tümündeki dalgalanmayı yumuşatır.",
+        "why": "Genelde hisselerden daha az oynar, çoğu zaman da ters yönde hareket eder; böylece portföyün tümündeki dalgalanmayı yumuşatır.",
         "risk": "Faizler yükseldiğinde mevcut tahvillerin fiyatı düşer. Uzun vadede hisseden daha düşük getirir; zaten amacı bu."
       }
     },
     "fxExposure": {
       "label": "Kur etkisi",
-      "text": "Bu varlık {{assetCurrency}} cinsinden, senin paran ise {{marketCurrency}}. İkisi aynı yöne gitmez: {{assetCurrency}} yükselirse {{marketCurrency}} karşılığı artar, düşerse varlığın kendisi hiç oynamasa bile azalır. Kalkan da olabilir, ikinci bir risk de — hangisi olduğunu hangi parayla yaşadığın belirler."
+      "text": "Bu varlık {{assetCurrency}} cinsinden, senin paran ise {{marketCurrency}}. İkisi aynı yöne gitmez: {{assetCurrency}} yükselirse {{marketCurrency}} karşılığı artar, düşerse varlığın kendisi hiç oynamasa bile azalır. Kalkan da olabilir, ikinci bir risk de; hangisi olduğunu hangi parayla yaşadığın belirler."
     }
   },
   "timeMachine": {
     "title": "Zaman Makinesi",
-    "subtitle": "Bu portföyü geçmişte kursaydın ne olurdu? Sadece kazancı değil, en kötü anı da gösteririz — <0>dibi görmek</0> cesaretin gerçek testi.",
-    "error": "Simülasyon şu an çalıştırılamadı — birazdan tekrar dene.",
+    "subtitle": "Bu portföyü geçmişte kursaydın ne olurdu? Kazancın yanında en kötü anı da gösteririz; <0>dibi görmek</0> sabrının gerçek testidir.",
+    "error": "Simülasyon şu an çalıştırılamadı. Birazdan tekrar dene.",
     "years": "{{n}} yıl",
     "wouldBe": "{{amount}} olurdu…",
     "afterInflation": "Enflasyon sonrası (<0>reel</0>)",
     "worstMoment": "En kötü anında",
-    "roughRide": "Bir noktada paranın {{lost}}'si \"kaybolmuş\" görünecekti. O gün satmasaydın bugün {{outcome}} — buna hazır mısın?",
+    "roughRide": "Bir noktada paranın {{lost}}'si \"kaybolmuş\" görünecekti. O gün satmasaydın bugün {{outcome}}. Buna hazır mısın?",
     "inProfit": "kârdaydın",
     "recovering": "toparlanma yolundaydın",
-    "calmRide": "Bu portföy geçmişte görece sakin bir yolculuk sunmuş — ama geçmiş, geleceğin garantisi değil."
+    "calmRide": "Bu portföy geçmişte görece sakin seyretmiş. Yine de geçmiş performans geleceği garanti etmez."
   },
   "scenarios": {
     "title": "Gelecek Senaryoları",
-    "subtitle": "\"Param {{years}} yılda ne olur?\" — <0>tahmin değil</0>, varlığın kendi geçmişinde yaşanmış tüm {{years}} yıllık dönemlerin aralığı.",
+    "subtitle": "\"Param {{years}} yılda ne olur?\" Bu bir <0>tahmin değil</0>; varlığın kendi geçmişinde yaşanmış tüm {{years}} yıllık dönemlerin aralığı.",
     "error": "Senaryolar şu an hesaplanamadı",
-    "wholePortfolio": "🧺 Tüm Portföy",
+    "wholePortfolio": "Tüm Portföy",
     "inWholePortfolio": "tüm portföyünde",
     "show": "Göster",
     "resultIntro": "<0>{{amount}}</0>, {{target}} {{years}} yıl kalsaydı (geçmiş {{history}} yılın {{windows}} dönemine göre):",
@@ -347,7 +347,7 @@
   },
   "whatIf": {
     "title": "Ne olurdu?",
-    "subtitle": "Portföyünle ilgili \"ya şöyle olsaydı\" sorularını sor — cevap gerçek hesaplamadan gelir, tahmin değil.",
+    "subtitle": "Portföyünle ilgili \"ya şöyle olsaydı\" sorularını sor. Her cevap doğrudan hesaplamaya dayanır.",
     "placeholder": "örn: 20.000 {{unit}} daha eklesem?",
     "questionLabel": "Sorun",
     "risk": "Risk",
@@ -356,17 +356,17 @@
     "sug1": "10.000 {{unit}} daha eklesem ne değişir?",
     "sug2": "Daha temkinli olsam portföyüm nasıl olurdu?",
     "sug3": "Daha agresif olsam ne olurdu?",
-    "notUnderstood": "Bunu bütçe veya risk değişikliği sorusu olarak anlayamadım — \"X {{unit}} eklesem\" ya da \"daha agresif/temkinli olsam\" gibi sorabilirsin."
+    "notUnderstood": "Bunu bütçe veya risk değişikliği sorusu olarak anlayamadım. \"X {{unit}} eklesem\" ya da \"daha agresif/temkinli olsam\" gibi sorabilirsin."
   },
   "practice": {
     "title": "Önce Sahte Parayla Dene",
-    "subtitle": "Gerçek para riske atmadan bu portföyü sanal {{amount}} ile kur — gerçek piyasa fiyatlarıyla.",
+    "subtitle": "Gerçek para riske atmadan bu portföyü sanal {{amount}} ile, gerçek piyasa fiyatlarıyla kur.",
     "start": "Sanal Portföyü Kur",
     "error": "Sanal portföy şu an başlatılamadı",
     "virtualNow": "Sanal {{amount}} şu an",
     "thisWeek": "Bu hafta",
-    "mover": "Bu haftanın en hareketli varlığı <0>{{ticker}}</0> ({{pct}}). Bu dalgalanmayı hissettin mi? Gerçek parayla da böyle olacak — fark, şimdi hiçbir şey kaybetmiyor olman.",
-    "honesty": "Bu rakam tek bir haftanın gerçek piyasa hareketi — bir getiri sözü değil. Eksi kapanan haftalar da olur; mesele o haftalarda satmamayı öğrenmek."
+    "mover": "Bu haftanın en hareketli varlığı <0>{{ticker}}</0> ({{pct}}). Bu dalgalanmayı hissettin mi? Gerçek parayla da böyle olacak; fark, şimdi hiçbir şey kaybetmiyor olman.",
+    "honesty": "Bu rakam tek bir haftanın gerçek piyasa hareketi, bir getiri sözü değil. Eksi kapanan haftalar da olur; mesele o haftalarda satmamayı öğrenmek."
   },
   "guide": {
     "title": "İlk Yatırım Rehberi",
@@ -376,11 +376,11 @@
     "steps": {
       "1": {
         "title": "Aracı Kurum Nedir?",
-        "body": "Hisse ve fon alıp satmak için bir yatırım hesabına ihtiyacın var. Banka hesabı gibi, ama yatırım için. {{market}} içinde yasal olarak çalışan her kurum {{regulator}} tarafından lisanslanır — tek kuruş göndermeden önce bunu doğrula, hem de kurumun kendi sitesinden değil, düzenleyicinin sitesinden."
+        "body": "Hisse ve fon alıp satmak için bir yatırım hesabına ihtiyacın var. Banka hesabı gibi, ama yatırım için. {{market}} içinde yasal olarak çalışan her kurum {{regulator}} tarafından lisanslanır. Tek kuruş göndermeden önce bunu kurumun kendi sitesinden değil, düzenleyicinin sitesinden doğrula."
       },
       "2": {
         "title": "Hesabı Nasıl Açarım?",
-        "body": "1. Seçtiğin kurumun sitesine git.\n2. Hesap açılışını başlat.\n3. Kimlik bilgilerini ver — {{market}} kendi şartını isteyecek, genelde bir kimlik ya da vergi numarası.\n4. Kim olduğunu doğrula: görüntülü görüşme, posta ya da şube.\n5. Genelde birkaç iş günü içinde açılır."
+        "body": "1. Seçtiğin kurumun sitesine git.\n2. Hesap açılışını başlat.\n3. Kimlik bilgilerini ver ({{market}} kendi şartını isteyecek, genelde kimlik ya da vergi numarası).\n4. Kim olduğunu doğrula: görüntülü görüşme, posta ya da şube.\n5. Genelde birkaç iş günü içinde açılır."
       },
       "3": {
         "title": "Parayı Nasıl Yatırırım?",
@@ -388,23 +388,23 @@
       },
       "4": {
         "title": "İlk Emri Nasıl Veririm?",
-        "body": "1. \"Al\" ya da \"Emir ver\" bölümünü bul.\n2. Varlığı ara.\n3. Tutarı gir.\n4. Piyasa emrini seç — güncel fiyattan gerçekleşir.\n5. Onayla.\n\nİlki olduğundan daha büyük bir an gibi hissettirecek. Hissettirmeyecek kadar küçük tut."
+        "body": "1. \"Al\" ya da \"Emir ver\" bölümünü bul.\n2. Varlığı ara.\n3. Tutarı gir.\n4. Piyasa emrini seç (güncel fiyattan gerçekleşir).\n5. Onayla.\n\nİlki olduğundan daha büyük bir an gibi hissettirecek. Hissettirmeyecek kadar küçük tut."
       },
       "5": {
         "title": "Takip ve Sabır",
-        "body": "Aldıktan sonra her gün bakma alışkanlığı edinme — kaygıyı besler, hiçbir şeyi değiştirmez. Haftada bir fazlasıyla yeter. Gerçekten önemli hareketleri Lumos sana söyler."
+        "body": "Aldıktan sonra her gün bakma alışkanlığı edinme; kaygıyı besler, hiçbir şeyi değiştirmez. Haftada bir fazlasıyla yeter. Gerçekten önemli hareketleri Lumos sana söyler."
       }
     },
     "yourRegulator": "pazarının düzenleyici kurumu"
   },
   "advisor": {
-    "greeting": "Lumos Danışman.\n\nYatırım ve bu uygulamayla ilgili aklına takılan her şeyi kendi cümlelerinle yazabilirsin — hazır sorulardan seçmek zorunda değilsin. Kavramları açıklarım, portföyündeki bir kararın nedenini anlatırım, bir haberi yorumlarım.\n\nTek sınır: belirli bir hisse/fon için \"al\" ya da \"sat\" demem ve piyasanın yönünü tahmin etmem — bunlar kimsenin dürüstçe bilemeyeceği şeyler. Bunun dışında sorabileceğin şey sınırlı değil.",
+    "greeting": "Lumos Danışman.\n\nYatırım ve bu uygulamayla ilgili aklına takılan her şeyi kendi cümlelerinle yazabilirsin; hazır sorulardan seçmek zorunda değilsin. Kavramları açıklarım, portföyündeki bir kararın nedenini anlatırım, bir haberi yorumlarım.\n\nTek sınır: belirli bir hisse veya fon için \"al\" ya da \"sat\" demem ve piyasanın yönünü tahmin etmem, çünkü bunları kimse dürüstçe bilemez. Bunun dışında sorabileceğin şey sınırlı değil.",
     "title": "Lumos Danışman",
-    "subtitle": "Sorularını yanıtlar — tavsiye değil, eğitim",
+    "subtitle": "Sorularını yanıtlar · tavsiye değil, eğitim",
     "typing": "yazıyor…",
-    "suggestionsLabel": "Örnek başlangıçlar — ya da aşağıya kendi sorunu yaz:",
+    "suggestionsLabel": "Örnek başlangıçlar (veya aşağıya kendi sorunu yaz):",
     "placeholder": "Bir şey sor…",
-    "error": "Şu an cevap veremedim — birazdan tekrar dene.",
+    "error": "Şu an cevap veremedim. Birazdan tekrar dene.",
     "openLabel": "Danışmana sor",
     "sug1": "ETF nedir, örnekle anlat",
     "sug2": "Risk skorum ne anlama geliyor?",
@@ -418,7 +418,7 @@
     "openLabel": "Panik anı desteği",
     "fallbackMessage": "Acele bir karar vermek zorunda değilsin. Bir düşüş, ancak sattığında kesinleşir.",
     "fallbackFact": "Bu ekranı kapatıp hiçbir şey yapmamak da geçerli bir karardır.",
-    "fallbackClosing": "Karar senin. Acele etmene gerek yok — rakamlar yerinde duruyor.",
+    "fallbackClosing": "Karar senin. Acele etmene gerek yok, rakamlar yerinde duruyor.",
     "pauseTitle": "Karar vermeden önce dur",
     "pauseBody": "Düşüşte acele satış, yatırımcıların en sık yaptığı ve en pahalıya mal olan hatadır. Birkaç saniye sonra elindeki gerçek rakamları göstereceğim.",
     "showNow": "Rakamları şimdi göster →",
@@ -427,7 +427,7 @@
     "stillWorried": "Hâlâ endişeliyim"
   },
   "isikTut": {
-    "label": "💡 Işık Tut"
+    "label": "Işık Tut"
   },
   "glossary": {
     "volatilite": {
@@ -440,7 +440,7 @@
     },
     "etf": {
       "label": "ETF",
-      "text": "Hazır yatırım sepeti. Tek alımda onlarca hisseye birden ortak olursun — tek tek seçmek zorunda kalmazsın."
+      "text": "Hazır yatırım sepeti. Tek alımda onlarca hisseye birden ortak olursun, tek tek seçmek zorunda kalmazsın."
     },
     "fon": {
       "label": "fon",
@@ -452,7 +452,7 @@
     },
     "temettü": {
       "label": "temettü",
-      "text": "Şirketin kârından sana düşen pay. Kira gibi düşün — hisseni tuttuğun sürece gelir getirir."
+      "text": "Şirketin kârından sana düşen pay. Kira gibi düşün: hisseni tuttuğun sürece gelir getirir."
     },
     "risk skoru": {
       "label": "risk skoru",
@@ -464,7 +464,7 @@
     },
     "amortisman": {
       "label": "amortisman",
-      "text": "Varlığın zamanla değer kaybı. Arabalar için kaçınılmaz — bu yüzden araba yatırım değil, giderdir."
+      "text": "Varlığın zamanla değer kaybı. Arabalar için kaçınılmaz; bu yüzden araba yatırım değil, giderdir."
     },
     "enflasyon": {
       "label": "enflasyon",
@@ -494,7 +494,7 @@
     "catIdea": "Önerim var",
     "catOther": "Başka",
     "placeholder": "Örn: risk skorunun nasıl çıktığını anlamadım",
-    "error": "Gönderilemedi — tekrar deneyebilirsin.",
+    "error": "Gönderilemedi. Tekrar deneyebilirsin.",
     "privacy": "Hangi ekranda olduğun otomatik eklenir. Başka hiçbir şey toplanmaz."
   },
   "holdings": {
@@ -520,7 +520,7 @@
     "loadError": "Varlıklar yüklenemedi",
     "addError": "Varlık eklenemedi",
     "title": "Varlıklarım",
-    "subtitle": "Borsa + emlak + aracın — tüm servetin tek resimde",
+    "subtitle": "Borsa, emlak ve aracın: tüm servetin tek resimde",
     "totalValue": "Toplam Değer",
     "erosionTitle": "Param eriyor mu?",
     "erosionBody": "Kasada bekleyen <0>{{idle}}</0>, enflasyon yüzünden ayda yaklaşık <1>{{amount}}</1> gerçek değer kaybediyor (son 12 ayın aylık ortalama enflasyonu: {{pct}}).",
@@ -540,10 +540,10 @@
     "deleteLabel": "Sil",
     "loading": "Varlıkların yükleniyor…",
     "emptyTitle": "Henüz varlığın yok",
-    "emptyBody": "İlk ışığı birlikte yakalayalım — bir varlık ekleyerek başla.",
+    "emptyBody": "İlk varlığını ekleyerek portföyünü takip etmeye başla.",
     "namePlaceholder": "Ad (örn: {{example}})",
-    "vehicleTitle": "🚗 Araban serveti mi, gideri mi?",
-    "vehicleBody": "Araç servet resmine dahil edilebilir — ama dikkatli ol: her yıl %10–20 değer kaybeder (amortisman), üstüne kasko + MTV + bakım gelir. Lumos asla araç almayı yatırım olarak önermez.",
+    "vehicleTitle": "Araban serveti mi, gideri mi?",
+    "vehicleBody": "Araç servet resmine dahil edilebilir, ama dikkatli ol: her yıl %10–20 değer kaybeder (amortisman), üstüne kasko, MTV ve bakım gelir. Lumos araç almayı hiçbir zaman yatırım olarak önermez.",
     "vehicleTip": "Bunu eklemek istiyorsan güncel piyasa değerini \"Güncel tahmini değer\"e yaz.",
     "tickerPlaceholder": "Sembol (örn: {{example}})",
     "amountPlaceholder": "Alış tutarı ({{unit}})",
@@ -553,8 +553,8 @@
     "remainingBudget": "Kalan Bütçe",
     "lookupCta": "Bul",
     "lookupPrice": "Güncel fiyat: {{price}}",
-    "lookupNotFound": "Sembol şu an doğrulanamadı — fiyat servisi geçici olarak cevap vermiyor olabilir. Tekrar deneyebilir ya da adı ve tutarı kendin yazıp devam edebilirsin.",
-    "quantityPlaceholder": "Kaç adet aldın? (ops. — canlı takibi açar)",
+    "lookupNotFound": "Sembol şu an doğrulanamadı; fiyat servisi geçici olarak cevap vermiyor olabilir. Tekrar deneyebilir ya da adı ve tutarı kendin yazıp devam edebilirsin.",
+    "quantityPlaceholder": "Kaç adet aldın? (opsiyonel; canlı takibi açar)",
     "computedNote": "{{quantity}} adet × {{price}} = {{total}} olarak dolduruldu. Farklı bir fiyattan aldıysan tutarı elle değiştirebilirsin.",
     "lookupConverted": "≈ {{price}}",
     "selectType": "Varlık tipi",
@@ -571,9 +571,9 @@
     "mid": "Orta",
     "highMsg": "Portföyünün çoğu {{currency}} cinsinden. Kiran ve mutfak masrafların da {{currency}} ile fiyatlandığı için bu, harcamalarınla örtüşür; öbür yüzü, {{currency}} diğer paralar karşısında değer kaybederse portföyde bunu dengeleyen bir şey olmamasıdır. İki dağılımın da doğrusu ya da yanlışı yok; hangisine sahip olduğunu bilmek işe yarar.",
     "midMsg": "Portföyün {{currency}} ile diğer para birimleri arasında bölünmüş. {{currency}} değer kaybettiğinde döviz kısmı bunun bir kısmını dengeler; değer kazandığında o kısım {{currency}} karşılığında biraz azalır.",
-    "fxLegend": "🌍 Döviz — %{{pct}}",
-    "fxHeavyMsg": "Portföyün neredeyse tamamen döviz bazlı. {{currency}} değer kaybederken bu seni korur — ama kiran, mutfağın ve alacağın ev {{currency}} ile fiyatlanıyor ve ters yöndeki bir hareketi dengeleyen hiçbir şey yok. Makul bir tercih olabilir; yeter ki bilinçli ve bunun bir yoğunlaşma olduğunu bilerek yapılsın.",
-    "homeLegend": "🏠 {{currency}} — %{{pct}}"
+    "fxLegend": "Döviz · %{{pct}}",
+    "fxHeavyMsg": "Portföyün neredeyse tamamen döviz bazlı. {{currency}} değer kaybederken bu seni korur, ama kiran, mutfağın ve alacağın ev {{currency}} ile fiyatlanıyor; ters yöndeki bir hareketi dengeleyen hiçbir şey yok. Makul bir tercih olabilir, yeter ki bilinçli ve bunun bir yoğunlaşma olduğunu bilerek yapılsın.",
+    "homeLegend": "{{currency}} · %{{pct}}"
   },
   "drift": {
     "title": "Portföyün dengede mi?",
@@ -600,7 +600,7 @@
     "error": "Değer geçmişi şu an yüklenemedi.",
     "liveNote": "{{count}} varlık gerçek piyasa kapanışlarını takip ediyor",
     "flatNote": "{{count}} varlık (nakit/manuel) son bilinen değerinde sabit",
-    "dipNote": "Düşüş günleri normaldir — mesele o günlerde satmamak.",
+    "dipNote": "Düşüş günleri normaldir. Önemli olan o günlerde satmamak.",
     "pending": "Grafik, varlıkların birkaç gün veri biriktirince burada belirecek."
   },
   "dailyTip": {
@@ -610,7 +610,7 @@
     "tips": {
       "etf": {
         "title": "ETF Aslında Bir Sepettir",
-        "body": "Tek alımda onlarca hisseye birden ortak olursun. Tek tek seçme derdi yok — hazır paketlenmiş yatırım."
+        "body": "Tek alımda onlarca hisseye birden ortak olursun. Tek tek seçme derdi olmadan hazır paketlenmiş yatırım."
       },
       "diversification": {
         "title": "Yumurtaları Tek Sepete Koyma",
@@ -622,7 +622,7 @@
       },
       "dividend": {
         "title": "Temettü = Kira Gibi",
-        "body": "Şirketin kârından sana düşen pay. Hisseni tuttuğun sürece düzenli gelir getirir — mülk kiralamak gibi."
+        "body": "Şirketin kârından sana düşen pay. Hisseni tuttuğun sürece mülk kiralamak gibi düzenli gelir getirir."
       },
       "reel-return": {
         "title": "Reel Getiri Gerçek Kazanç",
@@ -630,7 +630,7 @@
       },
       "liquidity": {
         "title": "Likidite Hayat Kurtarır",
-        "body": "Hisse dakikalar içinde nakde döner, arsa aylar sürebilir. Acil paraya ihtiyacın olabilir — bunu unutma."
+        "body": "Hisse dakikalar içinde nakde döner, arsa aylar sürebilir. Acil paraya ihtiyacın olabileceğini unutma."
       },
       "drawdown": {
         "title": "Düşüşler Normal",
@@ -642,7 +642,7 @@
       },
       "patience": {
         "title": "Sabır En İyi Strateji",
-        "body": "S&P 500 tarihindeki 10 yıllık dönemlerin büyük çoğunluğu kazandırmıştır — ama 2000-2009 gibi kaybettiren dönemler de var. Zaman en güçlü aracın, garantin değil."
+        "body": "S&P 500 tarihindeki 10 yıllık dönemlerin büyük çoğunluğu kazandırmıştır, ama 2000-2009 gibi kaybettiren dönemler de var. Zaman en güçlü aracın, garantin değil."
       },
       "reit": {
         "title": "Ev Almadan Emlakçı Ol",
@@ -658,12 +658,12 @@
       },
       "counterparty": {
         "title": "Varlık ayrı, saklayan ayrı",
-        "body": "Bir fonun içindeki hisseler likit olabilir ama paranı fonun kendisinden alırsın. Sarmalayıcı donarsa — fon işleme kapanır, şirket tasfiyeye girerse — varlık ayakta olsa bile paran elinde değildir. Tek bir kurumda birikmemek, tek bir varlıkta birikmemek kadar önemlidir."
+        "body": "Bir fonun içindeki hisseler likit olabilir ama paranı fonun kendisinden alırsın. Sarmalayıcı donarsa (fon işleme kapanır, şirket tasfiyeye girerse) varlık ayakta olsa bile paran elinde değildir. Tek bir kurumda birikmemek, tek bir varlıkta birikmemek kadar önemlidir."
       }
     }
   },
   "goal": {
-    "title": "🎯 Hedefim",
+    "title": "Hedefim",
     "subtitle": "\"3 yılda ev peşinatı\" gibi bir hedefi somut aylık plana çevirelim.",
     "targetPlaceholder": "Hedef tutar (örn: {{example}})",
     "withinYears": "{{n}} yıl içinde",
@@ -671,9 +671,9 @@
     "monthlyPlaceholder": "Şu an ayda ne kadar biriktiriyorsun? (ops.)",
     "plan": "Planla",
     "error": "Hesaplanamadı",
-    "alreadyOnTrack": "Mevcut birikimin hedefe kendi kendine ulaşıyor — ekstra katkı gerekmiyor.",
+    "alreadyOnTrack": "Mevcut birikimin hedefe kendi kendine ulaşıyor, ekstra katkı gerekmiyor.",
     "needMonthly": "Hedefe zamanında ulaşmak için ayda yaklaşık <0>{{amount}}</0> biriktirmelisin.",
-    "realValueNote": "%{{inflation}} enflasyon varsayımıyla, {{target}} hedefin o gün bugünün parasıyla ≈ <0>{{real}}</0> değerinde olacak. Sabit bir hedef zamanla alım gücü kaybeder — hedefi buna göre gözden geçirmek isteyebilirsin.",
+    "realValueNote": "%{{inflation}} enflasyon varsayımıyla, {{target}} hedefin o gün bugünün parasıyla ≈ <0>{{real}}</0> değerinde olacak. Sabit bir hedef zamanla alım gücü kaybeder; hedefi buna göre gözden geçirmek isteyebilirsin.",
     "atYourPace": "Mevcut temponla ({{amount}}/ay):",
     "onTrack": "✓ Hedefe zamanında ulaşıyorsun.",
     "delayed": "Bu tempoda hedefin yaklaşık <0>{{months}} ay</0> gecikir.",
@@ -681,46 +681,46 @@
     "howTitle": "Bu hesap neye göre yapılıyor?",
     "howBody": "Biriktirdiğin paranın boşta beklemediği, risk profiline uygun bir portföyde yılda ortalama %{{growth}} büyüdüğü varsayılıyor. Bu oran uydurma değil: canlı enflasyon (%{{inflation}}) üzerine, çeşitlendirilmiş bir portföyün uzun vadede kazandığı varsayılan reel primin eklenmesiyle bulunuyor. Süre {{months}} aya çevriliyor ve her ayki katkının kalan süre boyunca büyümesi hesaba katılıyor.",
     "howFormula": "aylık katkı = (hedef − mevcut birikimin büyümüş hâli) × r / ((1+r)^ay − 1),  r = aylık getiri",
-    "howCaveat": "Bu bir tahmin değil, bir planlama varsayımı: piyasa her yıl aynı oranda büyümez, bazı yıllar eksi kapatır. Oran daha düşük olursa aylık katkı yetmez — planı yılda bir gözden geçirmek iyi bir alışkanlıktır.",
+    "howCaveat": "Bu bir tahmin değil, bir planlama varsayımı: piyasa her yıl aynı oranda büyümez, bazı yıllar eksi kapatır. Oran daha düşük olursa aylık katkı yetmez; planı yılda bir gözden geçirmek iyi bir alışkanlıktır.",
     "selectYears": "Hedef vadesi",
-    "unreachable": "Bu tempoyla bu hedefe ulaşılamıyor — aylık birikimi artırmak ya da süreyi uzatmak gerekiyor."
+    "unreachable": "Bu tempoyla bu hedefe ulaşılamıyor. Aylık birikimi artırmak ya da süreyi uzatmak gerekiyor."
   },
   "market": {
     "label": "Pazar",
     "select": "Pazar seç",
     "limitedData": "sınırlı veri",
-    "switchFailed": "Pazar değiştirilemedi — birazdan tekrar dene."
+    "switchFailed": "Pazar değiştirilemedi. Birazdan tekrar dene."
   },
   "path": {
     "step": "Adım 1 / 3",
     "title": "Nasıl yatırım yapmak istersin?",
-    "subtitle": "Yol her an değiştirilebilir — bu bir taahhüt değil, başlangıç noktası.",
+    "subtitle": "Yolunu her an değiştirebilirsin. Bu bir taahhüt değil, başlangıç noktası.",
     "options": {
       "stocks": {
         "title": "Sadece Borsa",
-        "desc": "Hisse, fon ve ETF dünyasına odaklan — emlak modülleri görünmez."
+        "desc": "Hisse, fon ve ETF dünyasına odaklan; emlak modülleri görünmez."
       },
       "real_estate": {
         "title": "Sadece Emlak",
-        "desc": "Arsa ve konut fırsatlarını öğrenerek keşfet — borsa önerisi dayatılmaz."
+        "desc": "Arsa ve konut fırsatlarını öğrenerek keşfet; borsa önerisi dayatılmaz."
       },
       "hybrid": {
         "title": "İkisi Birden",
-        "desc": "Bütçeni iki dünya arasında dengeli böl — tam Lumos deneyimi."
+        "desc": "Bütçeni iki dünya arasında dengeli böl; tam Lumos deneyimi."
       },
       "undecided": {
-        "title": "Kararsızım",
-        "desc": "Sorun değil! Profilini çıkaralım, birlikte en uygun yolu bulalım."
+        "title": "Henüz Karar Vermedim",
+        "desc": "Önce profilini oluşturalım, sonra sana en uygun yatırım yaklaşımını birlikte netleştirelim."
       }
     }
   },
   "readiness": {
-    "title": "Cesaret Skoru",
+    "title": "Hazırlık Skoru",
     "ready": "Gerçek yatırıma hazırsın",
     "milestones": {
       "risk_profile": "Risk profilini tamamladın",
       "path_chosen": "Yatırım yolunu seçtin",
-      "fear_shared": "Korkunu paylaştın",
+      "fear_shared": "Öncelikli çekinceni belirttin",
       "first_holding": "İlk varlığını ekledin",
       "three_holdings": "En az 3 varlık takip ediyorsun"
     },
@@ -728,33 +728,33 @@
     "nextUp": "Sıradaki:"
   },
   "fear": {
-    "continue": "Harika, devam edelim →",
+    "continue": "Devam et →",
     "step": "Adım 2 / 3",
-    "title": "Yatırımda seni en çok ne korkutuyor?",
-    "subtitle": "Bu korku bastırılacak bir şey değil — seni daha iyi anlamamız için bir ipucu. Seçtiğin korkuya özel bir yaklaşım geliştiririz.",
+    "title": "Yatırımda seni en çok hangi konu düşündürüyor?",
+    "subtitle": "Tereddütlerin risk profilinin doğal bir parçasıdır. Seçimin, açıklamalarımızı ve öğrenme adımlarını sana göre düzenlememize yardımcı olur.",
     "options": {
       "param_eriyor": {
-        "label": "Param erir / değerini kaybeder",
-        "sublabel": "Enflasyon karşısında elimdekini koruyamam"
+        "label": "Satın alma gücünün azalması",
+        "sublabel": "Enflasyon karşısında birikimimin değerini koruyamamak"
       },
       "kandirilirim": {
-        "label": "Kandırılırım / dolandırılırım",
-        "sublabel": "Güvenilir olmayan platform veya tavsiyeye denk gelirim"
+        "label": "Güvenilir olmayan yönlendirmeler",
+        "sublabel": "Şeffaf olmayan platformlara veya yanlış bilgilere maruz kalmak"
       },
       "anlamiyorum": {
-        "label": "Hiçbir şey anlamıyorum",
-        "sublabel": "Terimler ve grafikler aklımı karıştırıyor"
+        "label": "Finansal kavramlara yabancılık",
+        "sublabel": "Teknik terimler ve grafikler karar vermeyi zorlaştırıyor"
       },
       "batiririm": {
-        "label": "Yanlış karar verip batırırım",
-        "sublabel": "Kaybedemeyeceğim paralarımı risk altına sokarım"
+        "label": "Yanlış kararla sermaye kaybı",
+        "sublabel": "İhtiyaç duyacağım birikimi gereksiz riske atmak"
       }
     },
     "reassurance": {
-      "param_eriyor": "Anlıyoruz — bu yüzden her portföyde enflasyona karşı reel getiriyi de göstereceğiz, sadece nominal sayıyı değil.",
-      "kandirilirim": "Bu haklı bir endişe. Lumos sana hiçbir hisse/fon satmıyor, komisyon almıyor — sadece bilgi veriyor. Kararı hep sen verirsin.",
-      "anlamiyorum": "Sorun değil, kimse doğuştan bilmiyor. Her terimi günlük dille açıklayacağız — anlamadığın hiçbir şeyi geçmeyeceğiz.",
-      "batiririm": "Bu korku çoğu yeni başlayanda var. Küçük adımlarla, sanal pratikle başlayacağız — gerçek parayla asla acele etmeyeceksin."
+      "param_eriyor": "Haklı bir öncelik. Bu yüzden her portföyde nominal rakamın yanında enflasyondan arındırılmış reel getiriyi de açıkça gösteriyoruz.",
+      "kandirilirim": "Çok yerinde bir hassasiyet. Lumos yatırım ürünü satmaz ve komisyon almaz; yalnızca şeffaf bilgi ve karşılaştırma sunar. Karar her zaman sendedir.",
+      "anlamiyorum": "Başlangıçta bu son derece doğal. Her kavramı sade ve anlaşılır bir dille açıklıyor, temelini kurmadan bir sonraki adıma geçmiyoruz.",
+      "batiririm": "İlk adımda sermayeyi koruma kaygısı oldukça yaygındır. Küçük adımlarla ve risksiz senaryolarla ilerleyeceğiz; gerçek sermaye ile acele etmene gerek yok."
     }
   },
   "dashboard": {
@@ -762,14 +762,14 @@
     "title": "Kontrol Paneli",
     "subtitle": "Tüm servetin, tek bakışta.",
     "wealthSummary": "Servet Özeti",
-    "planDone": "Aylık planın <0>{{plan}}</0> — bu ay <1>{{done}}</1> ekledin, plan tamam ✓",
-    "planRemaining": "Aylık planın <0>{{plan}}</0> — bu ay <1>{{done}}</1> eklendi, kalan <2>{{left}}</2>. Eklediğinde Varlıklarım'a işlemeyi unutma.",
+    "planDone": "Aylık planın <0>{{plan}}</0>. Bu ay <1>{{done}}</1> ekledin, plan tamam ✓",
+    "planRemaining": "Aylık planın <0>{{plan}}</0>. Bu ay <1>{{done}}</1> eklendi, kalan <2>{{left}}</2>. Eklediğinde Varlıklarım'a işlemeyi unutma.",
     "manageAssets": "Varlıklarımı Yönet →",
-    "journeyTitle": "Yolculuğun burada başlıyor",
-    "journeyBody": "Seni tanıyalım, korkularını dinleyelim ve sana özel bir portföy oluşturalım.",
-    "journeyCta": "Seni Tanıyalım →",
+    "journeyTitle": "Buradan başlayabilirsin",
+    "journeyBody": "Profilini oluşturalım, önceliklerini netleştirelim ve sana uygun bir portföy çerçevesi hazırlayalım.",
+    "journeyCta": "Profilimi Oluştur →",
     "riskProfile": "Risk Profilin",
-    "editProfile": "✏️ Profili Güncelle",
+    "editProfile": "Profili Güncelle",
     "profileReadyTitle": "Profilin hazır, sıra portföyde!",
     "profileReadyBody": "Senin risk profiline uygun bir portföy oluşturalım.",
     "buildPortfolio": "Portföyümü Oluştur"
@@ -784,29 +784,29 @@
     "nextLabel": "Sonraki manşet",
     "progress": "{{seen}}/{{total}} manşet gerçeği öğrenildi · karta dokun → sıradaki",
     "headline-crash": {
-      "headline": "📰 \"BORSA ÇAKILDI\"",
+      "headline": "\"BORSA ÇAKILDI\"",
       "reality": "Endeks büyük ihtimalle %2–4 düştü. Tarihsel olarak bu düşüşler çoğu zaman aylar içinde telafi edilir. \"Çakılmak\" manşet için cazip, yatırımcı için norm.",
       "action": "Düşüş, satana kadar bir fiyat değişimidir; kaybı kesinleştiren satıştır."
     },
     "headline-crash-global": {
-      "headline": "📰 \"KRİZ GELİYOR\"",
-      "reality": "Kriz öngörüleri medyada sürekli var — çoğu gerçekleşmez. Gerçekleşenlerin ardından piyasalar tarihsel olarak toparlanmıştır, ama bu birkaç yıl sürebilir.",
+      "headline": "\"KRİZ GELİYOR\"",
+      "reality": "Kriz öngörüleri medyada sürekli var, ama çoğu gerçekleşmez. Gerçekleşenlerin ardından piyasalar tarihsel olarak toparlanmıştır, ancak bu birkaç yıl sürebilir.",
       "action": "Bir varlığı sert vuran bir sarsıntı, birkaç varlığa yayılmış bir portföyü daha az vurur."
     },
     "headline-gold": {
-      "headline": "📰 \"ALTIN REKORA KOŞTU\"",
-      "reality": "Altın yükselince genellikle belirsizlik var demektir. Bu, diğer varlıklarının değersizleştiği anlamına gelmez — her varlık farklı koşulda parlar.",
+      "headline": "\"ALTIN REKORA KOŞTU\"",
+      "reality": "Altın yükselince genellikle belirsizlik var demektir. Bu, diğer varlıklarının değersizleştiği anlamına gelmez; her varlık farklı koşulda öne çıkar.",
       "action": "Tek varlığa bağlı bir portföy yalnızca onunla iner çıkar; karışık bir portföyde dalgalanmalar yayılır."
     },
     "headline-dolar": {
-      "headline": "📰 \"DOLAR PATLIYOR\"",
+      "headline": "\"DOLAR PATLIYOR\"",
       "reality": "Yerel para değer kaybedince döviz bazlı varlıkların yerel karşılığı yükselir. Portföyünde döviz bazlı varlık varsa bu manşet seni koruyabilir.",
       "action": "Döviz bazlı varlıklar yerel para değer kaybettiğinde darbeyi yumuşatır; yerel para değer kazandığında ise yerel karşılıkları azalır. İki dağılımın da doğrusu ya da yanlışı yok; hangisine sahip olduğunu bilmek işe yarar."
     }
   },
   "explore": {
     "title": "Emlak Keşfet",
-    "subtitle": "İl il konut m² fiyatları ve gerçek (<0>enflasyon sonrası</0>) değerlenme — resmî endeks verisiyle",
+    "subtitle": "İl il konut m² fiyatları ve gerçek (<0>enflasyon sonrası</0>) değerlenme, resmî endeks verisiyle",
     "scenarioError": "Senaryo hesaplanamadı",
     "whatIfBought": "{{amount}} ile {{province}} bölgesinde konut alsaydım?",
     "bandIntro": "<0>{{province}}</0> için resmî konut fiyat endeksine göre, geçmişteki tüm 5 yıllık dönemler tek tek hesaplandı. Bugün bu parayla konut alsaydın, o dönemlerin sonunda elindeki değer şu aralıkta olurdu:",
@@ -814,7 +814,7 @@
     "typicalBand": "Tipik dönem (ortanca)",
     "bestBand": "En iyi dönemlerden biri (%90'lık dilim)",
     "real": "reel",
-    "microLocation": "📍 İlçe/köy düzeyinde resmî fiyat verisi yayınlanmıyor — mikro konum için seni doğrudan ilanlara götürüyoruz:",
+    "microLocation": "İlçe/köy düzeyinde resmî fiyat verisi yayınlanmıyor. Mikro konum için seni doğrudan ilanlara götürüyoruz:",
     "districtPlaceholder": "İlçe (örn: {{example}})",
     "neighbourhoodPlaceholder": "Köy/mahalle (örn: {{example}})",
     "land": "Arsa",
@@ -822,8 +822,8 @@
     "refresh": "Yenile",
     "listingsAt": "{{site}}'de ilanlar →",
     "linkError": "Link üretilemedi",
-    "listingsTitle": "🔗 İlanlara Git",
-    "listingsBody": "Beğendiğin bölge için filtresi hazır ilan araması — satın almayı ilan sitesinde yaparsın, sonra buraya döner \"Aldım\" dersin.",
+    "listingsTitle": "İlanlara Git",
+    "listingsBody": "Beğendiğin bölge için filtresi hazır ilan araması. Satın almayı ilan sitesinde yaparsın, sonra buraya döner \"Aldım\" dersin.",
     "lastYears": "Son {{n}} yıl",
     "amountPlaceholder": "Senaryo tutarı ({{unit}})",
     "amountLabel": "Senaryo tutarı",
@@ -832,7 +832,7 @@
     "dataError_region": "Bölge verisi şu an alınamıyor.",
     "dataError_segment": "Bundesbank konut endeksi şu an alınamıyor.",
     "fetchLinks": "Linkleri Getir",
-    "noProvinceTable": "<0>{{market}}</0> pazarı için il il konut fiyat tablosu henüz yok — sana başka bir ülkenin fiyatlarını \"buymuş gibi\" göstermeyiz.",
+    "noProvinceTable": "<0>{{market}}</0> pazarı için il il konut fiyat tablosu henüz yok. Sana başka bir ülkenin fiyatlarını buymuş gibi göstermeyiz.",
     "nationalIndexOnly": "{{market}} için resmî ulusal konut fiyat endeksi var ve aşağıdaki kirala-vs-satın-al hesabında kullanılıyor; bölge bölge kırılım yayınlanmıyor.",
     "noHousingIndex": "{{market}} için ücretsiz ve anahtarsız bir konut fiyat endeksi kaynağı henüz bağlı değil. Bulunca ekleyeceğiz; o zamana kadar tahmin uydurmuyoruz.",
     "listingsSites": "Bu pazarda: {{sites}}.",
@@ -840,37 +840,37 @@
     "searchPlaceholder_state": "Eyalet ara (örn: Texas, Florida…)",
     "searchLabel_province": "İl ara",
     "searchLabel_state": "Eyalet ara",
-    "noResults_province": "\"{{search}}\" bulunamadı — {{count}} ilin tamamında arayabilirsin.",
-    "noResults_state": "\"{{search}}\" bulunamadı — {{count}} eyaletin tamamında arayabilirsin.",
+    "noResults_province": "\"{{search}}\" bulunamadı. {{count}} ilin tamamında arayabilirsin.",
+    "noResults_state": "\"{{search}}\" bulunamadı. {{count}} eyaletin tamamında arayabilirsin.",
     "indexOnly": "Fiyat endeksi (m² fiyatı yayınlanmıyor)",
     "dataThrough": "(Veri: {{month}})",
     "loading_province": "İl bazında fiyat verisi alınıyor…",
-    "loading_state": "Eyalet bazında fiyat endeksi alınıyor — ilk açılışta biraz sürebilir, sonrası hızlı.",
+    "loading_state": "Eyalet bazında fiyat endeksi alınıyor. İlk açılışta biraz sürebilir, sonrası hızlı.",
     "areaPlaceholder": "{{area}} (örn: {{example}})",
     "subAreaOptional": "Alt bölge (opsiyonel, örn: {{example}})",
     "searchPlaceholder_region": "Bölge ara",
     "searchLabel_region": "Bölge ara",
-    "noResults_region": "\"{{search}}\" bulunamadı — {{count}} bölgenin tamamında arayabilirsin.",
+    "noResults_region": "\"{{search}}\" bulunamadı. {{count}} bölgenin tamamında arayabilirsin.",
     "loading_region": "Bölge verisi alınıyor…",
     "selectAssetType": "Emlak tipi",
     "searchPlaceholder_segment": "Kesit ara",
     "searchLabel_segment": "Kesit ara",
-    "noResults_segment": "\"{{search}}\" bulunamadı — {{count}} kesit var.",
+    "noResults_segment": "\"{{search}}\" bulunamadı. {{count}} kesit var.",
     "loading_segment": "Bundesbank konut endeksi alınıyor…",
-    "manualFilterNote": "Bağlantı ilçeye kadar filtreliyor. {{place}} sitenin kendi adreslerinin indiği seviyenin altında — oraya gidince sitenin filtresinden seçmen gerekiyor.",
-    "typicalHome_evds": "Örnek tutar: sıradan bir ev — {{source}} ulusal ortalama m² fiyatı × {{m2}} m² ≈ {{amount}} ({{date}}). Kendi tutarını yazabilirsin.",
+    "manualFilterNote": "Bağlantı ilçeye kadar filtreliyor. {{place}} sitenin kendi adreslerinin indiği seviyenin altında; oraya gidince sitenin filtresinden seçmen gerekiyor.",
+    "typicalHome_evds": "Örnek tutar: sıradan bir ev ({{source}} ulusal ortalama m² fiyatı × {{m2}} m² ≈ {{amount}}, {{date}}). Kendi tutarını yazabilirsin.",
     "typicalHome_fred": "Örnek tutar: satılan evlerin medyan fiyatı ({{source}}) ≈ {{amount}} ({{date}}). Kendi tutarını yazabilirsin.",
-    "typicalHome_static": "Örnek tutar: sıradan bir daire — ulusal ortalama m² fiyatı ({{source}}) × {{m2}} m² ≈ {{amount}} ({{date}}). Kendi tutarını yazabilirsin."
+    "typicalHome_static": "Örnek tutar: sıradan bir daire (ulusal ortalama m² fiyatı, {{source}} × {{m2}} m² ≈ {{amount}}, {{date}}). Kendi tutarını yazabilirsin."
   },
   "rvb": {
     "title": "Kirada mı otur, ev mi al?",
     "subtitle": "Aynı evi iki senaryoda karşılaştırırız: peşinat + kredi ile satın almak, ya da kirada kalıp farkı yatırmak. Ev almak her zaman kazanç değildir.",
     "cashPlaceholder": "Cebindeki toplam nakit ({{unit}})",
     "downPaymentPlaceholder": "Peşinat / birikimin ({{unit}})",
-    "cashIncludesCosts": "Bu rakam elimdeki tüm nakit — vergi ve komisyonu buradan düş",
+    "cashIncludesCosts": "Bu rakam elimdeki tüm nakit, vergi ve komisyonu buradan düş",
     "rentPlaceholder": "Şu anki aylık kiran ({{unit}})",
-    "homePricePlaceholder": "Evin fiyatı (opsiyonel — boşsa kiradan tahmin edilir)",
-    "incomePlaceholder": "Aylık net gelirin (opsiyonel — taksit gücünü kontrol eder; bir dahaki sefer için hatırlarız)",
+    "homePricePlaceholder": "Evin fiyatı (opsiyonel, boşsa kiradan tahmin edilir)",
+    "incomePlaceholder": "Aylık net gelirin (opsiyonel; taksit gücünü kontrol eder, bir dahaki sefer için hatırlarız)",
     "projectionYears": "{{n}} yıllık projeksiyon",
     "ownLoanTerms": "Kredi koşullarını kendim gireyim",
     "ratePlaceholder": "Faiz (%/yıl)",
@@ -879,9 +879,9 @@
     "comparedHome": "Karşılaştırılan ev: <0>{{price}}</0> · aylık kredi taksiti ≈ <1>{{installment}}</1>",
     "estimatedFromRent": "(kiradan tahmin edildi)",
     "cashBreakdown": "<0>{{cash}}</0> nakdinin {{costs}} kadarı devir vergileri ve komisyona gidiyor; eve peşinat olarak <1>{{applied}}</1> kalıyor.",
-    "affordabilityTight": "Taksit, gelirinin %{{pct}}'i — bankalar genelde gelirin ~%{{limit}}'inin üzerindeki taksitlere kredi vermez. Bu ev bu peşinatla şu an gerçekçi olmayabilir; daha yüksek peşinat ya da daha uygun bir ev düşünebilirsin.",
-    "affordabilityOk": "Taksit, gelirinin %{{pct}}'i — bankaların baktığı ~%{{limit}} sınırının altında, bu plan gelirine uygun görünüyor.",
-    "loanCost": "<0>Kredinin maliyeti</0> ({{rate}}/yıl, {{term}} yıl vade)<1/>Çekilen kredi <2>{{principal}}</2> · vade sonunda toplam ödenen <3>{{total}}</3><4/>Bunun <5>{{interest}}</5>'si faiz — yani anaparanın <6>{{ratio}}%</6>'i kadar.",
+    "affordabilityTight": "Taksit, gelirinin %{{pct}}'i. Bankalar genelde gelirin ~%{{limit}}'inin üzerindeki taksitlere kredi vermez. Bu ev bu peşinatla şu an gerçekçi olmayabilir; daha yüksek peşinat ya da daha uygun bir ev düşünebilirsin.",
+    "affordabilityOk": "Taksit, gelirinin %{{pct}}'i; bankaların baktığı ~%{{limit}} sınırının altında. Bu plan gelirine uygun görünüyor.",
+    "loanCost": "<0>Kredinin maliyeti</0> ({{rate}}/yıl, {{term}} yıl vade)<1/>Çekilen kredi <2>{{principal}}</2> · vade sonunda toplam ödenen <3>{{total}}</3><4/>Bunun <5>{{interest}}</5>'si faiz, yani anaparanın <6>%{{ratio}}</6>'i kadar.",
     "payingTwice": "Faiz, çektiğin krediden fazla: evi iki kez ödüyorsun.",
     "fixedRateNote": "Sabit faizli hesaptır; enflasyon yüksek seyrederse taksitin reel yükü zamanla hafifler.",
     "ifBuy": "Ev alırsan",
@@ -893,21 +893,21 @@
     "rentLine": "Peşinat + fark yatırımda · ödenen kira {{rent}}",
     "verdictBuy": "Bu varsayımlarla <0>satın almak</0> yaklaşık <1>{{amount}}</1> daha avantajlı görünüyor.",
     "verdictRent": "Bu varsayımlarla <0>kirada kalıp yatırım yapmak</0> yaklaşık <1>{{amount}}</1> daha avantajlı görünüyor.",
-    "assumptions": "Varsayımlar: konut {{housing}}/yıl, portföy {{portfolio}}/yıl, kredi {{rate}}/yıl {{rateSource}} ({{term}} yıl vade), enflasyon {{inflation}}/yıl ({{asOf}} verisi). Alım masrafları dahildir: devir vergileri ve resmî harçlar %{{deed}} + emlakçı komisyonu %{{agency}} + KDV (%{{vat}}) = %{{agencyVat}}; ayrıca aidat, sigorta ve bakım için yılda ev değerinin %{{upkeep}}'i. Bu oranlar mevzuat ve teamülle belirlenir, zamanla değişir. Büyük rakamlar çoğunlukla enflasyondan şişer; \"bugünkü alım gücü\" satırı gerçek değeri gösterir. Hesap, evde oturmaya devam ettiğin varsayımına dayanır; bu nedenle satış hâlinde doğabilecek vergiler ile ev sahibi olmanın parasal olmayan değeri dahil değildir — o kararın duygusal tarafı da meşrudur.",
-    "staleInflation": "⚠️ Bu pazarın enflasyon verisi {{asOf}} ayına ait — {{months}} ay geride. Kaynak (Eurostat) henüz daha yenisini yayınlamadı; hesap en güncel resmî rakamla yapıldı ama gerçek enflasyon bundan farklı olabilir.",
+    "assumptions": "Varsayımlar: konut {{housing}}/yıl, portföy {{portfolio}}/yıl, kredi {{rate}}/yıl {{rateSource}} ({{term}} yıl vade), enflasyon {{inflation}}/yıl ({{asOf}} verisi). Alım masrafları dahildir: devir vergileri ve resmî harçlar %{{deed}} + emlakçı komisyonu %{{agency}} + KDV (%{{vat}}) = %{{agencyVat}}; ayrıca aidat, sigorta ve bakım için yılda ev değerinin %{{upkeep}}'i. Bu oranlar mevzuat ve teamülle belirlenir, zamanla değişir. Büyük rakamlar çoğunlukla enflasyondan şişer; \"bugünkü alım gücü\" satırı gerçek değeri gösterir. Hesap, evde oturmaya devam ettiğin varsayımına dayanır; bu nedenle satış hâlinde doğabilecek vergiler ile ev sahibi olmanın parasal olmayan değeri dahil değildir. O kararın duygusal tarafı da meşrudur.",
+    "staleInflation": "Bu pazarın enflasyon verisi {{asOf}} ayına ait ({{months}} ay geride). Kaynak (Eurostat) henüz daha yenisini yayınlamadı; hesap en güncel resmî rakamla yapıldı ama gerçek enflasyon bundan farklı olabilir.",
     "selectYears": "Projeksiyon süresi",
     "rateLive": "(bugünkü yayımlanan ortalama)",
     "rateAssumed": "(varsayım)"
   },
   "meta": {
-    "title": "Lumos — Akıllı Yatırım Asistanı",
+    "title": "Lumos · Akıllı Yatırım Asistanı",
     "description": "Korkusuz, öğrenerek yatırım: yapay zeka destekli risk profili, şeffaf portföy önerisi, emlak + borsa tek çatıda. Eğitim amaçlıdır."
   },
   "admin": {
     "title": "Yönetim",
     "subtitle": "Kullanıcıların gönderdiği geri bildirimler ve temel kullanım sayıları.",
     "forbidden": "Bu sayfa yalnızca yöneticiler içindir.",
-    "loadError": "Veriler alınamadı — birazdan tekrar dene.",
+    "loadError": "Veriler alınamadı. Birazdan tekrar dene.",
     "backToDashboard": "Kontrol paneline dön",
     "totalUsers": "Toplam kullanıcı",
     "profiledUsers": "Profili tamamlayan",
@@ -958,19 +958,19 @@
         },
         {
           "h": "Lumos senin hakkında neleri saklıyor",
-          "p": "Giriş kimliğin — e-posta adresin ve adın — kimlik doğrulama sağlayıcımız Clerk'te tutulur; e-postan hesapları birbirinden ayırabilmek için bizim veritabanımıza da kopyalanır.\n\nRisk profilin: başlangıçta verdiğin cevaplar — yaş, aylık gelir, birikim oranı, yatırım vadesi, kayıp toleransı, deneyim, hedef, gelir istikrarı ve bildirdiğin yüksek faizli borç — ve bunlardan hesaplanan risk skoru.\n\nVarlıkların: eklediğin her varlık için tür, ad, sembol, alış tarihi ve tutarı, para birimi, adet, elle girdiğin güncel değer, notun ve isteğe bağlı duygu etiketi.\n\nTercihlerin: seçtiğin pazar, seçtiğin dil, yatırım yolun ve yoklamada işaretlediğin korku.\n\nGeri bildirim kutusuna yazdıkların ve o sırada hangi sayfada olduğun."
+          "p": "Giriş kimliğin (e-posta adresin ve adın) kimlik doğrulama sağlayıcımız Clerk'te tutulur; e-postan hesapları birbirinden ayırabilmek için bizim veritabanımıza da kopyalanır.\n\nRisk profilin: başlangıçta verdiğin cevaplar (yaş, aylık gelir, birikim oranı, yatırım vadesi, kayıp toleransı, deneyim, hedef, gelir istikrarı ve bildirdiğin yüksek faizli borç) ve bunlardan hesaplanan risk skoru.\n\nVarlıkların: eklediğin her varlık için tür, ad, sembol, alış tarihi ve tutarı, para birimi, adet, elle girdiğin güncel değer, notun ve isteğe bağlı duygu etiketi.\n\nTercihlerin: seçtiğin pazar, seçtiğin dil, yatırım yolun ve yoklamada işaretlediğin korku.\n\nGeri bildirim kutusuna yazdıkların ve o sırada hangi sayfada olduğun."
         },
         {
           "h": "Bildirimlere izin verirsen ne saklanıyor",
-          "p": "Bildirimleri açtığında tarayıcın bir abonelik adresi (endpoint) üretir; bunu, cihazına özel iki şifreleme anahtarını ve o anki dil seçimini saklarız. Bunlar yalnızca sana bildirim gönderebilmek içindir: adres cihazını tanımlar ama kimliğini, konumunu veya başka uygulamalardaki davranışını taşımaz, reklam kimliği değildir ve kimseyle paylaşılmaz. Bildirimleri kapattığında kayıt silinir — işaretlenmez, silinir. Gönderdiğimiz tek bildirim, kendi portföyün belirgin biçimde hareket ettiğinde gelen sakinleştirici mesajdır; pazarlama bildirimi göndermeyiz."
+          "p": "Bildirimleri açtığında tarayıcın bir abonelik adresi (endpoint) üretir; bunu, cihazına özel iki şifreleme anahtarını ve o anki dil seçimini saklarız. Bunlar yalnızca sana bildirim gönderebilmek içindir: adres cihazını tanımlar ama kimliğini, konumunu veya başka uygulamalardaki davranışını taşımaz, reklam kimliği değildir ve kimseyle paylaşılmaz. Bildirimleri kapattığında kayıt işaretlenmekle kalmaz, doğrudan silinir. Gönderdiğimiz tek bildirim, kendi portföyün belirgin biçimde hareket ettiğinde gelen sakinleştirici mesajdır; pazarlama bildirimi göndermeyiz."
         },
         {
           "h": "Plan satın alırsan",
-          "p": "Ödemeleri tamamen satıcı yürütür — web'de Lemon Squeezy, iOS uygulamasında Apple (App Store aboneliğini bizim için RevenueCat kaydeder). Lumos kart ya da banka bilgini asla görmez. Yalnızca hangi planda olduğunu, sağlayıcının abonelik kimliğini, iptal edilen planın bitiş tarihini ve aboneliğini yönettiğin bağlantıyı alıp saklarız; hesabına doğru plan uygulansın diye."
+          "p": "Ödemeleri tamamen satıcı yürütür: web'de Lemon Squeezy, iOS uygulamasında Apple (App Store aboneliğini bizim için RevenueCat kaydeder). Lumos kart ya da banka bilgini asla görmez. Yalnızca hangi planda olduğunu, sağlayıcının abonelik kimliğini, iptal edilen planın bitiş tarihini ve aboneliğini yönettiğin bağlantıyı alıp saklarız; hesabına doğru plan uygulansın diye."
         },
         {
           "h": "Lumos'un asla toplamadıkları",
-          "p": "Kart bilgisi, banka şifresi, TC kimlik numarası veya aracı kurum girişi yok — uygulama bunları hiç istemez, sen de asla girmemelisin. Reklam kimliği, üçüncü taraf takip pikseli, siteler arası profilleme yok. Lumos gerçek bir yatırım hesabını göremez ve ona dokunamaz; girdiğin her şey senin yazdığın bir kayıttır, paranla kurulmuş bir bağlantı değil."
+          "p": "Kart bilgisi, banka şifresi, TC kimlik numarası veya aracı kurum girişi yok; uygulama bunları hiç istemez, sen de asla girmemelisin. Reklam kimliği, üçüncü taraf takip pikseli, siteler arası profilleme yok. Lumos gerçek bir yatırım hesabını göremez ve ona dokunamaz; girdiğin her şey senin yazdığın bir kayıttır, paranla kurulmuş bir bağlantı değil."
         },
         {
           "h": "Verin fiziksel olarak nerede duruyor",
@@ -978,19 +978,19 @@
         },
         {
           "h": "Yapay zekâ modellerine ne gönderiliyor",
-          "p": "Danışmanı ya da profil sohbetini kullandığında, bir önerinin açıklamasını, gayrimenkul fonu açıklamasını, \"ya şöyle olsaydı\" cevabını ya da günlük haber özetini istediğinde, o cevap için gereken metin bir yapay zekâ sağlayıcısına — yapılandırmaya ve duruma göre Google Gemini, Groq, OpenRouter ya da Anthropic — gönderilir. Buna risk skorun, bütçen, profil cevapların ve portföy ağırlıkların dahil olabilir; adın ve e-posta adresin asla gönderilmez. Bu sağlayıcılar isteği kendi koşullarına göre işler ve ücretsiz katmanlar çoğunlukla sağlayıcıya gönderilen içeriği hizmetini geliştirmek için kullanma izni verir. Danışmanı açık bir sohbet gibi düşün: üçüncü bir tarafın elinde olmasını istemeyeceğin hiçbir şeyi yazma."
+          "p": "Danışmanı ya da profil sohbetini kullandığında, bir önerinin açıklamasını, gayrimenkul fonu açıklamasını, \"ya şöyle olsaydı\" cevabını ya da günlük haber özetini istediğinde, o cevap için gereken metin bir yapay zekâ sağlayıcısına (yapılandırmaya ve duruma göre Google Gemini, Groq, OpenRouter ya da Anthropic) gönderilir. Buna risk skorun, bütçen, profil cevapların ve portföy ağırlıkların dahil olabilir; adın ve e-posta adresin asla gönderilmez. Bu sağlayıcılar isteği kendi koşullarına göre işler ve ücretsiz katmanlar çoğunlukla sağlayıcıya gönderilen içeriği hizmetini geliştirmek için kullanma izni verir. Danışmanı açık bir sohbet gibi düşün: üçüncü bir tarafın elinde olmasını istemeyeceğin hiçbir şeyi yazma."
         },
         {
           "h": "Hata izleme",
-          "p": "Hata izleme açıksa, bir çökmenin teknik ayrıntıları — hata, kodun izlediği yol, istek kimliği — Sentry'ye iletilir. Kişisel bilgi gönderimi kapalı yapılandırılmıştır; profil cevapların ve varlıkların hata raporlarına eklenmez."
+          "p": "Hata izleme açıksa, bir çökmenin teknik ayrıntıları (hata, kodun izlediği yol, istek kimliği) Sentry'ye iletilir. Kişisel bilgi gönderimi kapalı yapılandırılmıştır; profil cevapların ve varlıkların hata raporlarına eklenmez."
         },
         {
           "h": "Tarayıcında ne tutuluyor",
-          "p": "Uygulama bıraktığın gibi hızlı açılsın diye Lumos tarayıcında şunları tutar: seçtiğin dil ve pazar, pazar listesi ve — hesap başına — varlıklarının, önerilen portföyünün ve değer grafiğinin bir kopyası, yarım kalmış bir quiz (bütçe, gelir, yaş ve borç içerebilir) ve gönderilmemiş sohbet taslakları. Bu kopyalar çıkış yaptığında ya da hesabını sildiğinde kaldırılır; ortak bir cihazdaysan işin bitince çıkış yap. Clerk, oturumunu açık tutmak için gereken çerezleri kullanır. Reklam veya analitik çerezi yoktur."
+          "p": "Uygulama bıraktığın gibi hızlı açılsın diye Lumos tarayıcında şunları tutar: seçtiğin dil ve pazar, pazar listesi ve (hesap başına) varlıklarının, önerilen portföyünün ve değer grafiğinin bir kopyası, yarım kalmış bir quiz (bütçe, gelir, yaş ve borç içerebilir) ve gönderilmemiş sohbet taslakları. Bu kopyalar çıkış yaptığında ya da hesabını sildiğinde kaldırılır; ortak bir cihazdaysan işin bitince çıkış yap. Clerk, oturumunu açık tutmak için gereken çerezleri kullanır. Reklam veya analitik çerezi yoktur."
         },
         {
           "h": "Ne kadar süre saklanıyor",
-          "p": "Verilerin hesabın var olduğu sürece kalır. Piyasa verisi önbellekleri tekniktir ve kişisel veri içermez. Yapay zekânın yazdığı metinler, onları üreten isteğin tam hâliyle en fazla bir gün önbellekte tutulur ve bu istek profil rakamları içerebilir; hesap silindikten sonra böyle bir kopya en geç bir gün içinde kendiliğinden düşer ve sana bağlanmaz. Bunun dışında hesabını silmek verilerini kaldırır — saklama süresi ya da geri yüklenmeyi bekleyen arşiv kopyası yoktur."
+          "p": "Verilerin hesabın var olduğu sürece kalır. Piyasa verisi önbellekleri tekniktir ve kişisel veri içermez. Yapay zekânın yazdığı metinler, onları üreten isteğin tam hâliyle en fazla bir gün önbellekte tutulur ve bu istek profil rakamları içerebilir; hesap silindikten sonra böyle bir kopya en geç bir gün içinde kendiliğinden düşer ve sana bağlanmaz. Bunun dışında hesabını silmek verilerini kaldırır; saklama süresi ya da geri yüklenmeyi bekleyen arşiv kopyası yoktur."
         },
         {
           "h": "Hesabını silmek",
@@ -998,7 +998,7 @@
         },
         {
           "h": "Haklarin",
-          "p": "Lumos'un senin hakkında tuttuğu her şeyi uygulamanın içinde görebilirsin — hepsi bu kadar, gizli bir profil yok. Düzenleyerek düzeltebilir, yukarıdaki silme ile tamamen kaldırabilirsin. Türkiye'de KVKK, AB veya Birleşik Krallık'taysan GDPR kapsamındaki erişim, düzeltme, silme, kısıtlama, taşınabilirlik ve itiraz hakların geçerlidir; ilgili kurula şikâyette bulunabilirsin. Uygulamanın kendi başına yapamadığı her şey için: dilaydikbiyik@gmail.com."
+          "p": "Lumos'un senin hakkında tuttuğu her şeyi uygulamanın içinde görebilirsin; hepsi bu kadar, gizli bir profil yok. Düzenleyerek düzeltebilir, yukarıdaki silme ile tamamen kaldırabilirsin. Türkiye'de KVKK, AB veya Birleşik Krallık'taysan GDPR kapsamındaki erişim, düzeltme, silme, kısıtlama, taşınabilirlik ve itiraz hakların geçerlidir; ilgili kurula şikâyette bulunabilirsin. Uygulamanın kendi başına yapamadığı her şey için: dilaydikbiyik@gmail.com."
         },
         {
           "h": "Çocuklar",
@@ -1015,7 +1015,7 @@
       "sections": [
         {
           "h": "Lumos nedir",
-          "p": "Lumos, yatırıma yeni başlayanlar için bir eğitim aracıdır. Kavramları anlatır, resmî verinin ne söylediğini gösterir ve kararları — sahte parayla dahil — gerçek para işin içine girmeden önce prova etmene izin verir."
+          "p": "Lumos, yatırıma yeni başlayanlar için bir eğitim aracıdır. Kavramları anlatır, resmî verinin ne söylediğini gösterir ve kararları (sahte parayla dahil) gerçek para işin içine girmeden önce prova etmene izin verir."
         },
         {
           "h": "Lumos ne değildir",
@@ -1023,7 +1023,7 @@
         },
         {
           "h": "Sayılar hakkında",
-          "p": "Rakamlar resmî kaynaklardan — TCMB, ABD Çalışma İstatistikleri Bürosu, St. Louis Fed, Eurostat ve Deutsche Bundesbank — ve piyasa veri sağlayıcılarından gelir. Gecikebilir, revize edilebilir veya büsbütün erişilemez olabilir; uygulama sana eski bir veri gösterdiğinde bunu söyler.\n\nProjeksiyonlar tahmin değildir. Açıkça belirtilmiş varsayımlara uygulanan aritmetiktir ve varsayımlar tam da onlara itiraz edebilesin diye her sonucun altında yazılıdır. Tapu harcı, emlakçı komisyonu, KDV ve bakım oranları mevzuat ve teamülle belirlenir ve değişir; herhangi bir çıktıyı karar olarak görmeden önce güncel kurallarla doğrula."
+          "p": "Rakamlar resmî kaynaklardan (TCMB, ABD Çalışma İstatistikleri Bürosu, St. Louis Fed, Eurostat ve Deutsche Bundesbank) ve piyasa veri sağlayıcılarından gelir. Gecikebilir, revize edilebilir veya büsbütün erişilemez olabilir; uygulama sana eski bir veri gösterdiğinde bunu söyler.\n\nProjeksiyonlar tahmin değildir. Açıkça belirtilmiş varsayımlara uygulanan aritmetiktir ve varsayımlar tam da onlara itiraz edebilesin diye her sonucun altında yazılıdır. Tapu harcı, emlakçı komisyonu, KDV ve bakım oranları mevzuat ve teamülle belirlenir ve değişir; herhangi bir çıktıyı karar olarak görmeden önce güncel kurallarla doğrula."
         },
         {
           "h": "Geçmiş performans",
@@ -1031,11 +1031,11 @@
         },
         {
           "h": "Senin sorumluluğun",
-          "p": "Verdiğin kararlar senindir. Yazdıklarının doğruluğu — gelirin, varlıkların, borcun — geri dönen cevabın ne kadar işe yarayacağını belirler ve Lumos'un bunların hiçbirini doğrulama imkânı yoktur."
+          "p": "Verdiğin kararlar senindir. Yazdıklarının doğruluğu (gelirin, varlıkların, borcun) geri dönen cevabın ne kadar işe yarayacağını belirler ve Lumos'un bunların hiçbirini doğrulama imkânı yoktur."
         },
         {
           "h": "Ücretli planlar",
-          "p": "Lumos'u kullanmak ücretsizdir. İsteğe bağlı ücretli planlar (Fener, Şafak) yapay zekâ danışmanının günlük mesaj sınırını yükseltir ve daha güçlü bir model kullanır; hiçbir öneriyi, hesabı ya da rakamı değiştirmez — bunlar herkes için aynıdır.\n\nWeb'de planları satıcı ve vergi sorumlusu (merchant of record) olarak Lemon Squeezy satar; ödemeyi o alır, KDV ve satış vergisini o öder. iOS uygulamasında planları Apple, uygulama içi satın alma ile satar. Abonelikler iptal edilene kadar her ay yenilenir. İstediğin zaman iptal edebilirsin — web'de Planlar sayfasındaki bağlantıdan, iOS'ta Ayarlar → Abonelikler'den — plan ödediğin dönemin sonuna kadar sürer. İadeler satıcının politikasına tabidir: web'de Lemon Squeezy'nin, uygulamada Apple'ın."
+          "p": "Lumos'u kullanmak ücretsizdir. İsteğe bağlı ücretli planlar (Fener, Şafak) yapay zekâ danışmanının günlük mesaj sınırını yükseltir ve daha güçlü bir model kullanır; hiçbir öneriyi, hesabı ya da rakamı değiştirmez, bunlar herkes için aynıdır.\n\nWeb'de planları satıcı ve vergi sorumlusu (merchant of record) olarak Lemon Squeezy satar; ödemeyi o alır, KDV ve satış vergisini o öder. iOS uygulamasında planları Apple, uygulama içi satın alma ile satar. Abonelikler iptal edilene kadar her ay yenilenir. İstediğin zaman iptal edebilirsin (web'de Planlar sayfasındaki bağlantıdan, iOS'ta Ayarlar → Abonelikler'den); plan ödediğin dönemin sonuna kadar sürer. İadeler satıcının politikasına tabidir: web'de Lemon Squeezy'nin, uygulamada Apple'ın."
         },
         {
           "h": "Hesabın",
@@ -1059,18 +1059,18 @@
   "account": {
     "deleteTitle": "Hesabımı sil",
     "confirmWord": "SİL",
-    "deleteBody": "Profilin, tüm varlıkların ve gönderdiğin tüm geri bildirimler silinir, ardından girişin kaldırılır. Anında gerçekleşir ve geri alınamaz — geri yüklenecek bir yedek yok.",
+    "deleteBody": "Profilin, tüm varlıkların ve gönderdiğin tüm geri bildirimler silinir, ardından girişin kaldırılır. Anında gerçekleşir ve geri alınamaz; geri yüklenecek bir yedek yok.",
     "confirmPrompt": "Onaylamak için {{word}} yaz",
     "deleteConfirm": "Kalıcı olarak sil",
     "deleting": "Siliniyor…",
     "failed": "Hesap silinemedi. Hiçbir şey değişmedi.",
     "partial": "Verilerin silindi, ancak girişin kaldırılamadı. Lütfen destekle iletişime geç.",
-    "deleteSubscriptions": "Ücretli bir planın varsa: web aboneliğin hesabınla birlikte iptal edilir. App Store aboneliğini ise Apple faturalandırdığı için yalnızca sen iptal edebilirsin — iPhone'unun Ayarlar → Abonelikler bölümünden.",
+    "deleteSubscriptions": "Ücretli bir planın varsa: web aboneliğin hesabınla birlikte iptal edilir. App Store aboneliğini ise Apple faturalandırdığı için yalnızca sen iptal edebilirsin (iPhone'unun Ayarlar → Abonelikler bölümünden).",
     "appStoreStillActive": "Hesabın silindi, ama App Store aboneliğin Apple'da devam ediyor. Ücretlendirilmemek için iPhone'unun Ayarlar → Abonelikler bölümünden iptal et."
   },
   "glossaryPage": {
     "title": "Sade bir dille terimler",
-    "subtitle": "Uygulamanın kullandığı her terim, başka terim kullanmadan anlatıldı. Birini bilmemek normal — bu sayfa tam da onun için.",
+    "subtitle": "Uygulamanın kullandığı her terim, başka terim kullanmadan anlatıldı. Birini bilmemek normal; bu sayfa tam da onun için.",
     "search": "Terim ara…",
     "noMatch": "“{{query}}” ile eşleşen bir şey yok. Danışmana sor, sana açıklasın."
   },
@@ -1105,7 +1105,7 @@
   },
   "realEstatePath": {
     "title": "Emlak yolunu seçmiştin",
-    "body": "Bu sayfa hisse ve fon portföyü kuruyor — yani senin istediğin şey değil ve ısrar etmeyecek. Aradığın her şey keşfet tarafında: kendi bölgende fiyatlar gerçekte ne yapmış, senin sayılarınla kira mı ev mi kazanıyor ve bir ilanı nasıl okursun.",
+    "body": "Bu sayfa hisse ve fon portföyü kuruyor; senin seçtiğin yol bu değil, o yüzden ısrar etmeyecek. Aradığın her şey keşfet tarafında: kendi bölgende fiyatlar gerçekte ne yapmış, senin sayılarınla kira mı ev mi kazanıyor ve bir ilanı nasıl okursun.",
     "toExplore": "Emlağa git",
     "showAnyway": "Yine de portföyü göster",
     "changePath": "Yolunu istediğin zaman profilinden değiştirebilirsin."
@@ -1129,13 +1129,13 @@
     },
     "vehicle": {
       "physical": "Senin pazarında bir yer almaya yetiyor.",
-      "reit": "Gayrimenkul fonları üzerinden — bütçen burada henüz bir yer almaya yetmiyor, bir fon ise yetiyor."
+      "reit": "Gayrimenkul fonları üzerinden: bütçen burada henüz bir yer almaya yetmiyor, ama bir fon yetiyor."
     },
     "outgoingsPlaceholder": "Kiran + zorunlu aylık giderlerin"
   },
   "vsCompare": {
     "title": "Arsa mı, portföy mü?",
-    "subtitle": "Aynı tutar, aynı yıllar, iki dünya — tahmin edilen değil, gerçekte ne olduğu.",
+    "subtitle": "Aynı tutar, aynı yıllar, iki farklı yol: gerçekleşen geçmiş verilerle karşılaştırma.",
     "pickArea": "Bir bölge seç…",
     "area": "Bölge",
     "amountPlaceholder": "Hangi tutarı karşılaştırıyorsun?",
@@ -1144,7 +1144,7 @@
     "portfolio": "Senin portföyün",
     "realReturn": "Enflasyondan arındırılmış {{pct}}",
     "nominal": "kâğıt üstünde {{value}}",
-    "entryCosts": "Daha elinde bir şey olmadan alım {{value}} tuttu — devir vergisi ve komisyon.",
+    "entryCosts": "Daha elinde bir şey olmadan alım {{value}} tuttu (devir vergisi ve komisyon).",
     "upkeep": "Dönem boyunca bakım: {{value}}.",
     "rent": "Dönem boyunca alınan kira: {{value}}.",
     "inflation": "İki taraf da o {{years}} yılda gerçekten ölçülen toplam %{{pct}} enflasyondan arındırıldı.",
@@ -1175,15 +1175,15 @@
   },
   "purchaseChecks": {
     "title": "Almadan önce: neye bakmalı",
-    "subtitle": "Senin pazarın için {{count}} kontrol — yavaş bir alımı değil, kötü bir alımı engelleyenler."
+    "subtitle": "Senin pazarın için {{count}} pratik kontrol: kötü bir alımın önüne geçen adımlar."
   },
   "rvbEmotion": {
     "title": "Sayı olmayan kısım",
-    "body": "Yukarıdakilerin hepsi aritmetik, ve aritmetik bu kararın yalnızca yarısı. Oturduğun yerin senin olması, tabloya sığmayan bir şey satın alır: çıkman istenmemesi, duvarı boyayabilmen, seneye konut masrafının ne olacağını bilmen. Ev sahibi satmaya karar verdiği için taşınmak zorunda kalmış biri bunun değerini tam olarak bilir.\n\nTersi de geçerli. Ev seni bir şehre bağlar; başka bir yerde kabul edeceğin bir iş, çok daha büyük bir karara dönüşür.\n\nSayılar birbirine yakınsa kararı verecek olan bu kısımdır — uzaksa da, gerekçe aramaya başlamadan önce içinden hangi tarafa meylettiğini bilmek işe yarar."
+    "body": "Yukarıdakilerin hepsi aritmetik; aritmetik ise bu kararın yalnızca yarısı. Oturduğun yerin senin olması, tabloya sığmayan bir şey satın alır: çıkman istenmemesi, duvarı boyayabilmen, seneye konut masrafının ne olacağını bilmen. Ev sahibi satmaya karar verdiği için taşınmak zorunda kalmış biri bunun değerini tam olarak bilir.\n\nTersi de geçerli. Ev seni bir şehre bağlar; başka bir yerde kabul edeceğin bir iş, çok daha büyük bir karara dönüşür.\n\nSayılar birbirine yakınsa kararı verecek olan bu kısımdır. Uzaksa da, gerekçe aramaya başlamadan önce içinden hangi tarafa meylettiğini bilmek işe yarar."
   },
   "firstPurchase": {
     "title": "İlk {{type}} alımın",
-    "subtitle": "Artık gerçek olduğuna göre otuz saniyeye değer — bunu bir daha görmeyeceksin."
+    "subtitle": "Artık gerçek olduğuna göre otuz saniyeye değer. Bunu bir daha görmeyeceksin."
   },
   "listingEval": {
     "title": "İlanın fiyatını kontrol et",
@@ -1195,7 +1195,7 @@
     "thisListing": "Bu ilan",
     "areaAverage": "{{area}} ortalaması",
     "askThese": "İmzadan önce bunları sor",
-    "boughtIt": "Bunu aldım — kaydet"
+    "boughtIt": "Bunu aldım, kaydet"
   },
   "mirror": {
     "title": "Kendi alışkanlığın",
@@ -1211,20 +1211,20 @@
     "prices": "Fiyatlar nerede",
     "pricesSub": "Bölgelerin m² fiyatı ve enflasyon sonrası gerçek değerlenmesi.",
     "decide": "Almalı mıyım?",
-    "decideSub": "Aynı parayla iki yol — tahmin değil, geçmişte gerçekte ne olduğu.",
+    "decideSub": "Aynı parayla iki yol: geçmişte gerçekleşen verilerle karşılaştırma.",
     "listing": "Belirli bir ilan",
     "listingSub": "Elinde bir ilan varsa: fiyatı yerinde mi, imzadan önce neye bakmalı.",
     "context": "Arka plan",
-    "contextSub": "Fiyatın yanında okunacak, yerine değil.",
+    "contextSub": "Fiyatın yanında değerlendirilecek bağlam verileri.",
     "showMore": "Tümünü göster ({{count}})",
     "showLess": "Daha az göster",
     "yourAssets": "Neyin var",
     "howItIsDoing": "Nasıl gidiyor",
     "howItIsDoingSub": "Değer, denge, kur ve enflasyon etkisi.",
     "why": "Neden bu dağılım?",
-    "whySub": "Formülün her adımı — istersen aç.",
+    "whySub": "Formülün her adımı burada; istersen açabilirsin.",
     "whatYouHold": "Ne aldığını bil",
-    "whatYouHoldSub": "Fon, altın, kripto — elindeki şey tam olarak ne ve neyi koruyor?",
+    "whatYouHoldSub": "Fon, altın, kripto: elindeki şey tam olarak ne ve neyi koruyor?",
     "whatsHappening": "Piyasada ne oluyor",
     "whatsHappeningSub": "Haberler ve o haberlerin dilini okuma",
     "yourNextMove": "Sırada ne var",
@@ -1232,34 +1232,34 @@
   },
   "install": {
     "title": "Lumos'u telefonuna ekle",
-    "why": "Piyasa düştüğünde seni o anda uyarabilmemizin tek yolu bu. Ana ekrana eklenmemiş bir web sayfası bildirim gönderemez — ve bir sakinleştirme mesajı, bir saat sonra okunduğunda işe yaramaz.",
+    "why": "Piyasa düştüğünde seni o anda uyarabilmemizin tek yolu bu. Ana ekrana eklenmemiş bir web sayfası bildirim gönderemez; sakinleştirici bir mesaj da bir saat sonra okunduğunda işe yaramaz.",
     "action": "Ana ekrana ekle",
     "iosShare": "Alttaki Paylaş düğmesine dokun.",
     "iosAdd": "Listeyi kaydır ve \"Ana Ekrana Ekle\"yi seç.",
     "dismiss": "Kapat",
     "notifyTitle": "Bildirimleri aç",
-    "notifyWhy": "Piyasa sert düştüğünde, kendi kayıp toleransına göre yazılmış tek bir mesaj gönderiyoruz. Pazarlama yok, fiyat bildirimi yok — sadece satmaya en yakın olduğun anda okuman gereken şey.",
+    "notifyWhy": "Piyasa sert düştüğünde, kendi kayıp toleransına göre yazılmış tek bir mesaj gönderiyoruz. Pazarlama yok, fiyat bildirimi yok; sadece satmaya en yakın olduğun anda okuman gereken şey.",
     "notifyAction": "Bildirimlere izin ver"
   },
   "fundFacts": {
     "title": "Fon aldığında ne alıyorsun?",
-    "subtitle": "Paran yöneticinin parasından ayrı — ama bu ne garanti ediyor, ne etmiyor?"
+    "subtitle": "Paran yöneticinin parasından ayrı, ama bu neyi garanti ediyor ve neyi etmiyor?"
   },
   "goldFacts": {
     "title": "Altın aldığında ne alıyorsun?",
-    "subtitle": "Kasandaki metal, bankadaki alacak ve fon payı — üçü de altın, üçü de başka şey"
+    "subtitle": "Kasandaki metal, bankadaki alacak ve fon payı: üçü de altın, üçü de başka şey"
   },
   "cryptoFacts": {
     "title": "Kripto: neden önermiyoruz?",
-    "subtitle": "Anahtar sende mi, bir kurumda mı — ve lisans neyi koruyor, neyi korumuyor?"
+    "subtitle": "Anahtar sende mi, bir kurumda mı? Peki lisans neyi koruyor, neyi korumuyor?"
   },
   "homeRoutes": {
     "title": "Eve giden başka yollar",
-    "subtitle": "Kira ve kredi dışında ne var — ve hangisi neyi koruyor?"
+    "subtitle": "Kira ve kredi dışında neler var, hangisi neyi koruyor?"
   },
   "stocks": {
     "title": "Piyasayı keşfet",
-    "subtitle": "Borsanın en büyük şirketleri — ne olduklarını ve son beş yılda nasıl davrandıklarını gör.",
+    "subtitle": "Borsanın en büyük şirketleri: ne olduklarını ve son beş yılda nasıl davrandıklarını gör.",
     "notAdviceTitle": "Bu bir öneri listesi değil",
     "notAdvice": "Liste herkese aynı, isme göre sıralı; sana göre seçilmedi ve hiçbiri \"al\" anlamına gelmiyor. Her şirketin yanında tek bir şey öğretiyoruz: aynı beş yılda o şirket ne kadar düştü, bütün endeks ne kadar düştü.",
     "asOf": "{{date}} itibarıyla büyük şirketlerden bir seçki, resmî endeks üyeliği değil. Rakamlar son {{years}} yılın fiyatlarından.",
@@ -1276,7 +1276,7 @@
     "termSwing": "oynaklık",
     "termReal": "enflasyondan arındırılmış",
     "lessonHarder": "En kötü anında {{drop}} düştü; aynı dönemde endeks {{index}} düştü. Tek bir şirket, onu da içeren sepetten daha sert sallanır.",
-    "lessonCalmer": "Bu dönemde endeksten daha az düştü ({{drop}}, endeks {{index}}) — ama tek bir şirketin geçmişi geleceğini söylemez, ve listedeki çoğu şirket için tersi oldu.",
+    "lessonCalmer": "Bu dönemde endeksten daha az düştü ({{drop}}, endeks {{index}}). Yine de tek bir şirketin geçmişi geleceğini söylemez; listedeki çoğu şirket için tersi oldu.",
     "swing": "Fiyatı, endeksin yaklaşık {{times}} katı oynak.",
     "realReturn": "Enflasyondan arındırılmış beş yıllık getiri {{real}} (nominal {{nominal}}).",
     "nominalOnly": "Beş yıllık nominal getiri {{change}}; bu dönem için enflasyon verisi okunamadığı için reel getiriyi gösteremiyoruz.",
@@ -1303,21 +1303,21 @@
     "tabClasses": "Varlık türleri",
     "tabStocks": "Şirketler",
     "title": "Yatırım türlerini karşılaştır",
-    "subtitle": "Nakitten Bitcoin'e, bir yatırımcının yapabileceği her şey — aynı beş yılda, aynı ölçüyle.",
+    "subtitle": "Nakitten Bitcoin'e, bir yatırımcının yapabileceği her şey: aynı beş yılda, aynı ölçüyle.",
     "basis": "Tüm rakamlar {{currency}} cinsinden ve enflasyondan arındırılmış. Yabancı para birimindeki varlıklar günlük kurla çevrildi; faiz ve temettüler dahil. Bu bir öneri değil: her türü aynı ölçüyle yan yana görmen için.",
-    "headlineCash": "Aynı beş yılda hiçbir şey yapmamak — parayı nakit tutmak — reel olarak {{cash}} kaybettirdi.",
+    "headlineCash": "Aynı beş yılda hiçbir şey yapmamak (parayı nakit tutmak) reel olarak {{cash}} kaybettirdi.",
     "headlineDrop": "En sert düşüş: {{name}}, {{drop}}.",
     "real": "Reel 5 yıl",
     "worst": "En kötü düşüş",
     "vol": "Oynaklık",
     "liveYield": "Bugünkü yıllık faiz: {{y}} ({{currency}}).",
-    "noDividends": "Bu satırda temettüler hariç — veri kaynağında temettülü sürüm yok.",
+    "noDividends": "Bu satırda temettüler hariç (veri kaynağında temettülü sürüm yok).",
     "unavailable": "Bu pazar için piyasa verisi şu an okunamadı.",
     "k": {
       "cash": {
         "name": "Nakit (faizsiz)",
         "what": "Kasada, cüzdanda ya da faizsiz hesapta duran para.",
-        "lesson": "Fiyatı hiç düşmez — ama enflasyon onu her ay eritir. Reel rakam, hiçbir şey yapmamanın bedeli."
+        "lesson": "Fiyatı hiç düşmez, ama enflasyon onu her ay eritir. Reel rakam, hiçbir şey yapmamanın bedelidir."
       },
       "money_market": {
         "name": "Para piyasası fonu",
@@ -1326,8 +1326,8 @@
       },
       "tbill": {
         "name": "ABD hazine bonosu (1–3 ay)",
-        "what": "ABD devletine birkaç aylığına borç vermek — \"garantili getiri\" diye bilinen şey.",
-        "lesson": "Kendi para biriminde neredeyse hiç düşmez ve faiz kadar kazandırır. Ama garanti, bononun para biriminde ve vadeye kadar geçerli: senin paran başka bir para birimiyse kur da işin içine girer — en kötü düşüş rakamı bunu gösteriyor."
+        "what": "ABD devletine birkaç aylığına borç vermek; \"garantili getiri\" diye bilinen şey.",
+        "lesson": "Kendi para biriminde neredeyse hiç düşmez ve faiz kadar kazandırır. Ama garanti, bononun para biriminde ve vadeye kadar geçerlidir: senin paran başka bir para birimiyse kur da işin içine girer; en kötü düşüş rakamı bunu gösteriyor."
       },
       "short_bond": {
         "name": "Kısa vadeli devlet tahvili",
@@ -1337,7 +1337,7 @@
       "bonds": {
         "name": "Tahvil piyasası geneli",
         "what": "Devlet ve şirket tahvillerinden oluşan geniş bir sepet.",
-        "lesson": "Hisselerin klasik karşı ağırlığı — ama faizler hızla yükseldiğinde o da düşebilir."
+        "lesson": "Hisselerin klasik karşı ağırlığıdır, ama faizler hızla yükseldiğinde o da düşebilir."
       },
       "long_bond": {
         "name": "Uzun vadeli devlet tahvili",
@@ -1367,18 +1367,18 @@
       "equity_world": {
         "name": "Dünya borsaları",
         "what": "Birçok ülkenin büyük şirketleri, tek fonda.",
-        "lesson": "Tek bir ülkeye bağlı kalmamak — çeşitlendirmenin en geniş hâli."
+        "lesson": "Tek bir ülkeye bağlı kalmadan, çeşitlendirmenin en geniş hâli."
       },
       "crypto": {
         "name": "Bitcoin",
         "what": "Merkezi bir ihraççısı olmayan dijital varlık.",
-        "lesson": "Uygulama önermez. En kötü düşüş ve oynaklık nedenini gösteriyor — ve geçmişi, bir senaryo bandı çizmeye yetecek kadar uzun değil."
+        "lesson": "Uygulama önermez. En kötü düşüş ve oynaklık nedenini gösteriyor; ayrıca geçmişi bir senaryo bandı çizmeye yetecek kadar uzun değil."
       }
     }
   },
   "plans": {
     "title": "Planlar",
-    "sameAdvice": "Ücretli plan yalnızca yapay zekâ danışmanını değiştirir: günlük mesaj hakkı ve daha güçlü bir model. Geri kalan her şey — örnek portföyler, hesaplar, her rakam ve açıklama — ücretsiz dahil her planda aynıdır.",
+    "sameAdvice": "Ücretli plan yalnızca yapay zekâ danışmanını değiştirir: günlük mesaj hakkı ve daha güçlü bir model. Geri kalan her şey (örnek portföyler, hesaplar, her rakam ve açıklama) ücretsiz dahil her planda aynıdır.",
     "plus": {
       "label": "Fener",
       "pitch": "Danışmana günde on kat daha fazla soru, daha derin cevaplar veren bir model."
@@ -1408,7 +1408,7 @@
     "privacy": "Gizlilik politikası",
     "free": {
       "label": "Ateş Böceği",
-      "pitch": "Öğrenmeye başlamak için ihtiyacın olan her şey — sonsuza dek ücretsiz."
+      "pitch": "Öğrenmeye başlamak için ihtiyacın olan her şey, sonsuza dek ücretsiz."
     },
     "freePrice": "Ücretsiz",
     "manageWebFromApp": "Planını web sitesinden aldın; değiştirmek ya da iptal etmek için web'deki abonelik yönetimini kullan."

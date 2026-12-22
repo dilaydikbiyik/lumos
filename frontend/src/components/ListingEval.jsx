@@ -60,7 +60,7 @@ export default function ListingEval({ areas = [] }) {
       setResult(data)
       setEvaluated({ size, price })
     } catch (err) {
-      setError(extractErrorMessage(err))
+      setError(extractErrorMessage(err, t('common.error')))
     } finally {
       setLoading(false)
     }
@@ -68,7 +68,7 @@ export default function ListingEval({ areas = [] }) {
 
   return (
     <div className="card">
-      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>🔎 {t('listingEval.title')}</h3>
+      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{t('listingEval.title')}</h3>
       <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>{t('listingEval.subtitle')}</p>
 
       <form onSubmit={run} style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
@@ -149,15 +149,21 @@ export default function ListingEval({ areas = [] }) {
               type="button"
               className="btn btn-ghost btn-full"
               style={{ marginTop: 10 }}
-              onClick={() => navigate('/holdings', {
-                state: {
-                  prefillHolding: {
-                    asset_type: 'real_estate',
-                    name: `${result.area} · ${evaluated?.size ?? digits(form.size_m2)} m²`,
-                    purchase_amount: String(evaluated?.price ?? digits(form.asking_price)),
+              onClick={() => {
+                const rawPrice = evaluated?.price ?? digits(form.asking_price)
+                const formattedPrice = Number.isFinite(rawPrice)
+                  ? new Intl.NumberFormat(pack.locale, { useGrouping: false, maximumFractionDigits: 6 }).format(rawPrice)
+                  : ''
+                navigate('/holdings', {
+                  state: {
+                    prefillHolding: {
+                      asset_type: 'real_estate',
+                      name: `${result.area} · ${evaluated?.size ?? digits(form.size_m2)} m²`,
+                      purchase_amount: formattedPrice,
+                    },
                   },
-                },
-              })}
+                })
+              }}
             >
               {t('listingEval.boughtIt')}
             </button>

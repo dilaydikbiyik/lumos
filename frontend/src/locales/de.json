@@ -19,12 +19,12 @@
     "back": "← Zurück",
     "close": "Schließen",
     "value": "Wert",
-    "eduFooter": "Nur zu Bildungszwecken — keine Anlageberatung.",
+    "eduFooter": "Nur zu Bildungszwecken, keine Anlageberatung.",
     "loading": "Wird geladen…",
     "redirecting": "Du wirst zur Anmeldeseite weitergeleitet…",
     "save": "Speichern",
     "next": "Weiter",
-    "disclaimer": "Das ist Bildungsinhalt, keine Anlageberatung. Lumos führt keine Order aus, verwahrt kein Geld und ist mit keinem Broker verbunden. Die Entscheidungen sind deine — und wenn es die größte Ausgabe deines Lebens ist, frag eine lizenzierte Beraterin.",
+    "disclaimer": "Das ist Bildungsinhalt, keine Anlageberatung. Lumos führt keine Order aus, verwahrt kein Geld und ist mit keinem Broker verbunden. Die Entscheidungen sind deine; wenn es die größte Ausgabe deines Lebens ist, frag eine lizenzierte Beraterin.",
     "disclaimerProjection": "Keine Prognose: die Verteilung vergangener Zeitfenster, auf deinen Betrag angewendet. Vergangene Wertentwicklung garantiert die Zukunft nicht. Lumos führt keine Order aus und verwahrt kein Geld."
   },
   "language": {
@@ -34,7 +34,7 @@
     "label": "Markt",
     "select": "Markt wählen",
     "limitedData": "eingeschränkte Daten",
-    "switchFailed": "Der Markt konnte nicht gewechselt werden — bitte versuche es gleich noch einmal."
+    "switchFailed": "Der Markt konnte nicht gewechselt werden. Bitte versuche es gleich noch einmal."
   },
   "onboarding": {
     "tagline": "Investieren wirkt wie ein dunkler Wald.",
@@ -47,7 +47,7 @@
       "livePrices": "Echte Marktpreise",
       "formula": "Die Formel ist sichtbar"
     },
-    "inAppBrowser": "Du hast diese Seite im In-App-Browser geöffnet. Die Google-Anmeldung funktioniert dort nicht — wähle oben rechts <1>\"Im Browser öffnen\"</1>, dann klappt es.",
+    "inAppBrowser": "Du hast diese Seite im In-App-Browser geöffnet. Die Google-Anmeldung funktioniert dort nicht. Wähle oben rechts <1>\"Im Browser öffnen\"</1>, dann klappt es.",
     "features": {
       "realReturn": {
         "title": "Echte Rendite nach Inflation",
@@ -55,7 +55,7 @@
       },
       "realEstate": {
         "title": "Immobilien und Aktien nebeneinander",
-        "desc": "Quadratmeterpreise und reale Wertentwicklung von Wohnimmobilien, direkt neben deinem Aktienportfolio. Mieten oder kaufen — die Rechnung steht hier."
+        "desc": "Quadratmeterpreise und reale Wertentwicklung von Wohnimmobilien, direkt neben deinem Aktienportfolio. Mieten oder kaufen: die Rechnung steht hier."
       },
       "panic": {
         "title": "Da, wenn du in Panik gerätst",
@@ -66,28 +66,28 @@
     "disclaimerLine": "<0>Nur zu Bildungszwecken.</0> Keine Anlageberatung. Wende dich an eine lizenzierte Fachperson."
   },
   "disclaimerModal": {
-    "title": "Was Lumos tut — und was nicht",
+    "title": "Was Lumos tut und was nicht",
     "does": "Tut:",
     "doesBody": "erstellt dein Risikoprofil, berechnet eine dazu passende Portfolioaufteilung, bereinigt jede Zahl mit Live-Markt- und offiziellen Inflationsdaten und erklärt die Formel hinter jeder Entscheidung.",
     "doesnt": "Tut nicht:",
     "doesntBody": "in deinem Namen handeln oder dein Geld verwahren. Lumos bietet keine Anlageberatung, keine Finanzplanung und keine regulierte Finanzdienstleistung.",
-    "detail": "Alles, was diese App zeigt — Beispielaufteilungen, Szenarien, Zahlen — ist allgemeine Bildung aus öffentlichen Marktdaten und KI-Analyse. Sie kennt deine Gesamtsituation nicht und ist daher keine persönliche Beratung. Sprich vor dem Investieren mit einer lizenzierten Fachperson.",
+    "detail": "Alles, was diese App zeigt (Beispielaufteilungen, Szenarien, Zahlen), ist allgemeine Bildung aus öffentlichen Marktdaten und KI-Analyse. Sie kennt deine Gesamtsituation nicht und ist daher keine persönliche Beratung. Sprich vor dem Investieren mit einer lizenzierten Fachperson.",
     "checkbox": "Ich verstehe, dass diese App nur der Bildung dient und keine Anlageberatung darstellt.",
     "accept": "Verstanden, weiter"
   },
   "quiz": {
-    "loadError": "Die Fragen konnten nicht geladen werden — der Server wacht vielleicht gerade auf.",
-    "intro": "Hallo! Ich bin Lumos.\n\nIch stelle dir 9 kurze Fragen und erstelle daraus dein persönliches Risikoprofil. Bereit?\n\n**Frage 1 — Wie viel kannst du zum Investieren beiseitelegen?** (z. B. 50.000 {{unit}})",
-    "reveal": "Gelesen — zeig mir mein Risikoprofil →",
-    "noRush": "Keine Eile — lies oben so lange du möchtest.",
-    "answersKept": "Deine Antworten sind gespeichert — du musst nicht von vorn beginnen.",
+    "loadError": "Die Fragen konnten nicht geladen werden. Der Server wacht vielleicht gerade auf.",
+    "intro": "Hallo! Ich bin Lumos.\n\nIch stelle dir 9 kurze Fragen und erstelle daraus dein persönliches Risikoprofil. Bereit?\n\n**Frage 1: Wie viel kannst du zum Investieren beiseitelegen?** (z. B. 50.000 {{unit}})",
+    "reveal": "Gelesen, zeig mir mein Risikoprofil →",
+    "noRush": "Keine Eile, lies oben so lange du möchtest.",
+    "answersKept": "Deine Antworten sind gespeichert, du musst nicht von vorn beginnen.",
     "inputPlaceholder": "Schreib deine Antwort…",
-    "extractError": "Deine Antworten konnten nicht zusammengefasst werden — versuch es erneut.",
-    "saveError": "Dein Profil konnte nicht gespeichert werden — versuch es erneut, deine Antworten sind sicher.",
-    "sendError": "Nachricht konnte nicht gesendet werden — versuch es erneut",
+    "extractError": "Deine Antworten konnten nicht zusammengefasst werden. Versuch es erneut.",
+    "saveError": "Dein Profil konnte nicht gespeichert werden. Versuch es erneut, deine Antworten sind sicher.",
+    "sendError": "Nachricht konnte nicht gesendet werden. Versuch es erneut.",
     "progress": "Frage {{step}} von {{total}}",
     "skip": "Überspringen",
-    "preferChat": "Ich rede lieber →",
+    "preferChat": "Lieber im Gespräch ausfüllen →",
     "yearsPlaceholder": "Eine Zahl",
     "backToQuiz": "← Zurück zum kurzen Formular",
     "outOfRange": "Bitte gib eine Zahl zwischen {{min}} und {{max}} ein.",
@@ -95,26 +95,26 @@
   },
   "profile": {
     "step": "Schritt 3 / 3",
-    "title": "Lernen wir dich kennen",
-    "subtitle": "9 kurze Fragen. Deine Antworten fließen direkt in den Wert ein — hier wird nichts geraten, und jeder Punkt wird dir danach gezeigt.",
+    "title": "Dein Anlegerprofil",
+    "subtitle": "9 kurze Fragen. Deine Antworten fließen direkt in deinen Risikowert ein, und jede Komponente wird danach transparent offengelegt.",
     "readyTitle": "Dein Risikoprofil ist fertig",
-    "readySubtitle": "Deine Antworten sind ausgewertet — dein persönliches Portfolio wird berechnet.",
+    "readySubtitle": "Deine Antworten sind ausgewertet. Dein persönliches Portfolio wird berechnet.",
     "riskScoreCaption": "Dein Risikowert",
-    "budgetNote": "Dein Budget beträgt <0>{{budget}}</0>. Bei diesem Risikoniveau könnte ein starker Einbruch dein Portfolio vorübergehend um rund <1>{{pct}} %</1> auf <2>{{worst}}</2> drücken. Das ist für dieses Profil eine normale Schwankung — ein Verlust wird erst real, wenn du verkaufst.",
+    "budgetNote": "Dein Budget beträgt <0>{{budget}}</0>. Bei diesem Risikoniveau könnte ein starker Einbruch dein Portfolio vorübergehend um rund <1>{{pct}} %</1> auf <2>{{worst}}</2> drücken. Das ist für dieses Profil eine normale Schwankung; ein Verlust wird erst real, wenn du verkaufst.",
     "whyTitle": "Woher kommt dieser Wert?",
-    "whySubtitle": "Keine Blackbox — Quelle und Begründung für jeden Punkt:",
+    "whySubtitle": "Nichts bleibt verborgen: Quelle und Begründung für jeden Punkt:",
     "total": "Summe ≈ <0>{{score}}/10</0> (Summe der Beiträge, begrenzt auf 1–10)",
     "seePortfolio": "Mein Portfolio ansehen",
     "retake": "← Risikoanalyse aktualisieren"
   },
   "debt": {
     "title": "Lass uns zuerst darüber sprechen",
-    "body": "Du hast <0>{{debt}}</0> Kreditkarten- oder Konsumkreditschulden. Diese wachsen mit rund <1>{{debtPct}} %</1> pro Jahr. Ein Portfolio, das zu deinem Risikoprofil passt, hat eine langfristige Erwartung von etwa <2>{{portPct}} %</2> — und das ist eine Erwartung, keine Garantie.",
+    "body": "Du hast <0>{{debt}}</0> Kreditkarten- oder Konsumkreditschulden. Diese wachsen mit rund <1>{{debtPct}} %</1> pro Jahr. Ein Portfolio, das zu deinem Risikoprofil passt, hat eine langfristige Erwartung von etwa <2>{{portPct}} %</2>, und das ist eine Erwartung, keine Garantie.",
     "ifRepay": "Wenn du die Schulden mit {{amount}} tilgst",
-    "repayCaption": "Zinsen, die du in einem Jahr nicht zahlst — sicher",
+    "repayCaption": "Zinsen, die du in einem Jahr nicht zahlst (sicher)",
     "ifInvest": "Wenn du dasselbe Geld anlegst",
-    "investCaption": "erwartete Rendite in einem Jahr — nicht garantiert",
-    "verdict": "Die Schulden zu tilgen ist dieses Jahr <0>{{advantage}}</0> besser — und das ganz ohne Risiko.",
+    "investCaption": "erwartete Rendite in einem Jahr (nicht garantiert)",
+    "verdict": "Die Schulden zu tilgen ist dieses Jahr <0>{{advantage}}</0> besser, und das ganz ohne Risiko.",
     "covers": "Dein Budget deckt die Schulden; mit den verbleibenden <0>{{leftover}}</0> kannst du beruhigt anfangen zu investieren.",
     "notCovered": "Tilge zuerst die Schulden und komm dann zurück. Dein Portfolio wartet.",
     "assumption": "Die Rechnung nimmt einen Kartenzins von {{monthly}} %/Monat an ({{annual}} % p. a. effektiv). Das ist eine Planungsannahme, nicht der aktuelle offizielle Satz. Sieh auf deiner eigenen Abrechnung nach; die Zahl ändert sich, die Richtung nicht. Du kannst dir das Portfolio unten trotzdem ansehen."
@@ -133,8 +133,8 @@
     "disclaimer": "Diese Informationen dienen nur der Bildung. Vergangene Wertentwicklung ist keine Garantie für die Zukunft. Wende dich für Anlageentscheidungen an eine lizenzierte Fachperson.",
     "backToDashboard": "Zurück zur Übersicht →",
     "error": "Der Portfoliovorschlag konnte nicht geladen werden",
-    "planPart": "Dieses Portfolio ist der Marktteil deines Plans: {{market}} von {{total}} Budget. {{reserve}} bleiben als Notreserve beiseite, {{property}} gehen in Immobilien ({{vehicle}}) — die Aufteilung steht im Budgetplan in der Übersicht.",
-    "planPartNoProperty": "Dieses Portfolio ist der Marktteil deines Plans: {{market}} von {{total}} Budget. {{reserve}} bleiben als Notreserve beiseite — die Aufteilung steht im Budgetplan in der Übersicht.",
+    "planPart": "Dieses Portfolio ist der Marktteil deines Plans: {{market}} von {{total}} Budget. {{reserve}} bleiben als Notreserve beiseite, {{property}} gehen in Immobilien ({{vehicle}}). Die komplette Aufteilung steht im Budgetplan in der Übersicht.",
+    "planPartNoProperty": "Dieses Portfolio ist der Marktteil deines Plans: {{market}} von {{total}} Budget. {{reserve}} bleiben als Notreserve beiseite. Die komplette Aufteilung steht im Budgetplan in der Übersicht.",
     "planVehicle": {
       "physical": "eine Wohnung",
       "reit": "ein Immobilienfonds",
@@ -143,9 +143,9 @@
   },
   "rationale": {
     "title": "Warum diese Aufteilung?",
-    "subtitle": "Diese Gewichte stammen aus einer deterministischen Formel, nicht von der KI — jeder Schritt steht hier:",
+    "subtitle": "Diese Gewichte stammen aus einer deterministischen Formel, nicht aus einer KI-Schätzung. Jeder Schritt steht hier:",
     "intro": "Dein Risikowert ist <0>{{score}}/10</0>. Die Aufteilung entsteht in zwei Schritten:",
-    "step1": "<0>Wie viel bleibt auf der sicheren Seite?</0><1/>Je höher der Risikowert, desto kleiner der Anteil aus Bargeld und Anleihen. Bei dir sind es <2>{{pct}} %</2> — dieser Teil dämpft den Schock in starken Abschwüngen.",
+    "step1": "<0>Wie viel bleibt auf der sicheren Seite?</0><1/>Je höher der Risikowert, desto kleiner der Anteil aus Bargeld und Anleihen. Bei dir sind es <2>{{pct}} %</2>; dieser Teil dämpft den Schock in starken Abschwüngen.",
     "step2": "<0>Wie wurden die restlichen {{pct}} % verteilt?</0><1/>Die Wachstumswerte werden nach ihrer Volatilität gewichtet (wie stark der Preis schwankt). Bei niedrigem Risikowert dominieren die ruhigen Werte, bei hohem die lebhaften.",
     "lowBand": "Dein Wert liegt eher niedrig, das Gewicht neigt zu ruhigen Anlagen.",
     "highBand": "Dein Wert liegt eher hoch, das Gewicht neigt zu lebhaften Anlagen.",
@@ -158,7 +158,7 @@
     "alternativesTitle": "Fonds, die dieselbe Rolle spielen könnten ({{count}})",
     "inPortfolio": "in deinem Portfolio",
     "altFacts": "Volatilität {{vol}} · stärkster Rückgang {{drop}} · {{years}} Jahre Historie",
-    "altWindow": "Volatilität und stärkster Rückgang über die letzten {{years}} Jahre, Dividenden inklusive; Historie ist, wie lange es den Fonds gibt. Keiner davon ist eine Empfehlung — sie stehen hier, damit du siehst, wie groß der Unterschied ist."
+    "altWindow": "Volatilität und stärkster Rückgang über die letzten {{years}} Jahre, Dividenden inklusive; Historie ist, wie lange es den Fonds gibt. Keiner davon ist eine Empfehlung; sie stehen hier, damit du siehst, wie groß der Unterschied ist."
   },
   "categories": {
     "stocks": "Aktien",
@@ -171,14 +171,14 @@
   "bridge": {
     "checking": "Dein Vermögen wird geprüft…",
     "recordedTitle": "Dieses Portfolio ist in Mein Vermögen ✓",
-    "recordedBody": "Du hast diese Anlagen bereits erfasst — die aktuellen Werte findest du unter Mein Vermögen.",
+    "recordedBody": "Du hast diese Anlagen bereits erfasst. Die aktuellen Werte findest du unter Mein Vermögen.",
     "goHoldings": "Zu Mein Vermögen →",
     "addAnother": "Ich möchte einen weiteren Kauf erfassen",
     "newPurchaseTitle": "Neuen Kauf erfassen",
     "boughtTitle": "Hast du dieses Portfolio gekauft?",
-    "body": "Wenn du bei deinem eigenen Broker gekauft hast, erfassen wir das Portfolio mit einem Tippen — dein verbleibendes Budget aktualisiert sich automatisch.",
-    "recordCta": "Gekauft — die Aufteilung über {{amount}} erfassen",
-    "transferError": "Die Übertragung konnte nicht abgeschlossen werden — du kannst die Posten einzeln unter Mein Vermögen hinzufügen.",
+    "body": "Wenn du bei deinem eigenen Broker gekauft hast, erfassen wir das Portfolio mit einem Tippen. Dein verbleibendes Budget aktualisiert sich automatisch.",
+    "recordCta": "Gekauft, Aufteilung über {{amount}} erfassen",
+    "transferError": "Die Übertragung konnte nicht abgeschlossen werden. Du kannst die Posten einzeln unter Mein Vermögen hinzufügen.",
     "shareLabel": "Anteil am Portfolio",
     "chartTitle": "Deine Aufteilung"
   },
@@ -205,7 +205,7 @@
     "loadError": "Vermögenswerte konnten nicht geladen werden",
     "addError": "Der Vermögenswert konnte nicht hinzugefügt werden",
     "title": "Mein Vermögen",
-    "subtitle": "Aktien + Immobilien + dein Auto — dein ganzes Vermögen in einem Bild",
+    "subtitle": "Aktien, Immobilien und dein Auto: dein ganzes Vermögen in einem Bild",
     "totalValue": "Gesamtwert",
     "remainingBudget": "Verbleibendes Budget",
     "erosionTitle": "Schmilzt mein Geld?",
@@ -226,10 +226,10 @@
     "deleteLabel": "Löschen",
     "loading": "Dein Vermögen wird geladen…",
     "emptyTitle": "Noch keine Vermögenswerte",
-    "emptyBody": "Fangen wir gemeinsam an — füge einen ersten Wert hinzu.",
+    "emptyBody": "Füge deinen ersten Vermögenswert hinzu, um dein Portfolio zu verfolgen.",
     "namePlaceholder": "Name (z. B. {{example}})",
-    "vehicleTitle": "🚗 Ist dein Auto Vermögen oder Kosten?",
-    "vehicleBody": "Ein Fahrzeug darf im Vermögensbild auftauchen — aber Vorsicht: es verliert jedes Jahr 10–20 % an Wert, dazu kommen Versicherung, Steuer und Wartung. Lumos empfiehlt niemals einen Autokauf als Geldanlage.",
+    "vehicleTitle": "Ist dein Auto Vermögen oder Kosten?",
+    "vehicleBody": "Ein Fahrzeug darf im Vermögensbild auftauchen, aber Vorsicht: es verliert jedes Jahr 10–20 % an Wert, dazu kommen Versicherung, Steuer und Wartung. Lumos empfiehlt niemals einen Autokauf als Geldanlage.",
     "vehicleTip": "Wenn du es trotzdem aufnehmen willst, trage den aktuellen Marktwert unter \"Aktueller Schätzwert\" ein.",
     "tickerPlaceholder": "Symbol (z. B. {{example}})",
     "amountPlaceholder": "Kaufbetrag ({{unit}})",
@@ -238,8 +238,8 @@
     "addCta": "+ Wert hinzufügen",
     "lookupCta": "Suchen",
     "lookupPrice": "Aktueller Kurs: {{price}}",
-    "lookupNotFound": "Das Symbol konnte gerade nicht bestätigt werden — der Kursdienst ist eventuell kurz nicht erreichbar. Versuch es erneut oder trage Name und Betrag einfach selbst ein.",
-    "quantityPlaceholder": "Wie viele Stück? (opt. — aktiviert Live-Verfolgung)",
+    "lookupNotFound": "Das Symbol konnte gerade nicht bestätigt werden; der Kursdienst ist eventuell kurz nicht erreichbar. Versuch es erneut oder trage Name und Betrag einfach selbst ein.",
+    "quantityPlaceholder": "Wie viele Stück? (optional; aktiviert Live-Verfolgung)",
     "computedNote": "Eingetragen als {{quantity}} × {{price}} = {{total}}. Wenn du zu einem anderen Kurs gekauft hast, kannst du den Betrag ändern.",
     "lookupConverted": "≈ {{price}}",
     "selectType": "Anlageart",
@@ -248,7 +248,7 @@
     "offExchangeHint": "Für physisches Gold, ein Bank-Goldkonto oder deine eigene Wallet kannst du das Symbol leer lassen; trag dann hier den heutigen Wert ein."
   },
   "goal": {
-    "title": "🎯 Mein Ziel",
+    "title": "Mein Ziel",
     "subtitle": "Machen wir aus einem Ziel wie \"Eigenkapital in 3 Jahren\" einen konkreten Monatsplan.",
     "targetPlaceholder": "Zielbetrag (z. B. {{example}})",
     "withinYears": "in {{n}} Jahren",
@@ -256,9 +256,9 @@
     "monthlyPlaceholder": "Wie viel sparst du derzeit monatlich? (opt.)",
     "plan": "Planen",
     "error": "Konnte nicht berechnet werden",
-    "alreadyOnTrack": "Deine vorhandenen Ersparnisse erreichen das Ziel von allein — kein zusätzlicher Beitrag nötig.",
+    "alreadyOnTrack": "Deine vorhandenen Ersparnisse erreichen das Ziel von allein; es ist kein zusätzlicher Beitrag nötig.",
     "needMonthly": "Um das Ziel rechtzeitig zu erreichen, solltest du monatlich etwa <0>{{amount}}</0> zurücklegen.",
-    "realValueNote": "Bei {{inflation}} % Inflation wird dein Ziel von {{target}} dann in heutigem Geld ≈ <0>{{real}}</0> wert sein. Ein fester Zielbetrag verliert mit der Zeit Kaufkraft — vielleicht willst du ihn anpassen.",
+    "realValueNote": "Bei {{inflation}} % Inflation wird dein Ziel von {{target}} dann in heutigem Geld ≈ <0>{{real}}</0> wert sein. Ein fester Zielbetrag verliert mit der Zeit Kaufkraft; vielleicht willst du ihn anpassen.",
     "atYourPace": "Mit deinem aktuellen Tempo ({{amount}}/Monat):",
     "onTrack": "✓ Du erreichst das Ziel rechtzeitig.",
     "delayed": "In diesem Tempo verzögert sich dein Ziel um etwa <0>{{months}} Monate</0>.",
@@ -266,9 +266,9 @@
     "howTitle": "Worauf beruht diese Rechnung?",
     "howBody": "Sie nimmt an, dass dein Erspartes nicht ungenutzt liegt, sondern in einem zu deinem Risikoprofil passenden Portfolio im Schnitt {{growth}} % pro Jahr wächst. Diese Rate ist nicht erfunden: sie ist die Live-Inflation ({{inflation}} %) plus die reale Prämie, die ein breit gestreutes Portfolio langfristig erwarten lässt. Der Zeitraum wird in {{months}} Monate umgerechnet, und das Wachstum jedes Beitrags über die Restlaufzeit wird mitgezählt.",
     "howFormula": "monatlich = (Ziel − gewachsener Wert der Ersparnisse) × r / ((1+r)^Monate − 1),  r = monatliche Rendite",
-    "howCaveat": "Das ist eine Planungsannahme, keine Prognose: Märkte wachsen nicht jedes Jahr gleich viel, und manche Jahre schließen im Minus. Fällt die Rate niedriger aus, reicht der Monatsbetrag nicht — den Plan einmal im Jahr zu prüfen ist eine gute Gewohnheit.",
+    "howCaveat": "Das ist eine Planungsannahme, keine Prognose: Märkte wachsen nicht jedes Jahr gleich viel, und manche Jahre schließen im Minus. Fällt die Rate niedriger aus, reicht der Monatsbetrag nicht; den Plan einmal im Jahr zu prüfen ist eine gute Gewohnheit.",
     "selectYears": "Zielzeitraum",
-    "unreachable": "In diesem Tempo ist das Ziel nicht erreichbar — es braucht einen höheren Monatsbetrag oder mehr Zeit."
+    "unreachable": "In diesem Tempo ist das Ziel nicht erreichbar. Es braucht einen höheren Monatsbetrag oder mehr Zeit."
   },
   "feedback": {
     "open": "Sag uns etwas dazu",
@@ -281,7 +281,7 @@
     "catIdea": "Ich habe eine Idee",
     "catOther": "Sonstiges",
     "placeholder": "z. B. Ich habe nicht verstanden, wie mein Risikowert entsteht",
-    "error": "Konnte nicht gesendet werden — versuch es erneut.",
+    "error": "Konnte nicht gesendet werden. Versuch es erneut.",
     "privacy": "Der Bildschirm, auf dem du bist, wird automatisch angehängt. Sonst wird nichts erfasst."
   },
   "panic": {
@@ -289,7 +289,7 @@
     "openLabel": "Hilfe bei Panik",
     "fallbackMessage": "Du musst nichts überstürzt entscheiden. Ein Kursrückgang wird erst zum Verlust, wenn du verkaufst.",
     "fallbackFact": "Diesen Bildschirm zu schließen und nichts zu tun ist ebenfalls eine gültige Entscheidung.",
-    "fallbackClosing": "Die Entscheidung liegt bei dir. Es eilt nicht — die Zahlen laufen nicht weg.",
+    "fallbackClosing": "Die Entscheidung liegt bei dir. Es eilt nicht, die Zahlen laufen nicht weg.",
     "pauseTitle": "Halt kurz inne, bevor du entscheidest",
     "pauseBody": "Im Abschwung überstürzt zu verkaufen ist der häufigste und teuerste Fehler von Anlegern. Gleich zeige ich dir deine echten Zahlen.",
     "showNow": "Zahlen jetzt anzeigen →",
@@ -298,13 +298,13 @@
     "stillWorried": "Ich mache mir weiter Sorgen"
   },
   "advisor": {
-    "greeting": "Lumos Berater.\n\nFrag alles, was dir zum Investieren oder zu dieser App durch den Kopf geht, in deinen eigenen Worten — du musst nicht aus vorgefertigten Fragen wählen. Ich erkläre Begriffe, zeige die Gründe hinter einer Portfolioentscheidung und ordne Nachrichten ein.\n\nEine Grenze: Ich sage nie \"kaufen\" oder \"verkaufen\" zu einer bestimmten Aktie oder einem Fonds, und ich sage nicht voraus, wohin der Markt läuft — das kann niemand ehrlich wissen. Ansonsten ist nichts tabu.",
+    "greeting": "Lumos Berater.\n\nFrag alles, was dir zum Investieren oder zu dieser App durch den Kopf geht, in deinen eigenen Worten; du musst nicht aus vorgefertigten Fragen wählen. Ich erkläre Begriffe, zeige die Gründe hinter einer Portfolioentscheidung und ordne Nachrichten ein.\n\nEine Grenze: Ich sage nie \"kaufen\" oder \"verkaufen\" zu einer bestimmten Aktie oder einem Fonds, und ich sage nicht voraus, wohin der Markt läuft, denn das kann niemand ehrlich wissen. Ansonsten ist nichts tabu.",
     "title": "Lumos Berater",
-    "subtitle": "Beantwortet deine Fragen — Bildung, keine Beratung",
+    "subtitle": "Beantwortet deine Fragen · Bildung, keine Beratung",
     "typing": "schreibt…",
-    "suggestionsLabel": "Beispiele zum Einstieg — oder schreib unten deine eigene Frage:",
+    "suggestionsLabel": "Beispiele zum Einstieg (oder schreib unten deine eigene Frage):",
     "placeholder": "Frag etwas…",
-    "error": "Ich konnte gerade nicht antworten — versuch es gleich noch einmal.",
+    "error": "Ich konnte gerade nicht antworten. Versuch es gleich noch einmal.",
     "openLabel": "Den Berater fragen",
     "sug1": "Was ist ein ETF? Erklär es mit einem Beispiel",
     "sug2": "Was bedeutet mein Risikowert?",
@@ -314,7 +314,7 @@
     "sug6": "Soll ich Dollar oder Gold halten?"
   },
   "isikTut": {
-    "label": "💡 Licht drauf"
+    "label": "Licht drauf"
   },
   "glossary": {
     "volatilite": {
@@ -327,7 +327,7 @@
     },
     "etf": {
       "label": "ETF",
-      "text": "Ein fertiger Anlagekorb. Ein Kauf macht dich zum Miteigentümer von Dutzenden Aktien — ohne einzeln auszuwählen."
+      "text": "Ein fertiger Anlagekorb. Ein Kauf macht dich zum Miteigentümer von Dutzenden Aktien, ohne einzeln auszuwählen."
     },
     "fon": {
       "label": "Fonds",
@@ -339,7 +339,7 @@
     },
     "temettü": {
       "label": "Dividende",
-      "text": "Dein Anteil am Gewinn des Unternehmens. Wie Miete — es zahlt dir, solange du die Aktie hältst."
+      "text": "Dein Anteil am Gewinn des Unternehmens. Wie Miete: es zahlt dir, solange du die Aktie hältst."
     },
     "risk skoru": {
       "label": "Risikowert",
@@ -351,7 +351,7 @@
     },
     "amortisman": {
       "label": "Amortisation",
-      "text": "Der Wertverlust einer Sache über die Zeit. Bei Autos unvermeidlich — deshalb ist ein Auto Kosten, keine Anlage."
+      "text": "Der Wertverlust einer Sache über die Zeit. Bei Autos unvermeidlich; deshalb ist ein Auto Kosten, keine Anlage."
     },
     "enflasyon": {
       "label": "Inflation",
@@ -367,52 +367,52 @@
     },
     "karsi taraf riski": {
       "label": "Gegenparteirisiko",
-      "text": "Das Risiko der Institution, die etwas für dich hält — nicht der Anlage selbst. Ein Fonds kann ausgesetzt, eine Brokerlizenz angehalten werden; die Anlage darin kann solide sein, während dein Geld so lange unerreichbar bleibt. Ein vom Preis getrenntes Risiko, und auf keinem Chart zu sehen."
+      "text": "Das Risiko der Institution, die etwas für dich hält, nicht der Anlage selbst. Ein Fonds kann ausgesetzt, eine Brokerlizenz angehalten werden; die Anlage darin kann solide sein, während dein Geld so lange unerreichbar bleibt. Ein vom Preis getrenntes Risiko, und auf keinem Chart zu sehen."
     }
   },
   "fx": {
-    "fxHeavyMsg": "Dein Portfolio liegt fast vollständig in Fremdwährungen. Das schützt dich, wenn {{currency}} schwächer wird — aber Miete, Lebensmittel und dein künftiges Zuhause werden darin bezahlt, und nichts gleicht eine Bewegung in die andere Richtung aus. Das kann vertretbar sein; nur sollte es eine bewusste Entscheidung sein, im Wissen um die Konzentration.",
+    "fxHeavyMsg": "Dein Portfolio liegt fast vollständig in Fremdwährungen. Das schützt dich, wenn {{currency}} schwächer wird, aber Miete, Lebensmittel und dein künftiges Zuhause werden darin bezahlt, und nichts gleicht eine Bewegung in die andere Richtung aus. Das kann vertretbar sein; nur sollte es eine bewusste Entscheidung sein, im Wissen um die Konzentration.",
     "title": "Währungsaufteilung",
     "subtitle": "Heimatwährung vs. Fremdwährung in deinem Vermögen",
     "riskLabel": "Währungsrisiko",
     "high": "Hoch",
     "mostlyHome": "Überwiegend Heimatwährung",
     "mid": "Mittel",
-    "highMsg": "Der Großteil deines Portfolios liegt in {{currency}}. Das passt zu Miete und Einkäufen, die ebenfalls darin bezahlt werden; die Kehrseite: Verliert {{currency}} gegenüber anderen Währungen an Wert, gleicht im Portfolio nichts das aus. Keine Aufteilung ist richtig oder falsch — gut zu wissen, welche du hast.",
+    "highMsg": "Der Großteil deines Portfolios liegt in {{currency}}. Das passt zu Miete und Einkäufen, die ebenfalls darin bezahlt werden; die Kehrseite: Verliert {{currency}} gegenüber anderen Währungen an Wert, gleicht im Portfolio nichts das aus. Keine Aufteilung ist richtig oder falsch; gut zu wissen, welche du hast.",
     "midMsg": "Dein Portfolio verteilt sich auf {{currency}} und andere Währungen. Wird {{currency}} schwächer, federt der Fremdwährungsteil einen Teil davon ab; wird sie stärker, ist dieser Teil in {{currency}} etwas weniger wert.",
-    "fxLegend": "🌍 Fremdwährung — {{pct}} %",
-    "homeLegend": "🏠 {{currency}} — {{pct}} %"
+    "fxLegend": "Fremdwährung · {{pct}} %",
+    "homeLegend": "{{currency}} · {{pct}} %"
   },
   "path": {
     "step": "Schritt 1 / 3",
     "title": "Wie möchtest du investieren?",
-    "subtitle": "Du kannst den Weg jederzeit ändern — das ist ein Startpunkt, keine Festlegung.",
+    "subtitle": "Du kannst den Weg jederzeit ändern. Das ist ein Startpunkt, keine Festlegung.",
     "options": {
       "stocks": {
         "title": "Nur Börse",
-        "desc": "Konzentriere dich auf Aktien, Fonds und ETFs — die Immobilien-Module bleiben ausgeblendet."
+        "desc": "Konzentriere dich auf Aktien, Fonds und ETFs; die Immobilien-Module bleiben ausgeblendet."
       },
       "real_estate": {
         "title": "Nur Immobilien",
-        "desc": "Entdecke Grundstücke und Wohnungen im Lernmodus — keine Aktienvorschläge."
+        "desc": "Entdecke Grundstücke und Wohnungen im Lernmodus, ohne Aktienvorschläge."
       },
       "hybrid": {
         "title": "Beides",
-        "desc": "Teile dein Budget ausgewogen auf beide Welten auf — das volle Lumos-Erlebnis."
+        "desc": "Teile dein Budget ausgewogen auf beide Welten auf, für das volle Lumos-Erlebnis."
       },
       "undecided": {
         "title": "Noch unsicher",
-        "desc": "Kein Problem! Erstellen wir dein Profil und finden gemeinsam den passenden Weg."
+        "desc": "Beginnen wir mit deinem Profil und klären den passenden Weg gemeinsam."
       }
     }
   },
   "readiness": {
-    "title": "Mut-Wert",
+    "title": "Bereitschaftswert",
     "ready": "Du bist bereit für echtes Investieren",
     "milestones": {
       "risk_profile": "Du hast dein Risikoprofil erstellt",
       "path_chosen": "Du hast deinen Anlageweg gewählt",
-      "fear_shared": "Du hast deine Angst geteilt",
+      "fear_shared": "Du hast dein wichtigstes Bedenken geteilt",
       "first_holding": "Du hast deine erste Anlage hinzugefügt",
       "three_holdings": "Du verfolgst mindestens 3 Anlagen"
     },
@@ -420,33 +420,33 @@
     "nextUp": "Als Nächstes:"
   },
   "fear": {
-    "continue": "Super, weiter geht’s →",
+    "continue": "Weiter →",
     "step": "Schritt 2 / 3",
-    "title": "Was macht dir am Investieren am meisten Angst?",
-    "subtitle": "Diese Angst muss nicht weg — sie ist ein Hinweis, der uns hilft, dich zu verstehen. Wir richten unser Vorgehen nach deiner Wahl aus.",
+    "title": "Was lässt dich beim Investieren am meisten zögern?",
+    "subtitle": "Zurückhaltung ist ein natürlicher Teil deines Risikoprofils. Deine Wahl hilft uns, Erklärungen und Lernschritte gezielt auf dich abzustimmen.",
     "options": {
       "param_eriyor": {
-        "label": "Mein Geld schmilzt dahin",
-        "sublabel": "Ich kann mein Erspartes nicht gegen die Inflation schützen"
+        "label": "Verlust an Kaufkraft",
+        "sublabel": "Das eigene Ersparte nicht gegen die Inflation schützen zu können"
       },
       "kandirilirim": {
-        "label": "Ich werde übers Ohr gehauen",
-        "sublabel": "Ich gerate an eine unseriöse Plattform oder Empfehlung"
+        "label": "Unseriöse Anbieter oder Empfehlungen",
+        "sublabel": "An intransparente Plattformen oder irreführende Informationen zu geraten"
       },
       "anlamiyorum": {
-        "label": "Ich verstehe davon nichts",
-        "sublabel": "Die Begriffe und Charts verwirren mich nur"
+        "label": "Fehlende Vertrautheit mit Finanzbegriffen",
+        "sublabel": "Fachbegriffe und Charts erschweren fundierte Entscheidungen"
       },
       "batiririm": {
-        "label": "Ich entscheide falsch und verliere alles",
-        "sublabel": "Ich riskiere Geld, dessen Verlust ich mir nicht leisten kann"
+        "label": "Kapitalverlust durch eine Fehlentscheidung",
+        "sublabel": "Wichtige Rücklagen unnötigem Risiko auszusetzen"
       }
     },
     "reassurance": {
-      "param_eriyor": "Wir verstehen das — deshalb zeigt jedes Portfolio die reale Rendite nach Inflation, nicht nur die nominale Zahl.",
-      "kandirilirim": "Eine berechtigte Sorge. Lumos verkauft dir weder Aktie noch Fonds und nimmt keine Provision — es informiert nur. Die Entscheidung bleibt immer deine.",
-      "anlamiyorum": "Das ist in Ordnung, niemand wird damit geboren. Wir erklären jeden Begriff in Alltagssprache und überspringen nichts, was du nicht verstehst.",
-      "batiririm": "Diese Angst haben die meisten Anfänger. Wir starten mit kleinen Schritten und virtueller Übung — mit echtem Geld wird nichts überstürzt."
+      "param_eriyor": "Eine berechtigte Priorität. Deshalb zeigt jedes Portfolio neben der nominalen Zahl immer auch die reale Rendite nach Inflation.",
+      "kandirilirim": "Ein sehr nachvollziehbarer Punkt. Lumos verkauft keine Finanzprodukte und erhält keine Provision; wir bieten ausschließlich transparente Daten und Bildung. Jede Entscheidung bleibt deine.",
+      "anlamiyorum": "Das ist am Anfang völlig normal. Wir erklären jeden Begriff in klarer Sprache und legen zuerst die Grundlagen, bevor wir weitergehen.",
+      "batiririm": "Kapitalerhalt ist zu Beginn für die meisten das wichtigste Anliegen. Wir gehen schrittweise mit risikofreien Szenarien vor; bei echtem Geld gibt es keinen Zeitdruck."
     }
   },
   "dashboard": {
@@ -454,15 +454,15 @@
     "title": "Übersicht",
     "subtitle": "Dein gesamtes Vermögen auf einen Blick.",
     "wealthSummary": "Vermögensübersicht",
-    "planDone": "Dein Monatsplan liegt bei <0>{{plan}}</0> — diesen Monat hast du <1>{{done}}</1> eingezahlt, Plan erfüllt ✓",
-    "planRemaining": "Dein Monatsplan liegt bei <0>{{plan}}</0> — diesen Monat wurden <1>{{done}}</1> eingezahlt, es fehlen <2>{{left}}</2>. Denk daran, es nach dem Einzahlen unter Meine Anlagen einzutragen.",
+    "planDone": "Dein Monatsplan liegt bei <0>{{plan}}</0>. Diesen Monat hast du <1>{{done}}</1> eingezahlt, Plan erfüllt ✓",
+    "planRemaining": "Dein Monatsplan liegt bei <0>{{plan}}</0>. Diesen Monat wurden <1>{{done}}</1> eingezahlt, es fehlen <2>{{left}}</2>. Denk daran, es nach dem Einzahlen unter Meine Anlagen einzutragen.",
     "manageAssets": "Meine Anlagen verwalten →",
-    "journeyTitle": "Hier beginnt deine Reise",
-    "journeyBody": "Lass uns dich kennenlernen, deine Sorgen hören und ein Portfolio bauen, das zu dir passt.",
-    "journeyCta": "Lern mich kennen →",
+    "journeyTitle": "Hier startest du",
+    "journeyBody": "Erstellen wir dein Profil, klären deine Prioritäten und entwickeln einen Portfoliorahmen, der zu dir passt.",
+    "journeyCta": "Profil erstellen →",
     "riskProfile": "Dein Risikoprofil",
-    "editProfile": "✏️ Profil aktualisieren",
-    "profileReadyTitle": "Dein Profil steht — jetzt das Portfolio!",
+    "editProfile": "Profil aktualisieren",
+    "profileReadyTitle": "Dein Profil steht, jetzt kommt das Portfolio!",
     "profileReadyBody": "Lass uns ein Portfolio bauen, das zu deinem Risikoprofil passt.",
     "buildPortfolio": "Mein Portfolio erstellen"
   },
@@ -476,29 +476,29 @@
     "nextLabel": "Nächste Schlagzeile",
     "progress": "{{seen}}/{{total}} Schlagzeilen entschlüsselt · Karte antippen → nächste",
     "headline-crash": {
-      "headline": "📰 \"DER MARKT IST ABGESTÜRZT\"",
+      "headline": "\"DER MARKT IST ABGESTÜRZT\"",
       "reality": "Der Index ist höchstwahrscheinlich 2–4 % gefallen. Historisch wurden solche Rückgänge meist innerhalb von Monaten aufgeholt. \"Absturz\" klingt gut in einer Schlagzeile und ist für Anleger normal.",
       "action": "Ein Rückgang bleibt bis zum Verkauf eine Preisänderung; erst der Verkauf macht daraus einen festen Verlust."
     },
     "headline-crash-global": {
-      "headline": "📰 \"EINE KRISE KOMMT\"",
-      "reality": "Krisenprognosen gibt es in den Medien ständig — die meisten treten nie ein. Nach denen, die eintraten, haben sich die Märkte historisch erholt, was aber Jahre dauern kann.",
+      "headline": "\"EINE KRISE KOMMT\"",
+      "reality": "Krisenprognosen gibt es in den Medien ständig, doch die meisten treten nie ein. Nach denen, die eintraten, haben sich die Märkte historisch erholt, was aber Jahre dauern kann.",
       "action": "Ein Schock, der eine Anlage hart trifft, trifft ein über mehrere Anlagen gestreutes Portfolio weniger."
     },
     "headline-gold": {
-      "headline": "📰 \"GOLD AUF REKORDHOCH\"",
-      "reality": "Steigendes Gold bedeutet meist, dass Unsicherheit im Spiel ist. Es heißt nicht, dass deine anderen Anlagen wertlos geworden sind — jede Anlage glänzt unter anderen Bedingungen.",
+      "headline": "\"GOLD AUF REKORDHOCH\"",
+      "reality": "Steigendes Gold bedeutet meist, dass Unsicherheit im Spiel ist. Es heißt nicht, dass deine anderen Anlagen wertlos geworden sind; jede Anlage hat unter anderen Bedingungen ihre Stärken.",
       "action": "Ein Portfolio, das an einer Anlage hängt, steigt und fällt nur mit ihr; eine Mischung verteilt die Schwankungen."
     },
     "headline-dolar": {
-      "headline": "📰 \"DER DOLLAR EXPLODIERT\"",
+      "headline": "\"DER DOLLAR EXPLODIERT\"",
       "reality": "Wenn die Heimatwährung schwächer wird, steigt der lokale Wert von Fremdwährungsanlagen. Hält dein Portfolio welche, schützt dich diese Schlagzeile womöglich.",
-      "action": "Fremdwährungsanlagen federn eine schwächere Heimatwährung ab; wird sie stärker, sind sie in Heimatwährung weniger wert. Keine Aufteilung ist richtig oder falsch — gut zu wissen, welche du hast."
+      "action": "Fremdwährungsanlagen federn eine schwächere Heimatwährung ab; wird sie stärker, sind sie in Heimatwährung weniger wert. Keine Aufteilung ist richtig oder falsch; gut zu wissen, welche du hast."
     }
   },
   "explore": {
     "title": "Immobilien entdecken",
-    "subtitle": "Wohnpreise pro m² nach Provinz und die reale (<0>inflationsbereinigte</0>) Wertentwicklung — aus offiziellen Indexdaten",
+    "subtitle": "Wohnpreise pro m² nach Provinz und die reale (<0>inflationsbereinigte</0>) Wertentwicklung, aus offiziellen Indexdaten",
     "scenarioError": "Das Szenario konnte nicht berechnet werden",
     "whatIfBought": "Was, wenn ich mit {{amount}} in {{province}} eine Immobilie gekauft hätte?",
     "bandIntro": "Anhand des offiziellen Wohnpreisindex für <0>{{province}}</0> wurde jedes 5-Jahres-Fenster der Vergangenheit einzeln berechnet. Hätte man mit diesem Geld gekauft, läge der Wert am Ende dieser Fenster in dieser Spanne:",
@@ -506,7 +506,7 @@
     "typicalBand": "Ein typisches Fenster (Median)",
     "bestBand": "Eines der besten Fenster (90. Perzentil)",
     "real": "real",
-    "microLocation": "📍 Auf Kreis- oder Dorfebene werden keine offiziellen Preisdaten veröffentlicht — für Mikrolagen führen wir dich direkt zu den Inseraten:",
+    "microLocation": "Auf Kreis- oder Dorfebene werden keine offiziellen Preisdaten veröffentlicht. Für Mikrolagen führen wir dich direkt zu den Inseraten:",
     "districtPlaceholder": "Kreis (z. B. {{example}})",
     "neighbourhoodPlaceholder": "Ort/Viertel (z. B. {{example}})",
     "land": "Grundstück",
@@ -514,8 +514,8 @@
     "refresh": "Aktualisieren",
     "listingsAt": "Inserate auf {{site}} →",
     "linkError": "Der Link konnte nicht erzeugt werden",
-    "listingsTitle": "🔗 Zu den Inseraten",
-    "listingsBody": "Eine vorgefilterte Inseratsuche für deine Wunschgegend — den Kauf tätigst du auf der Inseratseite und kommst dann hierher zurück und sagst \"Gekauft\".",
+    "listingsTitle": "Zu den Inseraten",
+    "listingsBody": "Eine vorgefilterte Inseratsuche für deine Wunschgegend. Den Kauf tätigst du auf der Inseratseite und kommst dann hierher zurück und sagst \"Gekauft\".",
     "lastYears": "Letzte {{n}} Jahre",
     "amountPlaceholder": "Szenariobetrag ({{unit}})",
     "amountLabel": "Szenariobetrag",
@@ -524,7 +524,7 @@
     "dataError_region": "Die Regionaldaten sind gerade nicht erreichbar.",
     "dataError_segment": "Der Häuserpreisindex der Bundesbank ist gerade nicht erreichbar.",
     "fetchLinks": "Links abrufen",
-    "noProvinceTable": "Für den Markt <0>{{market}}</0> gibt es noch keine Wohnpreistabelle nach Regionen — wir zeigen dir die Preise eines anderen Landes nicht so, als wären es deine.",
+    "noProvinceTable": "Für den Markt <0>{{market}}</0> gibt es noch keine Wohnpreistabelle nach Regionen. Wir zeigen dir die Preise eines anderen Landes nicht so, als wären es deine.",
     "nationalIndexOnly": "Für {{market}} gibt es einen offiziellen nationalen Häuserpreisindex; er fließt in die Miet-oder-Kauf-Rechnung unten ein. Eine Aufschlüsselung nach Regionen wird nicht veröffentlicht.",
     "noHousingIndex": "Für {{market}} ist noch keine kostenlose, schlüssellose Quelle für einen Häuserpreisindex angebunden. Wir ergänzen sie, sobald wir eine finden; bis dahin erfinden wir keine Schätzung.",
     "listingsSites": "In diesem Markt: {{sites}}.",
@@ -532,37 +532,37 @@
     "searchPlaceholder_state": "Bundesstaat suchen (z. B. Texas, Florida…)",
     "searchLabel_province": "Provinz suchen",
     "searchLabel_state": "Bundesstaat suchen",
-    "noResults_province": "\"{{search}}\" nicht gefunden — du kannst alle {{count}} Provinzen durchsuchen.",
-    "noResults_state": "\"{{search}}\" nicht gefunden — du kannst alle {{count}} Bundesstaaten durchsuchen.",
+    "noResults_province": "\"{{search}}\" nicht gefunden. Du kannst alle {{count}} Provinzen durchsuchen.",
+    "noResults_state": "\"{{search}}\" nicht gefunden. Du kannst alle {{count}} Bundesstaaten durchsuchen.",
     "indexOnly": "Preisindex (kein Quadratmeterpreis veröffentlicht)",
     "dataThrough": "(Daten bis {{month}})",
     "loading_province": "Preisdaten werden Provinz für Provinz geladen…",
-    "loading_state": "Preisindex wird Bundesstaat für Bundesstaat geladen — der erste Aufruf kann einen Moment dauern, danach geht es schnell.",
+    "loading_state": "Preisindex wird Bundesstaat für Bundesstaat geladen. Der erste Aufruf kann einen Moment dauern, danach geht es schnell.",
     "areaPlaceholder": "{{area}} (z. B. {{example}})",
     "subAreaOptional": "Teilgebiet (optional, z. B. {{example}})",
     "searchPlaceholder_region": "Region suchen",
     "searchLabel_region": "Region suchen",
-    "noResults_region": "\"{{search}}\" nicht gefunden — du kannst alle {{count}} Regionen durchsuchen.",
+    "noResults_region": "\"{{search}}\" nicht gefunden. Du kannst alle {{count}} Regionen durchsuchen.",
     "loading_region": "Regionaldaten werden geladen…",
     "selectAssetType": "Immobilienart",
     "searchPlaceholder_segment": "Segment suchen",
     "searchLabel_segment": "Segment suchen",
-    "noResults_segment": "\"{{search}}\" nicht gefunden — es gibt {{count}} Segmente.",
+    "noResults_segment": "\"{{search}}\" nicht gefunden. Es gibt {{count}} Segmente.",
     "loading_segment": "Häuserpreisindex der Bundesbank wird geladen…",
-    "manualFilterNote": "Der Link filtert bis zum Bezirk. {{place}} ist feiner, als die Adressen der Seite reichen — wähle es dort in den Filtern der Seite aus.",
-    "typicalHome_evds": "Beispielbetrag: eine gewöhnliche Wohnung — landesweiter Durchschnittspreis pro m² ({{source}}) × {{m2}} m² ≈ {{amount}} ({{date}}). Gib deinen eigenen Betrag ein.",
+    "manualFilterNote": "Der Link filtert bis zum Bezirk. {{place}} ist feiner, als die Adressen der Seite reichen; wähle es dort in den Filtern der Seite aus.",
+    "typicalHome_evds": "Beispielbetrag: eine gewöhnliche Wohnung (landesweiter Durchschnittspreis pro m², {{source}} × {{m2}} m² ≈ {{amount}}, {{date}}). Gib deinen eigenen Betrag ein.",
     "typicalHome_fred": "Beispielbetrag: Medianpreis verkaufter Häuser ({{source}}) ≈ {{amount}} ({{date}}). Gib deinen eigenen Betrag ein.",
-    "typicalHome_static": "Beispielbetrag: eine gewöhnliche Wohnung — landesweiter Durchschnittspreis pro m² ({{source}}) × {{m2}} m² ≈ {{amount}} ({{date}}). Gib deinen eigenen Betrag ein."
+    "typicalHome_static": "Beispielbetrag: eine gewöhnliche Wohnung (landesweiter Durchschnittspreis pro m², {{source}} × {{m2}} m² ≈ {{amount}}, {{date}}). Gib deinen eigenen Betrag ein."
   },
   "rvb": {
     "title": "Mieten oder kaufen?",
     "subtitle": "Wir vergleichen dieselbe Immobilie auf zwei Wegen: kaufen mit Eigenkapital plus Kredit, oder mieten und die Differenz anlegen. Kaufen ist nicht immer der Gewinn.",
     "cashPlaceholder": "Dein gesamtes Bargeld ({{unit}})",
     "downPaymentPlaceholder": "Eigenkapital / deine Ersparnisse ({{unit}})",
-    "cashIncludesCosts": "Das ist mein gesamtes Bargeld — zieh Steuern und Provision davon ab",
+    "cashIncludesCosts": "Das ist mein gesamtes Bargeld; zieh Steuern und Provision davon ab",
     "rentPlaceholder": "Deine aktuelle Monatsmiete ({{unit}})",
-    "homePricePlaceholder": "Preis der Immobilie (optional — sonst aus der Miete geschätzt)",
-    "incomePlaceholder": "Dein monatliches Nettoeinkommen (optional — prüft die Tragfähigkeit; wir merken es uns für das nächste Mal)",
+    "homePricePlaceholder": "Preis der Immobilie (optional, sonst aus der Miete geschätzt)",
+    "incomePlaceholder": "Dein monatliches Nettoeinkommen (optional; prüft die Tragfähigkeit und wird für das nächste Mal gemerkt)",
     "projectionYears": "{{n}}-Jahres-Projektion",
     "ownLoanTerms": "Ich gebe meine eigenen Kreditkonditionen ein",
     "ratePlaceholder": "Zins (%/Jahr)",
@@ -571,9 +571,9 @@
     "comparedHome": "Verglichene Immobilie: <0>{{price}}</0> · monatliche Rate ≈ <1>{{installment}}</1>",
     "estimatedFromRent": "(aus der Miete geschätzt)",
     "cashBreakdown": "Von deinen <0>{{cash}}</0> gehen {{costs}} an Erwerbsteuern und Provision; als Eigenkapital bleiben <1>{{applied}}</1>.",
-    "affordabilityTight": "Die Rate beträgt {{pct}} % deines Einkommens — Banken gehen hier in der Regel nicht über rund {{limit}} %. Diese Immobilie ist mit diesem Eigenkapital derzeit womöglich nicht realistisch; überlege mehr Eigenkapital oder eine günstigere Immobilie.",
-    "affordabilityOk": "Die Rate beträgt {{pct}} % deines Einkommens — unter der Grenze von rund {{limit}} %, auf die Banken hier achten; dieser Plan wirkt tragfähig.",
-    "loanCost": "<0>Was der Kredit kostet</0> ({{rate}}/Jahr, {{term}} Jahre Laufzeit)<1/>Aufgenommen <2>{{principal}}</2> · über die gesamte Laufzeit gezahlt <3>{{total}}</3><4/>Davon sind <5>{{interest}}</5> Zinsen — also <6>{{ratio}} %</6> der Kreditsumme.",
+    "affordabilityTight": "Die Rate beträgt {{pct}} % deines Einkommens. Banken gehen hier in der Regel nicht über rund {{limit}} %. Diese Immobilie ist mit diesem Eigenkapital derzeit womöglich nicht realistisch; überlege mehr Eigenkapital oder eine günstigere Immobilie.",
+    "affordabilityOk": "Die Rate beträgt {{pct}} % deines Einkommens und liegt unter der Grenze von rund {{limit}} %, auf die Banken hier achten. Dieser Plan wirkt tragfähig.",
+    "loanCost": "<0>Was der Kredit kostet</0> ({{rate}}/Jahr, {{term}} Jahre Laufzeit)<1/>Aufgenommen <2>{{principal}}</2> · über die gesamte Laufzeit gezahlt <3>{{total}}</3><4/>Davon sind <5>{{interest}}</5> Zinsen, also <6>{{ratio}} %</6> der Kreditsumme.",
     "payingTwice": "Die Zinsen übersteigen den Kredit: du bezahlst die Immobilie zweimal.",
     "fixedRateNote": "Gerechnet mit festem Zins; bleibt die Inflation hoch, sinkt die reale Last der Rate mit der Zeit.",
     "ifBuy": "Wenn du kaufst",
@@ -585,8 +585,8 @@
     "rentLine": "Eigenkapital + Differenz angelegt · gezahlte Miete {{rent}}",
     "verdictBuy": "Unter diesen Annahmen wirkt <0>Kaufen</0> um rund <1>{{amount}}</1> vorteilhafter.",
     "verdictRent": "Unter diesen Annahmen wirkt <0>Mieten und Anlegen</0> um rund <1>{{amount}}</1> vorteilhafter.",
-    "assumptions": "Annahmen: Immobilien {{housing}}/Jahr, Portfolio {{portfolio}}/Jahr, Kredit {{rate}}/Jahr {{rateSource}} ({{term}} Jahre Laufzeit), Inflation {{inflation}}/Jahr (Daten bis {{asOf}}). Kaufnebenkosten sind enthalten: Erwerbsteuern und Amtsgebühren {{deed}} % + Maklerprovision {{agency}} % + MwSt. ({{vat}} %) = {{agencyVat}} %; dazu {{upkeep}} % des Immobilienwerts pro Jahr für Hausgeld, Versicherung und Instandhaltung. Diese Sätze werden durch Gesetz und Gepflogenheit bestimmt und ändern sich. Große Zahlen sind meist von der Inflation aufgebläht; die Zeile \"in heutigem Geld\" zeigt den realen Wert. Die Rechnung geht davon aus, dass du wohnen bleibst — Steuern bei einem Verkauf und der nicht-finanzielle Wert des Eigentums sind daher nicht enthalten; die emotionale Seite dieser Entscheidung ist ebenso legitim.",
-    "staleInflation": "⚠️ Der Inflationswert dieses Marktes stammt aus {{asOf}} — {{months}} Monate alt. Die Quelle (Eurostat) hat nichts Neueres veröffentlicht; die Rechnung nutzt die aktuellste offizielle Zahl, die tatsächliche Inflation kann davon abweichen.",
+    "assumptions": "Annahmen: Immobilien {{housing}}/Jahr, Portfolio {{portfolio}}/Jahr, Kredit {{rate}}/Jahr {{rateSource}} ({{term}} Jahre Laufzeit), Inflation {{inflation}}/Jahr (Daten bis {{asOf}}). Kaufnebenkosten sind enthalten: Erwerbsteuern und Amtsgebühren {{deed}} % + Maklerprovision {{agency}} % + MwSt. ({{vat}} %) = {{agencyVat}} %; dazu {{upkeep}} % des Immobilienwerts pro Jahr für Hausgeld, Versicherung und Instandhaltung. Diese Sätze werden durch Gesetz und Gepflogenheit bestimmt und ändern sich. Große Zahlen sind meist von der Inflation aufgebläht; die Zeile \"in heutigem Geld\" zeigt den realen Wert. Die Rechnung geht davon aus, dass du wohnen bleibst; Steuern bei einem Verkauf und der nicht-finanzielle Wert des Eigentums sind daher nicht enthalten. Die emotionale Seite dieser Entscheidung ist ebenso legitim.",
+    "staleInflation": "Der Inflationswert dieses Marktes stammt aus {{asOf}} ({{months}} Monate alt). Die Quelle (Eurostat) hat nichts Neueres veröffentlicht; die Rechnung nutzt die aktuellste offizielle Zahl, die tatsächliche Inflation kann davon abweichen.",
     "selectYears": "Projektionsdauer",
     "rateLive": "(aktueller veröffentlichter Durchschnitt)",
     "rateAssumed": "(Annahme)"
@@ -594,7 +594,7 @@
   "reit": {
     "included": "Enthalten",
     "title": "Immobilien anlegen: REIT-ETFs",
-    "body": "Wenn dein Budget für eine eigene Immobilie nicht reicht, kannst du mit <0>REIT-ETFs</0> in den Immobilienmarkt investieren. Sie werden wie Aktien gehandelt und halten Dutzende Gewerbeobjekte und Wohnungen — du hast Anteil an Immobilienerträgen, ohne eine Immobilie zu kaufen."
+    "body": "Wenn dein Budget für eine eigene Immobilie nicht reicht, kannst du mit <0>REIT-ETFs</0> in den Immobilienmarkt investieren. Sie werden wie Aktien gehandelt und halten Dutzende Gewerbeobjekte und Wohnungen; so hast du Anteil an Immobilienerträgen, ohne eine Immobilie zu kaufen."
   },
   "explainer": {
     "tabs": {
@@ -605,94 +605,94 @@
     "byTicker": {
       "XU100_IS": {
         "type": "Aktienindex",
-        "what": "BIST 100 — ein Index der 100 größten börsennotierten Unternehmen der Türkei, darunter Schwergewichte wie Turkish Airlines, Aselsan und BİM.",
+        "what": "BIST 100: ein Index der 100 größten börsennotierten Unternehmen der Türkei, darunter Schwergewichte wie Turkish Airlines, Aselsan und BİM.",
         "why": "Wächst die türkische Wirtschaft, wächst auch der Wert dieser Unternehmen. Der einfachste Weg, in den heimischen Markt zu investieren.",
         "risk": "Kurzfristig sind Rückgänge von 20–30 % möglich. Langfristig (5+ Jahre) hat der türkische Markt die Inflation historisch geschlagen."
       },
       "SPY": {
         "type": "US-Aktien-ETF",
-        "what": "Der S&P 500 — ein Korb der 500 größten US-Unternehmen. Apple, Google, Amazon und Tesla sind alle enthalten.",
+        "what": "Der S&P 500: ein Korb der 500 größten US-Unternehmen. Apple, Google, Amazon und Tesla sind alle enthalten.",
         "why": "Renditen in Dollar aus einem der beständigsten Wachstumsmärkte der Geschichte.",
-        "risk": "In der großen Mehrheit der 10-Jahres-Fenster war er positiv — mit Ausnahmen: das „verlorene Jahrzehnt\" 2000–2009 endete im Minus. Ein langer Horizont genügt meist; garantiert ist er nie."
+        "risk": "In der großen Mehrheit der 10-Jahres-Fenster war er positiv, mit Ausnahmen: das „verlorene Jahrzehnt\" 2000–2009 endete im Minus. Ein langer Horizont genügt meist; garantiert ist er nie."
       },
       "QQQ": {
         "type": "Technologie-ETF",
-        "what": "Der Nasdaq 100 — ein Korb der weltweiten Technologieriesen: Apple, Microsoft, NVIDIA, Meta und mehr.",
+        "what": "Der Nasdaq 100: ein Korb der weltweiten Technologieriesen (Apple, Microsoft, NVIDIA, Meta und mehr).",
         "why": "Technologie war langfristig der am schnellsten wachsende Sektor. Auf Dollarbasis, mit hohem Wachstumspotenzial.",
-        "risk": "Tech-Aktien schwanken stärker. 2022 −33 %, 2023 +55 % — das braucht starke Nerven."
+        "risk": "Tech-Aktien schwanken stärker. 2022 −33 %, 2023 +55 %; das braucht starke Nerven."
       },
       "GLD": {
         "type": "Gold-ETF",
         "what": "Physisches Gold in Börsenform. Statt Gold grammweise zu kaufen, hältst du einen Anteil am Dollar-Goldpreis.",
-        "why": "Gold gilt in Krisen als „sicherer Hafen\". Fallen Aktien, steigt Gold oft — das hält dein Portfolio im Gleichgewicht.",
+        "why": "Gold gilt in Krisen als „sicherer Hafen\". Fallen Aktien, steigt Gold oft und hält dein Portfolio im Gleichgewicht.",
         "risk": "Langfristig wächst Gold nicht so stark wie Aktien. Seine Kraft, Geld zu erhalten, ist aber sehr hoch."
       },
       "VNQ": {
         "type": "Immobilien-ETF (REIT)",
-        "what": "Vanguard REIT ETF — ein Immobilienkorb, der in US-Gewerbeobjekte, Einkaufszentren und Wohnimmobilien investiert.",
+        "what": "Vanguard REIT ETF: ein Immobilienkorb, der in US-Gewerbeobjekte, Einkaufszentren und Wohnimmobilien investiert.",
         "why": "Auch wenn eine Wohnung das Budget sprengt, kannst du mit kleinen Beträgen Immobilienerträge erzielen. Zahlt regelmäßig Dividenden, wie Miete.",
         "risk": "Steigende Zinsen können auf Immobilienpreise drücken. Und es ist nicht „anfassbar\" wie eine echte Immobilie."
       },
       "SCHH": {
         "type": "US-Wohnimmobilien-REIT-ETF",
-        "what": "Schwab US REIT ETF — ein amerikanischer Immobilienkorb mit Schwerpunkt Wohnen.",
+        "what": "Schwab US REIT ETF: ein amerikanischer Immobilienkorb mit Schwerpunkt Wohnen.",
         "why": "Ähnlich wie VNQ, aber stärker auf Wohnimmobilien gewichtet. Immobilienmarkt mit der Bequemlichkeit einer Aktie.",
         "risk": "REIT-ETFs schwanken wie Aktien. Dafür entfällt der Aufwand von Kauf und Verkauf einer Immobilie, und du kommst sofort an dein Geld."
       },
       "VXUS": {
         "type": "Internationaler Aktien-ETF",
-        "what": "Vanguard Total International Stock — Unternehmen aus allen entwickelten und Schwellenmärkten AUSSER den USA.",
+        "what": "Vanguard Total International Stock: Unternehmen aus allen entwickelten und Schwellenmärkten AUSSER den USA.",
         "why": "Verhindert, dass dein Portfolio eine Wette auf ein einziges Land ist. Wenn die USA zurückliegen, tut es der Rest der Welt oft nicht.",
         "risk": "Wechselkurse wirken in beide Richtungen, und Schwellenmärkte schwanken stärker als entwickelte."
       },
       "EXS1_DE": {
         "type": "Deutscher Aktien-ETF (DAX)",
-        "what": "iShares Core DAX — die 40 größten börsennotierten Unternehmen Deutschlands: SAP, Siemens, Allianz und die übrigen.",
+        "what": "iShares Core DAX: die 40 größten börsennotierten Unternehmen Deutschlands (SAP, Siemens, Allianz und die übrigen).",
         "why": "Dein Heimatmarkt, in einem Kauf, in der Währung, in der du verdienst und ausgibst.",
         "risk": "Vierzig Unternehmen in einem Land, stark industrie- und exportlastig. Ein deutscher Abschwung trifft alles auf einmal."
       },
       "IUSA_DE": {
         "type": "US-Aktien-ETF (UCITS)",
-        "what": "iShares S&P 500 UCITS — die 500 größten US-Unternehmen, in einem Fonds, den EU-Anleger kaufen dürfen.",
+        "what": "iShares S&P 500 UCITS: die 500 größten US-Unternehmen, in einem Fonds, den EU-Anleger kaufen dürfen.",
         "why": "Dieselbe Abdeckung wie die bekannten US-Indexfonds, nur in einer für dich zulässigen Hülle. EU-Regeln verwehren Privatanlegern US-domizilierte ETFs.",
         "risk": "Ein Land und eine Währung, in der du nicht verdienst: ein fallender Dollar frisst Rendite, auch wenn der Index steigt."
       },
       "EUNL_DE": {
         "type": "Welt-Aktien-ETF (UCITS)",
-        "what": "iShares Core MSCI World — rund 1.500 große Unternehmen aus 23 Industrieländern in einem Fonds.",
+        "what": "iShares Core MSCI World: rund 1.500 große Unternehmen aus 23 Industrieländern in einem Fonds.",
         "why": "Der einfachste Weg, nicht mehr raten zu müssen, welches Land gewinnt. Wer einen einzigen Aktienfonds hält, hält meist diesen.",
         "risk": "\"Welt\" führt in die Irre: rund 70 % USA, und Schwellenländer sind gar nicht enthalten."
       },
       "4GLD_DE": {
         "type": "Gold (Xetra-Gold)",
-        "what": "Xetra-Gold — ein Wertpapier, das mit physischem Gold in einem Frankfurter Tresor hinterlegt ist und dessen Lieferung du grundsätzlich verlangen kannst.",
+        "what": "Xetra-Gold: ein Wertpapier, das mit physischem Gold in einem Frankfurter Tresor hinterlegt ist und dessen Lieferung du grundsätzlich verlangen kannst.",
         "why": "Wenn Aktien fallen, tut Gold es oft nicht. Es ist der Ballast, nicht der Motor.",
         "risk": "Es zahlt weder Zinsen noch Dividende. Über lange Strecken kann es einfach stillstehen, während sich alles andere bewegt."
       },
       "IQQP_DE": {
         "type": "Europäischer Immobilien-ETF (UCITS)",
-        "what": "iShares European Property Yield — börsennotierte Immobilienunternehmen in ganz Europa, die ihre Mieteinnahmen ausschütten.",
-        "why": "Immobilien in Euro — ohne Kredit, ohne Notar und ohne rund 10 % Kaufnebenkosten (Steuer, Notar, Makler), bevor dir überhaupt etwas gehört.",
+        "what": "iShares European Property Yield: börsennotierte Immobilienunternehmen in ganz Europa, die ihre Mieteinnahmen ausschütten.",
+        "why": "Immobilien in Euro, ohne Kredit, ohne Notar und ohne rund 10 % Kaufnebenkosten (Steuer, Notar, Makler), bevor dir überhaupt etwas gehört.",
         "risk": "Börsennotierte Immobilien fallen im Crash mit dem Aktienmarkt, genau dann, wenn du es nicht wolltest. Zinsanstiege treffen sie doppelt."
       },
       "XEON_DE": {
         "type": "Euro-Geldmarkt-ETF",
-        "what": "Xtrackers Overnight Rate Swap — bildet den Euro-Tagesgeldsatz ab. So nah an \"Bargeld, das etwas abwirft\", wie ein Fonds kommt.",
+        "what": "Xtrackers Overnight Rate Swap: bildet den Euro-Tagesgeldsatz ab. So nah an \"Bargeld, das etwas abwirft\", wie ein Fonds kommt.",
         "why": "Hier wartet der ruhige Teil des Portfolios. Binnen eines Tages verfügbar und dem Aktienmarkt überhaupt nicht ausgesetzt.",
         "risk": "Er folgt dem Leitzins. Liegt der unter der Inflation, verlierst du still an Kaufkraft."
       },
       "EXHA_DE": {
         "type": "Bundesanleihen-ETF (UCITS)",
-        "what": "iShares eb.rexx Government Germany — Kredite an den deutschen Staat, alle Laufzeiten, gebündelt in einem Fonds. In Euro, ohne zusätzliche Währungsebene.",
-        "why": "Das klassische Gegengewicht zu Aktien: Fallen die Kurse in einer Panik, kaufen die Leute stattdessen Staatsanleihen — und Deutschland gilt als verlässlichster Schuldner des Euroraums.",
-        "risk": "2022 zeigte, dass dieses Gegengewicht versagen kann — bei schnell steigenden Zinsen fielen Aktien und Anleihen gemeinsam. Lang laufende Anleihen am stärksten."
+        "what": "iShares eb.rexx Government Germany: Kredite an den deutschen Staat, alle Laufzeiten, gebündelt in einem Fonds. In Euro, ohne zusätzliche Währungsebene.",
+        "why": "Das klassische Gegengewicht zu Aktien: Fallen die Kurse in einer Panik, kaufen die Leute stattdessen Staatsanleihen, und Deutschland gilt als verlässlichster Schuldner des Euroraums.",
+        "risk": "2022 zeigte, dass dieses Gegengewicht versagen kann: bei schnell steigenden Zinsen fielen Aktien und Anleihen gemeinsam. Lang laufende Anleihen am stärksten."
       }
     },
     "byCategory": {
       "stocks": {
         "type": "Aktie / Aktien-ETF",
         "what": "Ein Eigentumsanteil an einem Unternehmen oder an einem Korb von Unternehmen. Wächst das Geschäft, wächst dein Anteil.",
-        "why": "Die Anlageklasse mit der höchsten Langfristrendite — Wachstumspotenzial deutlich über der Inflation.",
+        "why": "Die Anlageklasse mit der höchsten Langfristrendite, mit Wachstumspotenzial deutlich über der Inflation.",
         "risk": "Kurzfristig kommt es zu scharfen Rückgängen. Die Erholung kam historisch meistens, kann aber Jahre dauern."
       },
       "gold": {
@@ -704,51 +704,51 @@
       "fund": {
         "type": "Investmentfonds",
         "what": "Eine gebündelte Anlage, die Profis für dich verwalten; gekauft und verkauft über Fondsplattformen.",
-        "why": "Du musst keine Einzelaktien auswählen — Fachleute stellen die Mischung für dich zusammen.",
+        "why": "Du musst keine Einzelaktien auswählen; Fachleute stellen die Mischung für dich zusammen.",
         "risk": "Verwaltungsgebühren werden abgezogen, und die Wertentwicklung hängt von den Entscheidungen des Managements ab."
       },
       "reit": {
         "type": "Immobilienfonds (REIT)",
-        "what": "Ein Korb ertragbringender Immobilien — Büros, Lager, Wohnungen — von dem du an der Börse einen Anteil kaufen kannst.",
+        "what": "Ein Korb ertragbringender Immobilien (Büros, Lager, Wohnungen), von dem du an der Börse einen Anteil kaufen kannst.",
         "why": "Immobilien im Depot, ohne den Preis einer Wohnung aufbringen oder einen Grundbucheintrag verwalten zu müssen. Die Miete kommt als Dividende.",
         "risk": "Steigende Zinsen drücken auf die Immobilienwerte. Und er ist nicht \"anfassbar\" wie eine eigene Wohnung."
       },
       "cash": {
         "type": "Bargeld / Geldmarkt",
         "what": "Geld, das in sehr kurzfristigen, sehr sicheren Instrumenten liegt. Der Teil des Portfolios, der sich nicht bewegt.",
-        "why": "Der Teil, der dich ruhig schlafen lässt — und den du im Notfall ausgibst, statt im schlechtesten Moment Aktien zu verkaufen.",
+        "why": "Der Teil, der dich ruhig schlafen lässt und den du im Notfall ausgibst, statt im schlechtesten Moment Aktien zu verkaufen.",
         "risk": "Nominal das Sicherste, real ein langsamer Verlust: mit der Inflation hält er selten Schritt."
       },
       "bond": {
         "type": "Anleihefonds",
         "what": "Ein Korb aus Krediten an Staaten und große Unternehmen. Sie zahlen dir Zinsen und am Ende das Kapital zurück.",
-        "why": "Er schwankt meist weniger als Aktien und oft in die andere Richtung — das dämpft die Ausschläge des ganzen Portfolios.",
-        "risk": "Steigen die Zinsen, fallen die Kurse bestehender Anleihen. Langfristig weniger Rendite als Aktien — das ist so gewollt."
+        "why": "Er schwankt meist weniger als Aktien und oft in die andere Richtung; das dämpft die Ausschläge des ganzen Portfolios.",
+        "risk": "Steigen die Zinsen, fallen die Kurse bestehender Anleihen. Langfristig weniger Rendite als Aktien, und das ist so gewollt."
       }
     },
     "fxExposure": {
       "label": "Währungseffekt",
-      "text": "Diese Position notiert in {{assetCurrency}}, du lebst aber in {{marketCurrency}}. Beide bewegen sich nicht gemeinsam: steigt {{assetCurrency}}, steigt dein Wert in {{marketCurrency}} mit, fällt er, sinkt dein Wert auch dann, wenn die Anlage selbst sich nicht bewegt hat. Das kann ein Schutz sein oder ein zweites Risiko — was davon, entscheidet das Geld, das du ausgibst."
+      "text": "Diese Position notiert in {{assetCurrency}}, du lebst aber in {{marketCurrency}}. Beide bewegen sich nicht gemeinsam: steigt {{assetCurrency}}, steigt dein Wert in {{marketCurrency}} mit, fällt er, sinkt dein Wert auch dann, wenn die Anlage selbst sich nicht bewegt hat. Das kann ein Schutz sein oder ein zweites Risiko; was davon, entscheidet das Geld, das du ausgibst."
     }
   },
   "timeMachine": {
     "title": "Zeitmaschine",
-    "subtitle": "Was wäre, wenn du dieses Portfolio in der Vergangenheit aufgebaut hättest? Wir zeigen nicht nur den Gewinn, sondern auch den schlimmsten Moment — <0>den Tiefpunkt zu sehen</0> ist die eigentliche Mutprobe.",
-    "error": "Die Simulation ließ sich gerade nicht ausführen — versuch es gleich noch einmal.",
+    "subtitle": "Was wäre, wenn du dieses Portfolio in der Vergangenheit aufgebaut hättest? Neben dem Gewinn zeigen wir auch den stärksten Rückgang. <0>Den Tiefpunkt zu sehen</0> ist die eigentliche Probe.",
+    "error": "Die Simulation ließ sich gerade nicht ausführen. Versuch es gleich noch einmal.",
     "years": "{{n}} J.",
     "wouldBe": "Aus {{amount}} wären geworden…",
     "afterInflation": "Nach Inflation (<0>real</0>)",
     "worstMoment": "Im schlimmsten Moment",
-    "roughRide": "Zwischenzeitlich hätten {{lost}} deines Geldes „weg\" ausgesehen. Hättest du an dem Tag nicht verkauft, wärst du heute {{outcome}} — bist du dafür bereit?",
+    "roughRide": "Zwischenzeitlich hätten {{lost}} deines Geldes „weg\" ausgesehen. Hättest du an dem Tag nicht verkauft, wärst du heute {{outcome}}. Bist du dafür bereit?",
     "inProfit": "im Plus",
     "recovering": "auf dem Weg der Erholung",
-    "calmRide": "Dieses Portfolio hatte in der Vergangenheit eine vergleichsweise ruhige Fahrt — die Vergangenheit garantiert für die Zukunft aber nichts."
+    "calmRide": "Dieses Portfolio verlief in der Vergangenheit vergleichsweise ruhig. Eine Garantie für die Zukunft ist das aber nicht."
   },
   "scenarios": {
     "title": "Zukunftsszenarien",
-    "subtitle": "„Was passiert mit meinem Geld in {{years}} Jahren?\" — <0>keine Prognose</0>: die Spanne aller {{years}}-Jahres-Fenster aus der eigenen Geschichte der Anlage.",
+    "subtitle": "„Was passiert mit meinem Geld in {{years}} Jahren?\" Das ist <0>keine Prognose</0>: es zeigt die Spanne aller {{years}}-Jahres-Fenster aus der eigenen Geschichte der Anlage.",
     "error": "Die Szenarien ließen sich gerade nicht berechnen",
-    "wholePortfolio": "🧺 Gesamtes Portfolio",
+    "wholePortfolio": "Gesamtes Portfolio",
     "inWholePortfolio": "in deinem gesamten Portfolio",
     "show": "Anzeigen",
     "resultIntro": "Wären <0>{{amount}}</0> {{years}} Jahre lang {{target}} geblieben (auf Basis von {{windows}} Fenstern aus {{history}} Jahren Historie):",
@@ -762,7 +762,7 @@
   },
   "whatIf": {
     "title": "Was würde passieren?",
-    "subtitle": "Stell „Was wäre wenn\"-Fragen zu deinem Portfolio — die Antwort kommt aus einer echten Rechnung, nicht aus einer Vermutung.",
+    "subtitle": "Stell „Was wäre wenn\"-Fragen zu deinem Portfolio. Jede Antwort basiert auf einer echten Berechnung.",
     "placeholder": "z. B. was wäre, wenn ich 20.000 {{unit}} mehr einzahle?",
     "questionLabel": "Deine Frage",
     "risk": "Risiko",
@@ -771,17 +771,17 @@
     "sug1": "Was ändert sich, wenn ich 10.000 {{unit}} mehr einzahle?",
     "sug2": "Wie sähe mein Portfolio aus, wenn ich vorsichtiger wäre?",
     "sug3": "Was wäre, wenn ich offensiver vorgehe?",
-    "notUnderstood": "Ich konnte darin keine Budget- oder Risikoänderung erkennen — versuch es etwa mit „was wäre, wenn ich X {{unit}} einzahle\" oder „was wäre, wenn ich offensiver/vorsichtiger wäre\"."
+    "notUnderstood": "Ich konnte darin keine Budget- oder Risikoänderung erkennen. Versuch es etwa mit „was wäre, wenn ich X {{unit}} einzahle\" oder „was wäre, wenn ich offensiver/vorsichtiger wäre\"."
   },
   "practice": {
     "title": "Probier es erst mit Spielgeld",
-    "subtitle": "Bau dieses Portfolio mit virtuellen {{amount}} auf, bevor du echtes Geld riskierst — zu echten Marktpreisen.",
+    "subtitle": "Bau dieses Portfolio mit virtuellen {{amount}} zu echten Marktpreisen auf, bevor du echtes Geld riskierst.",
     "start": "Virtuelles Portfolio einrichten",
     "error": "Das virtuelle Portfolio ließ sich gerade nicht starten",
     "virtualNow": "Virtuelle {{amount}} sind jetzt",
     "thisWeek": "Diese Woche",
-    "mover": "Am stärksten bewegt hat sich diese Woche <0>{{ticker}}</0> ({{pct}}). Hast du diesen Ausschlag gespürt? Mit echtem Geld fühlt es sich genauso an — nur verlierst du gerade nichts.",
-    "honesty": "Diese Zahl ist eine Woche echter Marktbewegung — kein Renditeversprechen. Manche Wochen schließen im Minus; die Kunst ist, dann nicht zu verkaufen."
+    "mover": "Am stärksten bewegt hat sich diese Woche <0>{{ticker}}</0> ({{pct}}). Hast du diesen Ausschlag gespürt? Mit echtem Geld fühlt es sich genauso an; nur verlierst du gerade nichts.",
+    "honesty": "Diese Zahl ist eine Woche echter Marktbewegung, kein Renditeversprechen. Manche Wochen schließen im Minus; die Kunst ist, dann nicht zu verkaufen."
   },
   "guide": {
     "title": "Leitfaden zur ersten Anlage",
@@ -791,11 +791,11 @@
     "steps": {
       "1": {
         "title": "Was ist ein Broker?",
-        "body": "Um Aktien und Fonds zu kaufen und zu verkaufen, brauchst du ein Depot. Das ist wie ein Bankkonto, nur fürs Anlegen. Wer in {{market}} legal eines anbietet, ist von {{regulator}} zugelassen — prüfe das, bevor du auch nur eine Einheit überweist, und zwar auf der Seite der Aufsicht, nicht auf der des Brokers."
+        "body": "Um Aktien und Fonds zu kaufen und zu verkaufen, brauchst du ein Depot. Das ist wie ein Bankkonto, nur fürs Anlegen. Wer in {{market}} legal eines anbietet, ist von {{regulator}} zugelassen. Prüfe das, bevor du auch nur eine Einheit überweist, und zwar auf der Seite der Aufsicht, nicht auf der des Brokers."
       },
       "2": {
         "title": "Wie eröffne ich ein Depot?",
-        "body": "1. Geh auf die Seite deines Brokers.\n2. Starte die Eröffnung.\n3. Gib deine Identitätsdaten an — {{market}} hat eigene Anforderungen, meist eine Ausweis- oder Steuernummer.\n4. Weise nach, wer du bist: per Video, per Post oder in einer Filiale.\n5. Meist ist es nach wenigen Werktagen aktiv."
+        "body": "1. Geh auf die Seite deines Brokers.\n2. Starte die Eröffnung.\n3. Gib deine Identitätsdaten an ({{market}} hat eigene Anforderungen, meist eine Ausweis- oder Steuernummer).\n4. Weise nach, wer du bist: per Video, per Post oder in einer Filiale.\n5. Meist ist es nach wenigen Werktagen aktiv."
       },
       "3": {
         "title": "Wie zahle ich Geld ein?",
@@ -803,11 +803,11 @@
       },
       "4": {
         "title": "Wie gebe ich die erste Order auf?",
-        "body": "1. Suche \"Kaufen\" oder \"Order aufgeben\".\n2. Such den Wert.\n3. Gib den Betrag ein.\n4. Wähle eine Market-Order — sie wird zum aktuellen Kurs ausgeführt.\n5. Bestätigen.\n\nDie erste fühlt sich größer an, als sie ist. Halte sie klein genug, dass sie es nicht tut."
+        "body": "1. Suche \"Kaufen\" oder \"Order aufgeben\".\n2. Such den Wert.\n3. Gib den Betrag ein.\n4. Wähle eine Market-Order (sie wird zum aktuellen Kurs ausgeführt).\n5. Bestätigen.\n\nDie erste fühlt sich größer an, als sie ist. Halte sie klein genug, dass sie es nicht tut."
       },
       "5": {
         "title": "Verfolgen und Geduld",
-        "body": "Gewöhn dir nach dem Kauf kein tägliches Nachsehen an — das nährt die Unruhe und ändert nichts. Einmal die Woche reicht völlig. Über die Bewegungen, auf die es ankommt, sagt Lumos dir Bescheid."
+        "body": "Gewöhn dir nach dem Kauf kein tägliches Nachsehen an; das nährt die Unruhe und ändert nichts. Einmal die Woche reicht völlig. Über die Bewegungen, auf die es ankommt, sagt Lumos dir Bescheid."
       }
     },
     "yourRegulator": "der Aufsicht deines Marktes"
@@ -837,7 +837,7 @@
     "error": "Der Wertverlauf ließ sich gerade nicht laden.",
     "liveNote": "{{count}} Anlagen folgen echten Börsenschlusskursen",
     "flatNote": "{{count}} Anlagen (Bargeld/manuell) werden zum zuletzt bekannten Wert konstant gehalten",
-    "dipNote": "Verlusttage sind normal — es geht darum, an ihnen nicht zu verkaufen.",
+    "dipNote": "Verlusttage sind normal. Entscheidend ist, an ihnen nicht zu verkaufen.",
     "pending": "Sobald deine Anlagen einige Tage an Daten gesammelt haben, erscheint hier der Chart."
   },
   "dailyTip": {
@@ -847,7 +847,7 @@
     "tips": {
       "etf": {
         "title": "Ein ETF ist eigentlich ein Korb",
-        "body": "Ein einziger Kauf macht dich zum Miteigentümer Dutzender Aktien. Kein Einzelnes-Aussuchen — Anlegen, fertig verpackt."
+        "body": "Ein einziger Kauf macht dich zum Miteigentümer Dutzender Aktien. Anlegen, fertig verpackt, ohne einzeln auswählen zu müssen."
       },
       "diversification": {
         "title": "Nicht alle Eier in einen Korb",
@@ -859,7 +859,7 @@
       },
       "dividend": {
         "title": "Eine Dividende ist wie Miete",
-        "body": "Dein Anteil am Gewinn des Unternehmens. Solange du die Aktie hältst, zahlt sie dir regelmäßig — wie eine vermietete Wohnung."
+        "body": "Dein Anteil am Gewinn des Unternehmens. Solange du die Aktie hältst, zahlt sie dir regelmäßig, wie eine vermietete Wohnung."
       },
       "reel-return": {
         "title": "Die reale Rendite ist der echte Gewinn",
@@ -867,7 +867,7 @@
       },
       "liquidity": {
         "title": "Liquidität rettet dich",
-        "body": "Aktien werden in Minuten zu Bargeld, ein Grundstück kann Monate brauchen. Du könntest dringend Geld benötigen — vergiss das nicht."
+        "body": "Aktien werden in Minuten zu Bargeld, ein Grundstück kann Monate brauchen. Vergiss nicht, dass du dringend Geld benötigen könntest."
       },
       "drawdown": {
         "title": "Rückgänge sind normal",
@@ -879,7 +879,7 @@
       },
       "patience": {
         "title": "Geduld ist die beste Strategie",
-        "body": "Die große Mehrheit der 10-Jahres-Fenster in der Geschichte des S&P 500 war positiv — Phasen wie 2000–2009 verloren allerdings Geld. Zeit ist dein stärkstes Werkzeug, keine Garantie."
+        "body": "Die große Mehrheit der 10-Jahres-Fenster in der Geschichte des S&P 500 war positiv, auch wenn Phasen wie 2000–2009 Geld verloren. Zeit ist dein stärkstes Werkzeug, keine Garantie."
       },
       "reit": {
         "title": "Vermieter sein, ohne ein Haus zu kaufen",
@@ -895,19 +895,19 @@
       },
       "counterparty": {
         "title": "Die Anlage und die Verwahrstelle sind zweierlei",
-        "body": "Die Aktien in einem Fonds können völlig liquide sein, dein Geld bekommst du aber vom Fonds, nicht von ihnen. Friert die Hülle ein — Handel ausgesetzt, Gesellschaft in Abwicklung — kann die Anlage intakt sein und dein Geld trotzdem unerreichbar. Nicht auf ein Institut zu konzentrieren zählt so viel wie nicht auf eine Anlage."
+        "body": "Die Aktien in einem Fonds können völlig liquide sein, dein Geld bekommst du aber vom Fonds, nicht von ihnen. Friert die Hülle ein (Handel ausgesetzt, Gesellschaft in Abwicklung), kann die Anlage intakt sein und dein Geld trotzdem unerreichbar. Nicht auf ein Institut zu konzentrieren zählt so viel wie nicht auf eine Anlage."
       }
     }
   },
   "meta": {
-    "title": "Lumos — Intelligenter Anlage-Assistent",
+    "title": "Lumos · Intelligenter Anlage-Assistent",
     "description": "Angstfrei investieren und dabei lernen: KI-gestütztes Risikoprofil, transparenter Portfoliovorschlag, Immobilien und Börse unter einem Dach. Nur zu Bildungszwecken."
   },
   "admin": {
     "title": "Verwaltung",
     "subtitle": "Was Nutzerinnen und Nutzer gemeldet haben, dazu die wichtigsten Nutzungszahlen.",
     "forbidden": "Diese Seite ist nur für Administratoren.",
-    "loadError": "Die Daten konnten nicht geladen werden — versuch es gleich noch einmal.",
+    "loadError": "Die Daten konnten nicht geladen werden. Versuch es gleich noch einmal.",
     "backToDashboard": "Zurück zur Übersicht",
     "totalUsers": "Nutzer insgesamt",
     "profiledUsers": "Profil abgeschlossen",
@@ -958,39 +958,39 @@
         },
         {
           "h": "Was Lumos über dich speichert",
-          "p": "Deine Anmeldeidentität — E-Mail-Adresse und Name — liegt bei Clerk, unserem Authentifizierungsdienst; deine E-Mail-Adresse wird zusätzlich in unsere Datenbank kopiert, damit die App Konten unterscheiden kann.\n\nDein Risikoprofil: die Antworten aus dem Einstieg — Alter, monatliches Einkommen, Sparquote, Anlagehorizont, Verlusttoleranz, Erfahrung, Ziel, Einkommensstabilität und angegebene hochverzinste Schulden — sowie der daraus berechnete Risikowert.\n\nDeine Positionen: je Position Art, Name, Kürzel, Kaufdatum und -betrag, Währung, Stückzahl, ein selbst eingetragener aktueller Wert, deine Notiz und das optionale Gefühls-Label.\n\nDeine Einstellungen: gewählter Markt, gewählte Sprache, Anlageweg und die beim Check-in gewählte Sorge.\n\nAlles, was du ins Feedback-Feld schreibst, zusammen mit der Seite, auf der du warst."
+          "p": "Deine Anmeldeidentität (E-Mail-Adresse und Name) liegt bei Clerk, unserem Authentifizierungsdienst; deine E-Mail-Adresse wird zusätzlich in unsere Datenbank kopiert, damit die App Konten unterscheiden kann.\n\nDein Risikoprofil: die Antworten aus dem Einstieg (Alter, monatliches Einkommen, Sparquote, Anlagehorizont, Verlusttoleranz, Erfahrung, Ziel, Einkommensstabilität und angegebene hochverzinste Schulden) sowie der daraus berechnete Risikowert.\n\nDeine Positionen: je Position Art, Name, Kürzel, Kaufdatum und -betrag, Währung, Stückzahl, ein selbst eingetragener aktueller Wert, deine Notiz und das optionale Gefühls-Label.\n\nDeine Einstellungen: gewählter Markt, gewählte Sprache, Anlageweg und die beim Check-in gewählte Sorge.\n\nAlles, was du ins Feedback-Feld schreibst, zusammen mit der Seite, auf der du warst."
         },
         {
           "h": "Was gespeichert wird, wenn du Benachrichtigungen erlaubst",
-          "p": "Wenn du Benachrichtigungen aktivierst, erzeugt dein Browser eine Abonnementadresse (einen Endpoint); wir speichern diese, die zwei gerätespezifischen Verschlüsselungsschlüssel und die von dir gewählte Sprache. Sie existieren nur, damit eine Benachrichtigung dich erreichen kann: die Adresse identifiziert einen Browser, nicht dich — sie trägt keine Identität, keinen Standort und nichts über dein Verhalten anderswo, sie ist keine Werbekennung und wird an niemanden weitergegeben. Schaltest du Benachrichtigungen ab, wird der Eintrag gelöscht, nicht markiert. Die einzige Benachrichtigung, die wir senden, ist die beruhigende Nachricht nach einer deutlichen Bewegung in deinem eigenen Portfolio; Marketing senden wir nicht."
+          "p": "Wenn du Benachrichtigungen aktivierst, erzeugt dein Browser eine Abonnementadresse (einen Endpoint); wir speichern diese, die zwei gerätespezifischen Verschlüsselungsschlüssel und die von dir gewählte Sprache. Sie existieren nur, damit eine Benachrichtigung dich erreichen kann: die Adresse identifiziert einen Browser, nicht dich. Sie trägt keine Identität, keinen Standort und nichts über dein Verhalten anderswo, sie ist keine Werbekennung und wird an niemanden weitergegeben. Schaltest du Benachrichtigungen ab, wird der Eintrag gelöscht, nicht markiert. Die einzige Benachrichtigung, die wir senden, ist die beruhigende Nachricht nach einer deutlichen Bewegung in deinem eigenen Portfolio; Marketing senden wir nicht."
         },
         {
           "h": "Wenn du einen Plan kaufst",
-          "p": "Zahlungen wickelt vollständig der Verkäufer ab — im Web Lemon Squeezy, in der iOS-App Apple (RevenueCat erfasst das App-Store-Abo für uns). Lumos sieht nie deine Karten- oder Bankdaten. Wir erhalten und speichern nur, welchen Plan du hast, die Abo-ID des Anbieters, wann ein gekündigter Plan endet, und den Link, unter dem du ihn verwaltest — damit deinem Konto der richtige Plan zugeordnet wird."
+          "p": "Zahlungen wickelt vollständig der Verkäufer ab: im Web Lemon Squeezy, in der iOS-App Apple (RevenueCat erfasst das App-Store-Abo für uns). Lumos sieht nie deine Karten- oder Bankdaten. Wir erhalten und speichern nur, welchen Plan du hast, die Abo-ID des Anbieters, wann ein gekündigter Plan endet, und den Link, unter dem du ihn verwaltest, damit deinem Konto der richtige Plan zugeordnet wird."
         },
         {
           "h": "Was Lumos nie erhebt",
-          "p": "Keine Kartendaten, Bankzugänge, Ausweisnummern oder Broker-Logins — die App fragt nie danach, und du solltest sie nie eingeben. Keine Werbe-IDs, keine Tracking-Pixel Dritter, kein seitenübergreifendes Profiling. Lumos kann kein echtes Depot sehen oder anfassen; alles, was du einträgst, ist ein von dir getippter Eintrag, keine Verbindung zu deinem Geld."
+          "p": "Keine Kartendaten, Bankzugänge, Ausweisnummern oder Broker-Logins; die App fragt nie danach, und du solltest sie nie eingeben. Keine Werbe-IDs, keine Tracking-Pixel Dritter, kein seitenübergreifendes Profiling. Lumos kann kein echtes Depot sehen oder anfassen; alles, was du einträgst, ist ein von dir getippter Eintrag, keine Verbindung zu deinem Geld."
         },
         {
           "h": "Wo deine Daten physisch liegen",
-          "p": "Die Datenbank wird von Neon in Frankfurt am Main (eu-central-1) betrieben. Der Anwendungsserver läuft bei Render in Oregon, USA — deine Daten werden also in den USA verarbeitet und in der EU gespeichert. Die Weboberfläche liefert Vercel aus. Die Authentifizierung übernimmt Clerk."
+          "p": "Die Datenbank wird von Neon in Frankfurt am Main (eu-central-1) betrieben. Der Anwendungsserver läuft bei Render in Oregon, USA; deine Daten werden also in den USA verarbeitet und in der EU gespeichert. Die Weboberfläche liefert Vercel aus. Die Authentifizierung übernimmt Clerk."
         },
         {
           "h": "Was an die KI-Modelle geht",
-          "p": "Wenn du den Berater oder das Profilgespräch nutzt oder eine Erklärung zur Empfehlung, die Erklärung zum Immobilienfonds, eine Was-wäre-wenn-Antwort oder den täglichen Nachrichtenüberblick abrufst, geht der dafür nötige Text an einen KI-Anbieter — je nach Konfiguration und Verfügbarkeit Google Gemini, Groq, OpenRouter oder Anthropic. Das kann deinen Risikowert, dein Budget, deine Profilantworten und die Gewichte deines Portfolios umfassen; Name und E-Mail-Adresse sind nie dabei. Diese Anbieter verarbeiten die Anfrage nach ihren eigenen Bedingungen, und kostenlose Kontingente erlauben dem Anbieter häufig, eingereichte Inhalte zur Verbesserung seiner Dienste zu nutzen. Betrachte den Berater als öffentliches Gespräch: Gib nichts ein, was ein Dritter nicht haben soll."
+          "p": "Wenn du den Berater oder das Profilgespräch nutzt oder eine Erklärung zur Empfehlung, die Erklärung zum Immobilienfonds, eine Was-wäre-wenn-Antwort oder den täglichen Nachrichtenüberblick abrufst, geht der dafür nötige Text an einen KI-Anbieter (je nach Konfiguration und Verfügbarkeit Google Gemini, Groq, OpenRouter oder Anthropic). Das kann deinen Risikowert, dein Budget, deine Profilantworten und die Gewichte deines Portfolios umfassen; Name und E-Mail-Adresse sind nie dabei. Diese Anbieter verarbeiten die Anfrage nach ihren eigenen Bedingungen, und kostenlose Kontingente erlauben dem Anbieter häufig, eingereichte Inhalte zur Verbesserung seiner Dienste zu nutzen. Betrachte den Berater als öffentliches Gespräch: Gib nichts ein, was ein Dritter nicht haben soll."
         },
         {
           "h": "Fehlerüberwachung",
-          "p": "Ist die Fehlerüberwachung aktiv, erhält Sentry die technischen Details eines Absturzes — Fehler, Codepfad, Request-ID. Die Übermittlung personenbezogener Daten ist abgeschaltet; deine Profilantworten und Positionen hängen nicht an Fehlerberichten."
+          "p": "Ist die Fehlerüberwachung aktiv, erhält Sentry die technischen Details eines Absturzes (Fehler, Codepfad, Request-ID). Die Übermittlung personenbezogener Daten ist abgeschaltet; deine Profilantworten und Positionen hängen nicht an Fehlerberichten."
         },
         {
           "h": "Was im Browser bleibt",
-          "p": "Damit die App schnell so aufgeht, wie du sie verlassen hast, speichert Lumos in deinem Browser: Sprache und Markt, die Marktliste und — je Konto — eine Kopie deiner Positionen, deines empfohlenen Portfolios, deines Wertverlaufs, eines unfertigen Fragebogens (er kann Budget, Einkommen, Alter und Schulden enthalten) und nicht gesendeter Chat-Entwürfe. Diese Kopien werden beim Abmelden und beim Löschen des Kontos entfernt; melde dich auf einem geteilten Gerät ab, wenn du fertig bist. Clerk setzt die Cookies, die deine Anmeldung aufrechterhalten. Werbe- oder Analyse-Cookies gibt es nicht."
+          "p": "Damit die App schnell so aufgeht, wie du sie verlassen hast, speichert Lumos in deinem Browser: Sprache und Markt, die Marktliste und (je Konto) eine Kopie deiner Positionen, deines empfohlenen Portfolios, deines Wertverlaufs, eines unfertigen Fragebogens (er kann Budget, Einkommen, Alter und Schulden enthalten) und nicht gesendeter Chat-Entwürfe. Diese Kopien werden beim Abmelden und beim Löschen des Kontos entfernt; melde dich auf einem geteilten Gerät ab, wenn du fertig bist. Clerk setzt die Cookies, die deine Anmeldung aufrechterhalten. Werbe- oder Analyse-Cookies gibt es nicht."
         },
         {
           "h": "Wie lange gespeichert wird",
-          "p": "Deine Daten bleiben, solange dein Konto besteht. Marktdaten-Caches sind technisch und enthalten keine personenbezogenen Daten. Von der KI geschriebene Texte werden bis zu einem Tag unter der genauen Anfrage zwischengespeichert, die sie erzeugt hat, und diese kann Profilzahlen enthalten; nach einer Kontolöschung verfällt eine solche Kopie innerhalb eines Tages von selbst und wird nie mit dir verknüpft. Ansonsten entfernt die Kontolöschung deine Daten — es gibt keine Aufbewahrungsfrist und keine archivierte Kopie, die auf Wiederherstellung wartet."
+          "p": "Deine Daten bleiben, solange dein Konto besteht. Marktdaten-Caches sind technisch und enthalten keine personenbezogenen Daten. Von der KI geschriebene Texte werden bis zu einem Tag unter der genauen Anfrage zwischengespeichert, die sie erzeugt hat, und diese kann Profilzahlen enthalten; nach einer Kontolöschung verfällt eine solche Kopie innerhalb eines Tages von selbst und wird nie mit dir verknüpft. Ansonsten entfernt die Kontolöschung deine Daten; es gibt keine Aufbewahrungsfrist und keine archivierte Kopie, die auf Wiederherstellung wartet."
         },
         {
           "h": "Konto löschen",
@@ -998,7 +998,7 @@
         },
         {
           "h": "Deine Rechte",
-          "p": "Du siehst alles, was Lumos über dich hält, in der App — mehr ist es nicht, ein verstecktes Profil gibt es nicht. Du kannst es durch Bearbeiten berichtigen und mit der Löschung oben vollständig entfernen. In der EU und im Vereinigten Königreich gelten die DSGVO-Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch; du kannst dich bei deiner Aufsichtsbehörde beschweren. Für alles, was die App nicht selbst kann: dilaydikbiyik@gmail.com."
+          "p": "Du siehst alles, was Lumos über dich hält, in der App; mehr ist es nicht, ein verstecktes Profil gibt es nicht. Du kannst es durch Bearbeiten berichtigen und mit der Löschung oben vollständig entfernen. In der EU und im Vereinigten Königreich gelten die DSGVO-Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch; du kannst dich bei deiner Aufsichtsbehörde beschweren. Für alles, was die App nicht selbst kann: dilaydikbiyik@gmail.com."
         },
         {
           "h": "Kinder",
@@ -1015,7 +1015,7 @@
       "sections": [
         {
           "h": "Was Lumos ist",
-          "p": "Lumos ist ein Lernwerkzeug für Menschen, die mit dem Investieren beginnen. Es erklärt Begriffe, zeigt, was offizielle Daten sagen, und lässt dich Entscheidungen proben — auch mit Spielgeld — bevor echtes Geld im Spiel ist."
+          "p": "Lumos ist ein Lernwerkzeug für Menschen, die mit dem Investieren beginnen. Es erklärt Begriffe, zeigt, was offizielle Daten sagen, und lässt dich Entscheidungen proben (auch mit Spielgeld), bevor echtes Geld im Spiel ist."
         },
         {
           "h": "Was Lumos nicht ist",
@@ -1023,7 +1023,7 @@
         },
         {
           "h": "Zu den Zahlen",
-          "p": "Die Zahlen stammen aus offiziellen Quellen — der türkischen Zentralbank, dem US Bureau of Labor Statistics, der St. Louis Fed, Eurostat und der Deutschen Bundesbank — sowie von Marktdatenanbietern. Sie können verzögert, revidiert oder schlicht nicht verfügbar sein; die App sagt es, wenn sie dir etwas Altes zeigt.\n\nProjektionen sind keine Prognosen. Sie sind Arithmetik auf ausgewiesenen Annahmen, und die Annahmen stehen unter jedem Ergebnis, gerade damit du ihnen widersprechen kannst. Grunderwerbsteuer, Maklerprovision, Umsatzsteuer und Instandhaltungssätze sind durch Regulierung und Gepflogenheit gesetzt und ändern sich; prüfe sie gegen die aktuellen Regeln, bevor du ein Ergebnis als Entscheidung behandelst."
+          "p": "Die Zahlen stammen aus offiziellen Quellen (der türkischen Zentralbank, dem US Bureau of Labor Statistics, der St. Louis Fed, Eurostat und der Deutschen Bundesbank) sowie von Marktdatenanbietern. Sie können verzögert, revidiert oder schlicht nicht verfügbar sein; die App sagt es, wenn sie dir etwas Altes zeigt.\n\nProjektionen sind keine Prognosen. Sie sind Arithmetik auf ausgewiesenen Annahmen, und die Annahmen stehen unter jedem Ergebnis, gerade damit du ihnen widersprechen kannst. Grunderwerbsteuer, Maklerprovision, Umsatzsteuer und Instandhaltungssätze sind durch Regulierung und Gepflogenheit gesetzt und ändern sich; prüfe sie gegen die aktuellen Regeln, bevor du ein Ergebnis als Entscheidung behandelst."
         },
         {
           "h": "Vergangene Wertentwicklung",
@@ -1031,11 +1031,11 @@
         },
         {
           "h": "Deine Verantwortung",
-          "p": "Deine Entscheidungen sind deine. Wie brauchbar die Antwort ist, hängt davon ab, wie richtig deine Eingaben sind — Einkommen, Positionen, Schulden — und Lumos hat keine Möglichkeit, davon irgendetwas zu überprüfen."
+          "p": "Deine Entscheidungen sind deine. Wie brauchbar die Antwort ist, hängt davon ab, wie richtig deine Eingaben sind (Einkommen, Positionen, Schulden), und Lumos hat keine Möglichkeit, davon irgendetwas zu überprüfen."
         },
         {
           "h": "Bezahlte Pläne",
-          "p": "Lumos ist kostenlos nutzbar. Die optionalen bezahlten Pläne (Laterne, Morgenröte) erhöhen das tägliche Nachrichtenlimit des KI-Beraters und nutzen ein stärkeres Modell; sie ändern keine Empfehlung, Berechnung oder Zahl — diese sind für alle gleich.\n\nIm Web verkauft Lemon Squeezy die Pläne als Verkäufer und Steuerschuldner (Merchant of Record): Lemon Squeezy rechnet ab und führt Umsatzsteuer ab. In der iOS-App verkauft Apple sie per In-App-Kauf. Abos verlängern sich monatlich bis zur Kündigung. Du kannst jederzeit kündigen — im Web über den Link auf der Seite „Pläne“, unter iOS in Einstellungen → Abonnements — der Plan gilt bis zum Ende des bezahlten Zeitraums. Erstattungen richten sich nach den Regeln des Verkäufers: im Web nach denen von Lemon Squeezy, in der App nach denen von Apple."
+          "p": "Lumos ist kostenlos nutzbar. Die optionalen bezahlten Pläne (Laterne, Morgenröte) erhöhen das tägliche Nachrichtenlimit des KI-Beraters und nutzen ein stärkeres Modell; sie ändern keine Empfehlung, Berechnung oder Zahl, denn diese sind für alle gleich.\n\nIm Web verkauft Lemon Squeezy die Pläne als Verkäufer und Steuerschuldner (Merchant of Record): Lemon Squeezy rechnet ab und führt Umsatzsteuer ab. In der iOS-App verkauft Apple sie per In-App-Kauf. Abos verlängern sich monatlich bis zur Kündigung. Du kannst jederzeit kündigen (im Web über den Link auf der Seite „Pläne“, unter iOS in Einstellungen → Abonnements); der Plan gilt bis zum Ende des bezahlten Zeitraums. Erstattungen richten sich nach den Regeln des Verkäufers: im Web nach denen von Lemon Squeezy, in der App nach denen von Apple."
         },
         {
           "h": "Dein Konto",
@@ -1059,18 +1059,18 @@
   "account": {
     "deleteTitle": "Mein Konto löschen",
     "confirmWord": "LÖSCHEN",
-    "deleteBody": "Das entfernt dein Profil, jede Position und jedes gesendete Feedback und löscht anschließend deinen Login. Es wirkt sofort und ist nicht rückgängig zu machen — es gibt keine Sicherung zum Wiederherstellen.",
+    "deleteBody": "Das entfernt dein Profil, jede Position und jedes gesendete Feedback und löscht anschließend deinen Login. Es wirkt sofort und ist nicht rückgängig zu machen; es gibt keine Sicherung zum Wiederherstellen.",
     "confirmPrompt": "Tippe {{word}} zur Bestätigung",
     "deleteConfirm": "Endgültig löschen",
     "deleting": "Wird gelöscht…",
     "failed": "Das Konto konnte nicht gelöscht werden. Es wurde nichts geändert.",
     "partial": "Deine Daten wurden gelöscht, dein Login konnte jedoch nicht entfernt werden. Bitte wende dich an den Support.",
-    "deleteSubscriptions": "Falls du einen bezahlten Plan hast: Ein Web-Abo wird zusammen mit deinem Konto gekündigt. Ein App-Store-Abo rechnet Apple ab, deshalb kannst nur du es kündigen — in den iPhone-Einstellungen → Abonnements.",
+    "deleteSubscriptions": "Falls du einen bezahlten Plan hast: Ein Web-Abo wird zusammen mit deinem Konto gekündigt. Ein App-Store-Abo rechnet Apple ab, deshalb kannst nur du es kündigen (in den iPhone-Einstellungen → Abonnements).",
     "appStoreStillActive": "Dein Konto ist gelöscht, aber dein App-Store-Abo läuft bei Apple weiter. Kündige es in den iPhone-Einstellungen → Abonnements, damit dir nichts berechnet wird."
   },
   "glossaryPage": {
     "title": "Fachbegriffe, einfach gesagt",
-    "subtitle": "Jeder Begriff, den diese App verwendet — erklärt ohne weitere Fachbegriffe. Einen nicht zu kennen ist normal; genau dafür gibt es diese Seite.",
+    "subtitle": "Jeder Begriff, den diese App verwendet, erklärt ohne weitere Fachbegriffe. Einen nicht zu kennen ist normal; genau dafür gibt es diese Seite.",
     "search": "Begriff suchen…",
     "noMatch": "Nichts passt zu „{{query}}“. Frag den Berater, er erklärt es dir."
   },
@@ -1084,7 +1084,7 @@
     "notNow": "Jetzt nicht",
     "toRealEstate": {
       "title": "Es gibt hier auch eine ganze Immobilienseite",
-      "body": "Du hast am Anfang Aktien gewählt, also blieb sie dir aus dem Weg. Falls du dich je gefragt hast, ob mieten oder kaufen — oder was die Preise in deinem Viertel tatsächlich gemacht haben — das ist alles da.",
+      "body": "Du hast am Anfang Aktien gewählt, also blieb sie dir aus dem Weg. Falls du dich je gefragt hast, ob mieten oder kaufen, oder was die Preise in deinem Viertel tatsächlich gemacht haben: das ist alles da.",
       "cta": "Mal ansehen"
     },
     "toStocks": {
@@ -1105,7 +1105,7 @@
   },
   "realEstatePath": {
     "title": "Du hast den Immobilienweg gewählt",
-    "body": "Diese Seite baut ein Aktien- und Fondsportfolio — also nicht das, worum du gebeten hast, und sie wird nicht darauf bestehen. Alles, weswegen du hier bist, liegt auf der Entdecken-Seite: was die Preise in deiner Gegend tatsächlich gemacht haben, ob sich Mieten oder Kaufen bei deinen Zahlen lohnt und wie man ein Inserat liest.",
+    "body": "Diese Seite baut ein Aktien- und Fondsportfolio; das ist nicht das, worum du gebeten hast, und sie wird nicht darauf bestehen. Alles, weswegen du hier bist, liegt auf der Entdecken-Seite: was die Preise in deiner Gegend tatsächlich gemacht haben, ob sich Mieten oder Kaufen bei deinen Zahlen lohnt und wie man ein Inserat liest.",
     "toExplore": "Zu den Immobilien",
     "showAnyway": "Zeig mir das Portfolio trotzdem",
     "changePath": "Du kannst deinen Weg jederzeit im Profil ändern."
@@ -1129,13 +1129,13 @@
     },
     "vehicle": {
       "physical": "Genug, um in deinem Markt etwas zu kaufen.",
-      "reit": "Über Immobilienfonds — dein Budget reicht hier noch nicht für ein Objekt, für einen Fonds schon."
+      "reit": "Über Immobilienfonds: dein Budget reicht hier noch nicht für ein Objekt, für einen Fonds schon."
     },
     "outgoingsPlaceholder": "Deine Miete + notwendige Monatskosten"
   },
   "vsCompare": {
     "title": "Grundstück oder Portfolio?",
-    "subtitle": "Derselbe Betrag, dieselben Jahre, beide Welten — wie es tatsächlich lief, nicht wie jemand es vorhersagt.",
+    "subtitle": "Derselbe Betrag im selben Zeitraum im direkten Vergleich, auf Basis tatsächlicher historischer Daten.",
     "pickArea": "Gegend wählen…",
     "area": "Gegend",
     "amountPlaceholder": "Welchen Betrag vergleichst du?",
@@ -1144,7 +1144,7 @@
     "portfolio": "Dein Portfolio",
     "realReturn": "{{pct}} nach Inflation",
     "nominal": "{{value}} auf dem Papier",
-    "entryCosts": "Der Kauf kostete {{value}}, bevor dir überhaupt etwas gehörte — Übertragungssteuer und Provision.",
+    "entryCosts": "Der Kauf kostete {{value}}, bevor dir überhaupt etwas gehörte (Übertragungssteuer und Provision).",
     "upkeep": "Instandhaltung im Zeitraum: {{value}}.",
     "rent": "Erhaltene Miete im Zeitraum: {{value}}.",
     "inflation": "Beide Seiten um die in diesen {{years}} Jahren tatsächlich gemessene Inflation von {{pct}} % bereinigt.",
@@ -1175,15 +1175,15 @@
   },
   "purchaseChecks": {
     "title": "Vor dem Kauf: worauf du achten musst",
-    "subtitle": "{{count}} Prüfpunkte für deinen Markt — die, die einen schlechten Kauf verhindern, nicht einen langsamen."
+    "subtitle": "{{count}} Prüfpunkte für deinen Markt, die einen schlechten Kauf verhindern helfen."
   },
   "rvbEmotion": {
     "title": "Der Teil, der keine Zahl ist",
-    "body": "Alles oben ist Rechnen, und Rechnen ist nur die Hälfte dieser Entscheidung. Dort zu wohnen, wo es dir gehört, kauft etwas, das keine Tabelle bepreisen kann: nicht gebeten zu werden zu gehen, eine Wand streichen zu dürfen, zu wissen, was das Wohnen nächstes Jahr kostet. Wer schon einmal ausziehen musste, weil die Vermieterin verkaufen wollte, weiß genau, was das wert ist.\n\nEs gilt auch andersherum. Eine eigene Wohnung bindet dich an eine Stadt, und ein Job, den du anderswo annehmen würdest, wird zu einer viel größeren Entscheidung.\n\nLiegen die Zahlen nah beieinander, sollte dieser Teil entscheiden — und liegen sie weit auseinander, lohnt es sich zu wissen, wohin du neigst, bevor du nach Gründen suchst."
+    "body": "Alles oben ist Rechnen, und Rechnen ist nur die Hälfte dieser Entscheidung. Dort zu wohnen, wo es dir gehört, kauft etwas, das keine Tabelle bepreisen kann: nicht gebeten zu werden zu gehen, eine Wand streichen zu dürfen, zu wissen, was das Wohnen nächstes Jahr kostet. Wer schon einmal ausziehen musste, weil die Vermieterin verkaufen wollte, weiß genau, was das wert ist.\n\nEs gilt auch andersherum. Eine eigene Wohnung bindet dich an eine Stadt, und ein Job, den du anderswo annehmen würdest, wird zu einer viel größeren Entscheidung.\n\nLiegen die Zahlen nah beieinander, sollte dieser Teil entscheiden. Liegen sie weit auseinander, lohnt es sich trotzdem zu wissen, wohin du neigst, bevor du nach Gründen suchst."
   },
   "firstPurchase": {
     "title": "Dein erstes {{type}}",
-    "subtitle": "Jetzt, wo es echt ist, dreißig Sekunden wert — du siehst das nicht noch einmal."
+    "subtitle": "Jetzt, wo es echt ist, dreißig Sekunden wert. Du siehst das nicht noch einmal."
   },
   "listingEval": {
     "title": "Den Preis eines Inserats prüfen",
@@ -1195,7 +1195,7 @@
     "thisListing": "Dieses Inserat",
     "areaAverage": "Durchschnitt {{area}}",
     "askThese": "Frag das, bevor jemand unterschreibt",
-    "boughtIt": "Ich habe es gekauft — eintragen"
+    "boughtIt": "Ich habe es gekauft, eintragen"
   },
   "mirror": {
     "title": "Dein eigenes Muster",
@@ -1211,20 +1211,20 @@
     "prices": "Wo die Preise stehen",
     "pricesSub": "Quadratmeterpreis je Gegend und was er nach Inflation wirklich wert ist.",
     "decide": "Soll ich kaufen?",
-    "decideSub": "Dasselbe Geld, zwei Wege — keine Prognose, sondern was tatsächlich geschah.",
+    "decideSub": "Dasselbe Geld, zwei Wege: gemessen an dem, was tatsächlich geschah.",
     "listing": "Ein konkretes Inserat",
     "listingSub": "Wenn du ein Inserat hast: ist der Preis plausibel, was vor der Unterschrift prüfen.",
     "context": "Hintergrund",
-    "contextSub": "Neben einem Preis zu lesen, nicht an seiner Stelle.",
+    "contextSub": "Hilfreicher Kontext neben dem Preis.",
     "showMore": "Alle anzeigen ({{count}})",
     "showLess": "Weniger anzeigen",
     "yourAssets": "Was du besitzt",
     "howItIsDoing": "Wie es läuft",
     "howItIsDoingSub": "Wert, Balance, Währung und was die Inflation nimmt.",
     "why": "Warum diese Aufteilung?",
-    "whySub": "Jeder Schritt der Formel — bei Bedarf aufklappen.",
+    "whySub": "Jeder Schritt der Formel ist hier; bei Bedarf aufklappen.",
     "whatYouHold": "Wisse, was du hältst",
-    "whatYouHoldSub": "Fonds, Gold, Krypto — was es wirklich ist und was es schützt",
+    "whatYouHoldSub": "Fonds, Gold, Krypto: was es wirklich ist und was es schützt",
     "whatsHappening": "Was gerade passiert",
     "whatsHappeningSub": "Die Schlagzeilen und wie du ihre Sprache liest",
     "yourNextMove": "Dein nächster Schritt",
@@ -1232,34 +1232,34 @@
   },
   "install": {
     "title": "Lumos auf dein Handy legen",
-    "why": "Nur so erreichen wir dich in dem Moment, in dem der Markt fällt. Eine Webseite, die nicht auf dem Startbildschirm liegt, kann keine Benachrichtigungen senden — und eine beruhigende Nachricht ist wertlos, wenn sie eine Stunde später gelesen wird.",
+    "why": "Nur so erreichen wir dich in dem Moment, in dem der Markt fällt. Eine Webseite, die nicht auf dem Startbildschirm liegt, kann keine Benachrichtigungen senden, und eine beruhigende Nachricht ist wertlos, wenn sie eine Stunde später gelesen wird.",
     "action": "Zum Startbildschirm hinzufügen",
     "iosShare": "Tippe unten auf die Teilen-Schaltfläche.",
     "iosAdd": "Scrolle die Liste und wähle „Zum Home-Bildschirm“.",
     "dismiss": "Schließen",
     "notifyTitle": "Benachrichtigungen einschalten",
-    "notifyWhy": "Wenn der Markt stark fällt, senden wir eine einzige Nachricht, geschrieben auf die Verlusttoleranz, die du uns genannt hast. Kein Marketing, keine Kursalarme — nur das, was in dem Moment zählt, in dem du am ehesten verkaufen würdest.",
+    "notifyWhy": "Wenn der Markt stark fällt, senden wir eine einzige Nachricht, geschrieben auf die Verlusttoleranz, die du uns genannt hast. Kein Marketing, keine Kursalarme; nur das, was in dem Moment zählt, in dem du am ehesten verkaufen würdest.",
     "notifyAction": "Benachrichtigungen erlauben"
   },
   "fundFacts": {
     "title": "Was besitzt du, wenn du einen Fonds besitzt?",
-    "subtitle": "Dein Geld ist vom Verwalter getrennt — aber was garantiert das, und was nicht?"
+    "subtitle": "Dein Geld ist vom Verwalter getrennt, aber was garantiert das, und was nicht?"
   },
   "goldFacts": {
     "title": "Was hältst du, wenn du Gold hältst?",
-    "subtitle": "Barren, Forderung an eine Bank, Fondsanteil — alles Gold, alles verschieden"
+    "subtitle": "Barren, Forderung an eine Bank, Fondsanteil: alles Gold, alles verschieden"
   },
   "cryptoFacts": {
     "title": "Krypto: warum wir es nicht empfehlen",
-    "subtitle": "Deine Schlüssel oder die eines Instituts — und was eine Zulassung schützt"
+    "subtitle": "Deine Schlüssel oder die eines Instituts, und was eine Zulassung schützt"
   },
   "homeRoutes": {
     "title": "Andere Wege ins Eigenheim",
-    "subtitle": "Was es neben Miete und Finanzierung gibt — und was jeweils geschützt ist."
+    "subtitle": "Was es neben Miete und Finanzierung gibt und was jeweils geschützt ist."
   },
   "stocks": {
     "title": "Den Markt entdecken",
-    "subtitle": "Die größten Unternehmen an der Börse — was sie sind und wie sie sich in den letzten fünf Jahren verhalten haben.",
+    "subtitle": "Die größten Unternehmen an der Börse: was sie sind und wie sie sich in den letzten fünf Jahren verhalten haben.",
     "notAdviceTitle": "Das ist keine Empfehlungsliste",
     "notAdvice": "Die Liste ist für alle gleich und nach Namen sortiert; sie wurde nicht für dich ausgewählt, und nichts darin bedeutet \"kaufen\". Neben jedem Unternehmen zeigen wir eine Sache: Wie stark fiel es in denselben fünf Jahren, und wie stark fiel der ganze Index?",
     "asOf": "Eine Auswahl großer Unternehmen, Stand {{date}}, keine offizielle Indexzugehörigkeit. Die Zahlen stammen aus den Kursen der letzten {{years}} Jahre.",
@@ -1276,7 +1276,7 @@
     "termSwing": "Kursschwankung",
     "termReal": "nach Inflation",
     "lessonHarder": "Im schlimmsten Moment fiel es um {{drop}}; im selben Zeitraum fiel der Index um {{index}}. Ein einzelnes Unternehmen schwankt stärker als der Korb, in dem es steckt.",
-    "lessonCalmer": "In diesem Zeitraum fiel es weniger als der Index ({{drop}}, Index {{index}}) — aber die Vergangenheit eines Unternehmens sagt nichts über seine Zukunft, und bei den meisten in dieser Liste war es umgekehrt.",
+    "lessonCalmer": "In diesem Zeitraum fiel es weniger als der Index ({{drop}}, Index {{index}}), aber die Vergangenheit eines Unternehmens sagt nichts über seine Zukunft, und bei den meisten in dieser Liste war es umgekehrt.",
     "swing": "Sein Kurs schwankt etwa {{times}}-mal so stark wie der Index.",
     "realReturn": "Fünfjahresrendite nach Inflation {{real}} (nominal {{nominal}}).",
     "nominalOnly": "Nominale Fünfjahresrendite {{change}}; Inflationsdaten für den Zeitraum ließen sich nicht lesen, daher keine reale Rendite.",
@@ -1303,31 +1303,31 @@
     "tabClasses": "Anlagearten",
     "tabStocks": "Unternehmen",
     "title": "Anlagearten vergleichen",
-    "subtitle": "Von Bargeld bis Bitcoin, alles, was man anlegen kann — über dieselben fünf Jahre, gleich gemessen.",
+    "subtitle": "Von Bargeld bis Bitcoin, alles, was man anlegen kann, über dieselben fünf Jahre und gleich gemessen.",
     "basis": "Alle Zahlen in {{currency}} und inflationsbereinigt. Anlagen in anderer Währung wurden zum Tageskurs umgerechnet; Zinsen und Dividenden inklusive. Das ist keine Empfehlung: es ist jede Art nebeneinander, mit einem Maß.",
-    "headlineCash": "In denselben fünf Jahren hat Nichtstun — Bargeld halten — real {{cash}} gekostet.",
+    "headlineCash": "In denselben fünf Jahren hat Nichtstun (Bargeld halten) real {{cash}} gekostet.",
     "headlineDrop": "Der stärkste Rückgang: {{name}}, {{drop}}.",
     "real": "Real 5 Jahre",
     "worst": "Stärkster Rückgang",
     "vol": "Volatilität",
     "liveYield": "Heutiger Jahreszins: {{y}} ({{currency}}).",
-    "noDividends": "In dieser Zeile ohne Dividenden — die Datenquelle hat keine Version mit Dividenden.",
+    "noDividends": "In dieser Zeile ohne Dividenden (die Datenquelle hat keine Version mit Dividenden).",
     "unavailable": "Marktdaten für diesen Markt ließen sich gerade nicht lesen.",
     "k": {
       "cash": {
         "name": "Bargeld (ohne Zinsen)",
         "what": "Geld im Tresor, in der Geldbörse oder auf einem Konto ohne Zinsen.",
-        "lesson": "Sein Preis fällt nie — aber die Inflation frisst es jeden Monat. Die reale Zahl ist der Preis des Nichtstuns."
+        "lesson": "Sein Preis fällt nie, aber die Inflation frisst es jeden Monat. Die reale Zahl ist der Preis des Nichtstuns."
       },
       "money_market": {
         "name": "Geldmarktfonds",
-        "what": "Ein Fonds, der den Tageszins verdient — so nah an Bargeld wie möglich.",
+        "what": "Ein Fonds, der den Tageszins verdient: so nah an Bargeld wie möglich.",
         "lesson": "Er fällt kaum je; er verdient den kurzfristigen Zins des Tages."
       },
       "tbill": {
         "name": "US-Schatzwechsel (1–3 Monate)",
-        "what": "Dem US-Staat für ein paar Monate Geld leihen — was man eine \"garantierte Rendite\" nennt.",
-        "lesson": "In der eigenen Währung fällt er kaum je und bringt den Zins. Aber die Garantie gilt in der Währung des Papiers und bis zur Fälligkeit: Liegt dein Geld in einer anderen Währung, spielt der Wechselkurs mit — die Zahl zum stärksten Rückgang zeigt es."
+        "what": "Dem US-Staat für ein paar Monate Geld leihen, oft als \"garantierte Rendite\" bezeichnet.",
+        "lesson": "In der eigenen Währung fällt er kaum je und bringt den Zins. Aber die Garantie gilt in der Währung des Papiers und bis zur Fälligkeit: Liegt dein Geld in einer anderen Währung, spielt der Wechselkurs mit, wie die Zahl zum stärksten Rückgang zeigt."
       },
       "short_bond": {
         "name": "Kurzfristige Staatsanleihen",
@@ -1337,7 +1337,7 @@
       "bonds": {
         "name": "Der gesamte Anleihenmarkt",
         "what": "Ein breiter Korb aus Staats- und Unternehmensanleihen.",
-        "lesson": "Das klassische Gegengewicht zu Aktien — aber auch er kann fallen, wenn die Zinsen schnell steigen."
+        "lesson": "Das klassische Gegengewicht zu Aktien, aber auch er kann fallen, wenn die Zinsen schnell steigen."
       },
       "long_bond": {
         "name": "Langfristige Staatsanleihen",
@@ -1367,21 +1367,21 @@
       "equity_world": {
         "name": "Weltweite Aktienmärkte",
         "what": "Große Unternehmen aus vielen Ländern in einem Fonds.",
-        "lesson": "Nicht an ein Land gebunden — die breiteste Form der Streuung."
+        "lesson": "Nicht an ein Land gebunden: die breiteste Form der Streuung."
       },
       "crypto": {
         "name": "Bitcoin",
         "what": "Ein digitaler Wert ohne zentralen Emittenten.",
-        "lesson": "Die App empfiehlt ihn nicht. Der stärkste Rückgang und die Volatilität zeigen, warum — und seine Historie ist zu kurz für ein Szenarioband."
+        "lesson": "Die App empfiehlt ihn nicht. Der stärkste Rückgang und die Volatilität zeigen, warum, und seine Historie ist zu kurz für ein Szenarioband."
       }
     }
   },
   "plans": {
     "title": "Pläne",
-    "sameAdvice": "Ein bezahlter Plan ändert nur den KI-Berater: mehr Nachrichten am Tag und ein stärkeres Modell. Alles andere — Beispielportfolios, Berechnungen, jede Zahl und Erklärung — ist in jedem Plan gleich, auch im kostenlosen.",
+    "sameAdvice": "Ein bezahlter Plan ändert nur den KI-Berater: mehr Nachrichten am Tag und ein stärkeres Modell. Alles andere (Beispielportfolios, Berechnungen, jede Zahl und Erklärung) ist in jedem Plan gleich, auch im kostenlosen.",
     "free": {
       "label": "Glühwürmchen",
-      "pitch": "Alles, was du zum Lernen brauchst — für immer kostenlos."
+      "pitch": "Alles, was du zum Lernen brauchst, für immer kostenlos."
     },
     "plus": {
       "label": "Laterne",
@@ -1399,7 +1399,7 @@
     "choose": "Diesen Plan wählen",
     "thanks": "Danke! Deine Zahlung ist eingegangen; dein Plan wird in wenigen Sekunden aktiv.",
     "loadError": "Die Pläne ließen sich gerade nicht laden.",
-    "mineError": "Wir konnten gerade nicht prüfen, welchen Plan du hast, deshalb ist der Kauf pausiert — so zahlst du nicht doppelt. Versuch es gleich noch einmal.",
+    "mineError": "Wir konnten gerade nicht prüfen, welchen Plan du hast, deshalb ist der Kauf pausiert, damit du nicht doppelt zahlst. Versuch es gleich noch einmal.",
     "storeError": "Der App Store ist gerade nicht erreichbar.",
     "buyError": "Der Kauf ließ sich nicht abschließen.",
     "manageWeb": "Abo verwalten",

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { withAlpha } from '../utils/palette'
+import Icon from './Icon'
 import useMarket from '../hooks/useMarket'
 import { getCurrency } from '../utils/holdingCurrency'
 
@@ -58,7 +59,7 @@ export default function CurrencyExposure({ holdings }) {
   return (
     <div className="card">
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-        <span style={{ fontSize: 18 }}>💱</span>
+        <Icon name="exchange" size={18} />
         <div style={{ flex: 1 }}>
           <h3 style={{ fontSize: 14, fontWeight: 700 }}>{t('fx.title')}</h3>
           <p style={{ fontSize: 11, color: 'var(--text-dim)', marginTop: 1 }}>{t('fx.subtitle')}</p>

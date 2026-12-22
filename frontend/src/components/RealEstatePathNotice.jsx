@@ -21,9 +21,9 @@ export default function RealEstatePathNotice({ onShowAnyway }) {
   return (
     <div className="card" style={{ borderStyle: 'dashed' }}>
       <h3 style={{ margin: '0 0 6px', fontSize: '1rem' }}>
-        🏘️ {t('realEstatePath.title')}
+        {t('realEstatePath.title')}
       </h3>
-      <p style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text-muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 13, lineHeight: 1.7, color: 'var(--text-muted)', margin: '0 0 14px' }}>
         {t('realEstatePath.body')}
       </p>
 

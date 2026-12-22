@@ -14,10 +14,15 @@ export default function ReitCard({ explanation, allocations = [] }) {
       background: `linear-gradient(135deg, var(--bg-card) 0%, ${withAlpha(REIT, 6)} 100%)`,
     }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <span style={{
-          fontSize: 28,
-          filter: `drop-shadow(0 0 8px ${withAlpha(REIT, 30)})`,
-        }}>🏢</span>
+        <span aria-hidden="true" style={{
+          width: 38, height: 38, borderRadius: 10,
+          background: withAlpha(REIT, 12),
+          border: `1px solid ${withAlpha(REIT, 30)}`,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          flexShrink: 0,
+        }}>
+          <Icon name="building" size={20} color={REIT} />
+        </span>
         <div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
             <h3 style={{ fontSize: 15 }}>{t('reit.title')}</h3>

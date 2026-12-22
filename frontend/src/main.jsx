@@ -11,7 +11,7 @@ import { isNativeApp } from './utils/platform'
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
 if (!PUBLISHABLE_KEY) {
-  console.warn('⚠️  VITE_CLERK_PUBLISHABLE_KEY is not set — auth features will not work. Add it to frontend/.env')
+  console.warn('[Lumos] VITE_CLERK_PUBLISHABLE_KEY is not set — auth features will not work. Add it to frontend/.env')
 }
 
 // Wake the backend the moment the app loads (free tier spins down when

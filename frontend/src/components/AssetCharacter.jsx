@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { percent } from '../utils/format'
+import Icon from './Icon'
 
 /**
  * What each asset is like to LIVE WITH, judged against the reader's own
@@ -15,10 +16,10 @@ import { percent } from '../utils/format'
  * makes people give up.
  */
 const VERDICT_STYLE = {
-  comfortable: { color: 'var(--green)', icon: '🙂' },
-  demanding: { color: 'var(--firefly)', icon: '😐' },
-  mismatch: { color: 'var(--red)', icon: '⚠️' },
-  unknown: { color: 'var(--text-dim)', icon: '·' },
+  comfortable: { color: 'var(--green)', icon: 'check' },
+  demanding: { color: 'var(--firefly)', icon: 'activity' },
+  mismatch: { color: 'var(--red)', icon: 'warning' },
+  unknown: { color: 'var(--text-dim)', icon: null },
 }
 
 export default function AssetCharacter({ perAsset, allocations = [] }) {
@@ -45,8 +46,9 @@ export default function AssetCharacter({ perAsset, allocations = [] }) {
           }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
               <strong style={{ fontSize: 13 }}>{displayName}</strong>
-              <span style={{ fontSize: 12, color: style.color }}>
-                {style.icon} {t(`character.verdict.${character.verdict || 'unknown'}`)}
+              <span style={{ fontSize: 12, color: style.color, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                {style.icon && <Icon name={style.icon} size={13} color={style.color} />}
+                {t(`character.verdict.${character.verdict || 'unknown'}`)}
               </span>
             </div>
 

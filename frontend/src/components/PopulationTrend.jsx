@@ -47,7 +47,7 @@ export default function PopulationTrend() {
 
   return (
     <div className="card">
-      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>👥 {t('population.title')}</h3>
+      <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{t('population.title')}</h3>
       <p style={{ fontSize: 12.5, lineHeight: 1.65, color: 'var(--text-muted)', marginTop: 0 }}>
         {data.caveat}
       </p>

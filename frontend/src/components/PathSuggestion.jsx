@@ -44,6 +44,8 @@ export default function PathSuggestion({ onApplied }) {
     setError(null)
     try {
       await api.patch('/users/me/investment-path', { investment_path: data.path })
+      setUndecided(false)
+      window.dispatchEvent(new Event('lumos:profile-saved'))
       onApplied?.(data.path)
     } catch {
       setError(t('pathSuggestion.failed'))
@@ -55,9 +57,9 @@ export default function PathSuggestion({ onApplied }) {
   return (
     <div className="card" style={{ borderColor: 'var(--firefly)' }}>
       <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>
-        🧭 {t('pathSuggestion.title')}
+        {t('pathSuggestion.title')}
       </h3>
-      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '0 0 10px' }}>
         {data.confident
           ? t('pathSuggestion.confident', { path: t(`path.options.${data.path}.title`) })
           : t('pathSuggestion.tentative', { path: t(`path.options.${data.path}.title`) })}
@@ -68,13 +70,13 @@ export default function PathSuggestion({ onApplied }) {
       </ul>
 
       {data.entry_threshold ? (
-        <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+        <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 12px' }}>
           {t('pathSuggestion.threshold', { amount: money(data.entry_threshold) })}
         </p>
       ) : null}
 
       {error && (
-        <p role="alert" style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>
+        <p role="alert" style={{ color: 'var(--red)', fontSize: 13, margin: '0 0 10px' }}>{error}</p>
       )}
 
       <button type="button" className="btn btn-primary btn-full" onClick={apply} disabled={applying}>

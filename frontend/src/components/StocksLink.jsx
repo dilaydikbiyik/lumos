@@ -20,7 +20,7 @@ export default function StocksLink() {
               alignItems: 'center', gap: 12, minHeight: 'var(--touch-target)',
             }}>
       <span>
-        <strong style={{ fontSize: 14 }}>🔎 {t('stocks.cta')}</strong>
+        <strong style={{ fontSize: 14 }}>{t('stocks.cta')}</strong>
         <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>
           {t('stocks.ctaSub')}
         </span>

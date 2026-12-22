@@ -44,7 +44,7 @@ export default function PurchaseChecks() {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-          <strong style={{ fontSize: '1rem' }}>📋 {t('purchaseChecks.title')}</strong>
+          <strong style={{ fontSize: '1rem' }}>{t('purchaseChecks.title')}</strong>
           <span aria-hidden="true" style={{ color: 'var(--text-dim)' }}>{open ? '▲' : '▼'}</span>
         </div>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: '4px 0 0' }}>
