@@ -57,23 +57,27 @@ def _get_lock() -> asyncio.Lock:
 async def _get_jwks(force: bool = False) -> dict:
     global _jwks_cache, _jwks_keyset_cache, _jwks_fetched_at
     now = time.monotonic()
-    fresh = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_TTL_SECONDS
-    recently = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_MIN_REFETCH_SECONDS
-    if (fresh and not force) or (force and recently):
-        return _jwks_cache
+    cached = _jwks_cache
+    if cached is not None:
+        fresh = now - _jwks_fetched_at < _JWKS_TTL_SECONDS
+        recently = now - _jwks_fetched_at < _JWKS_MIN_REFETCH_SECONDS
+        if (fresh and not force) or (force and recently):
+            return cached
 
     async with _get_lock():
         now = time.monotonic()
-        fresh = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_TTL_SECONDS
-        recently = _jwks_cache is not None and now - _jwks_fetched_at < _JWKS_MIN_REFETCH_SECONDS
-        if (fresh and not force) or (force and recently):
-            return _jwks_cache
+        cached = _jwks_cache
+        if cached is not None:
+            fresh = now - _jwks_fetched_at < _JWKS_TTL_SECONDS
+            recently = now - _jwks_fetched_at < _JWKS_MIN_REFETCH_SECONDS
+            if (fresh and not force) or (force and recently):
+                return cached
         url = settings.CLERK_JWT_ISSUER or _JWKS_URL
         try:
             async with httpx.AsyncClient() as client:
                 r = await client.get(url, timeout=5)
                 r.raise_for_status()
-                data = r.json()
+                data: dict = r.json()
         except httpx.HTTPError as exc:
             logger.warning("JWKS fetch failed (%s)", type(exc).__name__)
             if _jwks_cache is not None:
@@ -82,7 +86,7 @@ async def _get_jwks(force: bool = False) -> dict:
         _jwks_cache = data
         _jwks_keyset_cache = None
         _jwks_fetched_at = now
-        return _jwks_cache
+        return data
 
 
 def _keyset_for(jwks: dict) -> PyJWKSet:
@@ -93,6 +97,21 @@ def _keyset_for(jwks: dict) -> PyJWKSet:
     if jwks is _jwks_cache:
         _jwks_keyset_cache = parsed
     return parsed
+
+
+def _expected_issuer() -> Optional[str]:
+    """Derive the expected Clerk `iss` claim from the JWKS URL."""
+    url = (settings.CLERK_JWT_ISSUER or _JWKS_URL or "").strip()
+    suffix = "/.well-known/jwks.json"
+    if url.endswith(suffix):
+        return url[: -len(suffix)].rstrip("/")
+    return None
+
+
+def _allowed_azp_origins() -> set[str]:
+    origins = {"capacitor://localhost", "https://localhost"}
+    origins.update(settings.allowed_web_origins())
+    return origins
 
 
 def _decode(token: str, jwks: dict) -> dict:
@@ -107,8 +126,37 @@ def _decode(token: str, jwks: dict) -> dict:
             break
     if key is None:
         raise jwt.InvalidTokenError("no matching signing key")
-    return jwt.decode(token, key.key, algorithms=["RS256"],
-                      options={"verify_aud": False, "require": ["exp", "sub"]})
+
+    expected_iss = _expected_issuer()
+    is_prod = settings.APP_ENV == "production"
+    require_claims = ["exp", "sub", "iss"] if (is_prod and expected_iss) else ["exp", "sub"]
+    decode_options = {"verify_aud": False, "require": require_claims}
+
+    if expected_iss and is_prod:
+        payload = jwt.decode(
+            token, key.key, algorithms=["RS256"],
+            issuer=expected_iss, options=decode_options,
+        )
+    else:
+        payload = jwt.decode(
+            token, key.key, algorithms=["RS256"],
+            options=decode_options,
+        )
+
+    # Even outside production, if a token carries an `iss` claim and we know
+    # the configured issuer, reject a mismatched issuer.
+    if expected_iss and "iss" in payload:
+        if str(payload["iss"]).rstrip("/") != expected_iss:
+            raise jwt.InvalidIssuerError("issuer mismatch")
+
+    # In production, if Clerk includes `azp` (authorized party / origin), ensure
+    # the token was minted for one of our own web or native origins.
+    if is_prod and "azp" in payload and payload["azp"]:
+        azp = str(payload["azp"]).rstrip("/")
+        if azp not in _allowed_azp_origins():
+            raise jwt.InvalidTokenError("unauthorized party (azp)")
+
+    return payload
 
 
 async def get_current_user(request: Request) -> str:

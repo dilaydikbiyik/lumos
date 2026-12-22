@@ -32,6 +32,15 @@ step() { printf '\n\033[1m── %s\033[0m\n' "$1"; }
 step "ruff"
 $PYTHON -m ruff check backend/
 
+step "pyright"
+if [ -x "./venv/bin/pyright" ]; then
+  ./venv/bin/pyright
+elif command -v pyright >/dev/null 2>&1; then
+  pyright
+else
+  printf '\033[2m(skipping pyright locally — not installed; enforced in CI)\033[0m\n'
+fi
+
 step "pytest"
 $PYTHON -m pytest backend/tests -q
 

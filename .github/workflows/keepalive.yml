@@ -23,6 +23,9 @@
 #   * Render's paid tier, which does not sleep.
 name: Keep backend awake
 
+permissions:
+  contents: read
+
 on:
   schedule:
     - cron: "*/10 * * * *"   # aspirational; see the measurement above

@@ -122,19 +122,24 @@ async def _apply_many(db: AsyncSession, changes: list[dict]) -> dict:
         return {"handled": False}
 
     # On RevenueCat TRANSFER events without entitlement_ids, inherit the active
-    # RevenueCat plan from the source account(s) before revoking them.
+    # RevenueCat plan (and any cancellation end date) from the source account(s)
+    # after lapsing any expired plans, before revoking them.
     inherited_plan: str | None = None
     inherited_sub: str | None = None
+    inherited_ends_at: str | None = None
     order = {"free": 0, "plus": 1, "pro": 2}
     if any(c.get("plan") == "__inherit__" for c in changes):
         for c in changes:
             if c.get("transfer_role") != "from":
                 continue
             src_user = await _get_locked_user(db, c["user_id"])
+            if src_user:
+                billing.lapse_if_ended(src_user)
             if src_user and src_user.plan_source == billing.REVENUECAT and src_user.plan != "free":
                 if order.get(src_user.plan, 0) > order.get(inherited_plan or "free", 0):
                     inherited_plan = src_user.plan
                     inherited_sub = src_user.subscription_id
+                    inherited_ends_at = src_user.plan_ends_at
 
     any_changed = False
     for change in changes:
@@ -146,6 +151,7 @@ async def _apply_many(db: AsyncSession, changes: list[dict]) -> dict:
                 **change,
                 "plan": inherited_plan,
                 "subscription_id": change.get("subscription_id") or inherited_sub,
+                "ends_at": change.get("ends_at") or inherited_ends_at,
             }
         res = await _apply(db, effective)
         any_changed = any_changed or res["handled"]

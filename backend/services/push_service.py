@@ -61,6 +61,10 @@ def is_valid_push_endpoint(endpoint: str) -> bool:
     import ipaddress
     from urllib.parse import urlparse
 
+    if not isinstance(endpoint, str) or not endpoint or len(endpoint) > 2048:
+        return False
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in endpoint):
+        return False
     try:
         parsed = urlparse(endpoint)
     except ValueError:
@@ -100,6 +104,19 @@ def public_key() -> Optional[str]:
     return settings.VAPID_PUBLIC_KEY or None
 
 
+class _NoRedirectSession:
+    """Lazy factory for a requests.Session that refuses HTTP redirects so an
+    allowed push host cannot bounce a request onto an internal address."""
+
+    @staticmethod
+    def build():
+        import requests
+
+        session = requests.Session()
+        session.max_redirects = 0
+        return session
+
+
 def _send_one(subscription: PushSubscription, payload: dict) -> str:
     """
     Push to one browser. Returns one of:
@@ -131,6 +148,8 @@ def _send_one(subscription: PushSubscription, payload: dict) -> str:
             # about anything: the number it refers to has moved on, and a
             # stale alarm is worse than a missed one.
             ttl=3600,
+            timeout=10,
+            requests_session=_NoRedirectSession.build(),
         )
         return "sent"
     except WebPushException as exc:
@@ -140,12 +159,12 @@ def _send_one(subscription: PushSubscription, payload: dict) -> str:
             # life. Logged at info so a cleared cache does not read as a fault.
             logger.info("subscription gone (%s) — retiring", status)
             return "gone"
-        logger.warning("push failed (%s): %s", status, exc)
+        logger.warning("push failed (status=%s, err=%s)", status, type(exc).__name__)
         return "error"
-    except Exception:
+    except Exception as exc:
         # Never let one subscriber's failure reach the caller: the caller is
         # usually a market event handler serving everybody at once.
-        logger.exception("push raised unexpectedly")
+        logger.warning("push raised unexpectedly (%s)", type(exc).__name__)
         return "error"
 
 

@@ -1,13 +1,33 @@
 import os
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # App
-    APP_ENV: str = "development"
+    # App — restricted so a typo like "prod" fails fast instead of silently
+    # falling into development mode (exposed /docs, sandbox billing, unlimited quota).
+    APP_ENV: Literal["development", "test", "production"] = "development"
+    DB_ECHO: bool = False
     APP_PORT: int = 8000
     FRONTEND_URL: str = "http://localhost:5173"
+    # Optional comma-separated extra web origins (e.g. apex + www. during
+    # custom-domain rollout). Used by both CORS and Clerk `azp` verification.
+    ALLOWED_ORIGINS: str = ""
+
+    def allowed_web_origins(self) -> list[str]:
+        """Normalised, deduplicated list of configured web origins."""
+        seen: set[str] = set()
+        origins: list[str] = []
+        for raw in (self.FRONTEND_URL, self.ALLOWED_ORIGINS):
+            if not raw:
+                continue
+            for part in raw.split(","):
+                origin = part.strip().rstrip("/")
+                if origin and origin not in seen:
+                    seen.add(origin)
+                    origins.append(origin)
+        return origins
 
     # Database
     DATABASE_URL: str = "sqlite+aiosqlite:///./lumos.db"

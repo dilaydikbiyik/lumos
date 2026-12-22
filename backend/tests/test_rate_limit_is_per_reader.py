@@ -2,6 +2,9 @@
 import base64
 import json
 from types import SimpleNamespace
+from typing import cast
+
+from starlette.requests import Request
 
 from backend.limiter import reader_key
 
@@ -11,8 +14,8 @@ def _token(sub):
     return f"h.{body}.s"
 
 
-def _request(headers):
-    return SimpleNamespace(headers=headers, client=SimpleNamespace(host="10.0.0.1"))
+def _request(headers) -> Request:
+    return cast(Request, SimpleNamespace(headers=headers, client=SimpleNamespace(host="10.0.0.1")))
 
 
 def test_two_readers_behind_one_proxy_have_two_buckets():

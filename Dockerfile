@@ -14,9 +14,9 @@ COPY backend/ backend/
 COPY alembic/ alembic/
 COPY alembic.ini .
 
-# Own /app and pre-create writable cache directories before dropping root,
+# Own /app and pre-create writable cache + data directories before dropping root,
 # because earlier COPY layers create /app and /app/backend owned by root.
-RUN mkdir -p /app/backend/.cache /app/.cache && chown -R lumos:lumos /app
+RUN mkdir -p /app/backend/.cache /app/.cache /data && chown -R lumos:lumos /app /data
 
 USER lumos
 

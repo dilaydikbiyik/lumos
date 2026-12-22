@@ -4,6 +4,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.config import settings
 from backend.db.database import get_db
 from backend.exceptions import AIServiceError
 from backend.limiter import limiter
@@ -13,7 +14,12 @@ from backend.schemas.portfolio import PortfolioRecommendRequest, PortfolioRecomm
 from backend.markets import get_market_pack
 from backend.middleware.language import language
 from backend.services import explanation_check
-from backend.services.explainer import explain_portfolio, explain_reit_inclusion
+from backend.services.explainer import (
+    explain_portfolio,
+    explain_reit_inclusion,
+    has_cached_portfolio_explanation,
+    has_cached_reit_explanation,
+)
 
 router = APIRouter()
 logger = logging.getLogger("lumos.recommend")
@@ -86,20 +92,61 @@ async def recommend(
             "experience": user.experience,
         }
 
+    # Enforce daily AI quota on cache-missing explanations so an attacker cannot
+    # vary `budget` by 1 to drain shared AI keys via /recommend. Consume at most
+    # 1 quota unit per uncached recommendation even when both main and REIT
+    # explanations need generation. When quota is spent, degrade gracefully to
+    # an empty explanation — the deterministic math portfolio still renders cleanly.
+    plan_tier = user.plan if user else None
+    need_main = not has_cached_portfolio_explanation(
+        portfolio, user_profile, lang, pack.currency, market
+    )
+    need_reit = portfolio.includes_reits and not has_cached_reit_explanation(
+        portfolio, user_profile, lang, market
+    )
+    can_generate_main = True
+    can_generate_reit = portfolio.includes_reits
+    if need_main or need_reit:
+        from backend.services.ai_tiers import get_tier
+
+        tier_cfg = get_tier(plan_tier or "free")
+        effective_quota = (
+            settings.DAILY_MESSAGE_QUOTA
+            if settings.APP_ENV == "development"
+            else tier_cfg["daily_quota"]
+        )
+        if user is None:
+            user = await user_repository.get_or_create(db, user_id)
+        allowed = await user_repository.consume_quota(db, user_id, effective_quota)
+        if need_main:
+            can_generate_main = allowed
+        if need_reit:
+            can_generate_reit = allowed
+        # Release DB transaction / row lock before running slow LLM round trips.
+        await db.commit()
+
     # explain_portfolio / explain_reit_inclusion call generate_text() which is
     # synchronous blocking I/O — run in a thread so the event loop stays free.
     # The two explanations are independent model calls, so they run
     # together: one after the other, a property-path reader waited for both
     # round trips back to back before the page could draw anything.
-    explanation_task = _prose_or_nothing(
-        explain_portfolio, portfolio, user_profile, lang, pack.currency, market
+    explanation_task = (
+        _prose_or_nothing(
+            explain_portfolio, portfolio, user_profile, lang, pack.currency, market, plan_tier
+        )
+        if can_generate_main
+        else None
     )
-    reit_task = (_prose_or_nothing(explain_reit_inclusion, portfolio, user_profile, lang, market)
-                 if portfolio.includes_reits else None)
-    if reit_task is not None:
+    reit_task = (
+        _prose_or_nothing(explain_reit_inclusion, portfolio, user_profile, lang, market, plan_tier)
+        if (portfolio.includes_reits and can_generate_reit)
+        else None
+    )
+    if explanation_task is not None and reit_task is not None:
         explanation, reit_text = await asyncio.gather(explanation_task, reit_task)
     else:
-        explanation, reit_text = await explanation_task, None
+        explanation = await explanation_task if explanation_task is not None else ""
+        reit_text = await reit_task if reit_task is not None else None
     # Checked against the figures it was given before it reaches the reader.
     #
     # The allocation is a formula and the same input produces the same
@@ -123,7 +170,7 @@ async def recommend(
         # portfolio weights, so the percentage rule deletes every correct
         # REIT explanation — which it did, until this line.
         portfolio.metadata["reit_explanation"] = explanation_check.reit_verified_or_dropped(
-            reit_text, portfolio
+            reit_text or "", portfolio
         )
 
     logger.info(

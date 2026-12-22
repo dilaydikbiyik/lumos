@@ -3,7 +3,7 @@ import logging
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 from backend.schemas.limits import MAX_AMOUNT
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +20,8 @@ from backend.services import forecast_language
 from backend.services.ai_service import chat as ai_chat, extract_profile
 
 logger = logging.getLogger("lumos.chat")
+
+MAX_CHAT_TOTAL_CHARS = 24_000  # caps total conversation payload (~6K tokens)
 
 
 def _note_if_predictive(reply: str, surface: str) -> None:
@@ -69,12 +71,43 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    # Cap history length — blocks context-stuffing and runaway token cost
+    # Cap history length and total characters — blocks context-stuffing and
+    # runaway token cost amplification (80 * 4000 = 320K chars).
     messages: list[ChatMessage] = Field(..., min_length=1, max_length=80)
+
+    @model_validator(mode="after")
+    def _cap_total_chars(self) -> "ChatRequest":
+        if sum(len(m.content) for m in self.messages) > MAX_CHAT_TOTAL_CHARS:
+            raise ValueError(f"total conversation length exceeds {MAX_CHAT_TOTAL_CHARS} characters")
+        return self
 
 
 class ChatResponse(BaseModel):
     reply: str
+
+
+async def _enforce_quota(db: AsyncSession, user_id: str, request: Request):
+    """Load user, atomically consume 1 quota unit, and commit BEFORE slow LLM
+    calls so Postgres row locks and transactions are never held open during
+    external AI round trips."""
+    from backend.services.ai_tiers import get_tier
+
+    user = await user_repository.get_or_create(db, user_id)
+    tier = get_tier(user.plan)
+    effective_quota = (
+        settings.DAILY_MESSAGE_QUOTA
+        if settings.APP_ENV == "development"
+        else tier["daily_quota"]
+    )
+    allowed = await user_repository.consume_quota(db, user_id, effective_quota)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=t("error.quota", get_language(request), quota=tier["daily_quota"]),
+        )
+    # Commit right away to release the row lock on `users` before external I/O.
+    await db.commit()
+    return user
 
 
 @router.post("", response_model=ChatResponse)
@@ -86,20 +119,7 @@ async def chat_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Multi-turn chat with the Lumos AI assistant. Requires a valid Clerk JWT."""
-    from backend.services.ai_tiers import get_tier
-
-    user = await user_repository.get_or_create(db, user_id)
-    tier = get_tier(user.plan)
-    # In development use the settings limit (9999) instead of the tier limit
-    effective_quota = settings.DAILY_MESSAGE_QUOTA if settings.APP_ENV == "development" else tier["daily_quota"]
-    allowed = await user_repository.consume_quota(db, user_id, effective_quota)
-    if not allowed:
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                t("error.quota", get_language(request), quota=tier["daily_quota"])
-            ),
-        )
+    user = await _enforce_quota(db, user_id, request)
     messages = [m.model_dump() for m in body.messages]
     # ai_chat uses blocking I/O (httpx sync + google-genai SDK) — run in a
     # thread pool so the async event loop stays free for other requests.
@@ -152,19 +172,7 @@ async def advisor_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Free-form education assistant reachable from anywhere (NOT the risk quiz)."""
-    from backend.services.ai_tiers import get_tier
-
-    user = await user_repository.get_or_create(db, user_id)
-    tier = get_tier(user.plan)
-    effective_quota = settings.DAILY_MESSAGE_QUOTA if settings.APP_ENV == "development" else tier["daily_quota"]
-    allowed = await user_repository.consume_quota(db, user_id, effective_quota)
-    if not allowed:
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                t("error.quota", get_language(request), quota=tier["daily_quota"])
-            ),
-        )
+    user = await _enforce_quota(db, user_id, request)
     messages = [m.model_dump() for m in body.messages]
     context = _advisor_context(user)
     # ai_chat is synchronous (blocking I/O) — run off the event loop
@@ -189,20 +197,12 @@ async def extract_profile_endpoint(
     conversation (frontend calls this after seeing [PROFILE_COMPLETE]).
     Validation against RiskProfileAnswers happens via the response model.
     """
-    from backend.services.ai_tiers import get_tier
-
-    user = await user_repository.get_or_create(db, user_id)
-    tier = get_tier(user.plan)
-    effective_quota = settings.DAILY_MESSAGE_QUOTA if settings.APP_ENV == "development" else tier["daily_quota"]
-    allowed = await user_repository.consume_quota(db, user_id, effective_quota)
-    if not allowed:
-        raise HTTPException(
-            status_code=429,
-            detail=t("error.quota", get_language(request), quota=tier["daily_quota"]),
-        )
+    user = await _enforce_quota(db, user_id, request)
     messages = [m.model_dump() for m in body.messages]
     currency = get_market_pack(user.market or "TR").currency
-    answers = await asyncio.to_thread(extract_profile, messages, get_language(request), currency)
+    answers = await asyncio.to_thread(
+        extract_profile, messages, get_language(request), currency, user.plan
+    )
     try:
         return RiskProfileAnswers(**answers)
     except ValidationError:
@@ -224,23 +224,23 @@ async def what_if_endpoint(
     "What if?" assistant — tool-use: the AI never invents the math; it calls
     portfolio_engine for a real before/after and only narrates the result.
     """
+    from backend.services import path_portfolio
     from backend.services.what_if import answer_what_if
-
-    from backend.services.ai_tiers import get_tier
 
     # The reader's plan decides the quota here too, as in the two chats: a
     # paying reader was held to the free allowance on the what-if.
-    user = await user_repository.get_or_create(db, user_id)
-    tier = get_tier(user.plan)
-    effective_quota = settings.DAILY_MESSAGE_QUOTA if settings.APP_ENV == "development" else tier["daily_quota"]
-    allowed = await user_repository.consume_quota(db, user_id, effective_quota)
-    if not allowed:
-        raise HTTPException(
-            status_code=429,
-            detail=t("error.quota", get_language(request), quota=tier["daily_quota"]),
-        )
+    user = await _enforce_quota(db, user_id, request)
+    committed = await path_portfolio.committed_property(db, user)
 
-    return await asyncio.to_thread(answer_what_if, body.question, body.risk_score,
-                                   body.budget, user.market or "TR",
-                                   get_language(request), user.investment_path,
-                                   user.monthly_outgoings)
+    return await asyncio.to_thread(
+        answer_what_if,
+        body.question,
+        body.risk_score,
+        body.budget,
+        user.market or "TR",
+        get_language(request),
+        user.investment_path,
+        user.monthly_outgoings,
+        committed,
+        user.plan,
+    )

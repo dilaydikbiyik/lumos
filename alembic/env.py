@@ -27,6 +27,17 @@ import backend.models.push_subscription  # noqa: F401, E402
 
 target_metadata = Base.metadata
 
+# Tables managed out-of-band outside SQLAlchemy ORM models (e.g. durable cache
+# mirror created by backend/services/cache_store.py) must never be dropped by
+# `alembic revision --autogenerate`.
+_UNMANAGED_TABLES = frozenset({"cache_entries"})
+
+
+def include_object(obj, name, type_, reflected, compare_to):
+    if type_ == "table" and name in _UNMANAGED_TABLES:
+        return False
+    return True
+
 # Use the app's DATABASE_URL (async sqlite/postgres) unless overridden.
 # Escape "%" for ConfigParser interpolation so URL-encoded DB passwords work.
 config.set_main_option(
@@ -56,6 +67,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -65,7 +77,11 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        include_object=include_object,
+    )
 
     with context.begin_transaction():
         context.run_migrations()

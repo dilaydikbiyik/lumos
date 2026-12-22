@@ -231,16 +231,37 @@ async def market_sweep(
     for sub in subs:
         by_user.setdefault(sub.user_id, []).append(sub)
 
+    # Batch-load all candidate users and their holdings up front (2 queries
+    # total instead of 2*N inside the sweep loop).
+    user_ids = list(by_user)
+    users_by_id: dict[int, User] = {}
+    holdings_by_user: dict[int, list] = {}
+    if user_ids:
+        from backend.models.holding import Holding
+
+        user_rows = (await db.execute(
+            select(User).where(User.id.in_(user_ids))
+        )).scalars().all()
+        users_by_id = {u.id: u for u in user_rows}
+        holding_rows = (await db.execute(
+            select(Holding).where(Holding.user_id.in_(user_ids))
+        )).scalars().all()
+        for h in holding_rows:
+            holdings_by_user.setdefault(h.user_id, []).append(h)
+
     for uid, rows in by_user.items():
         checked += 1
-        # By internal id, which is what a subscription row carries. Every
-        # user_repository helper is keyed on the Clerk id instead, and the
-        # sweep has no Clerk id because there is no user making the request.
-        user = (await db.execute(select(User).where(User.id == uid))).scalar_one_or_none()
+        user = users_by_id.get(uid)
         if user is None:
             continue
         try:
-            move = await _portfolio_move_pct(db, uid, user.market or "TR")
+            if _portfolio_move_pct is _DEFAULT_PORTFOLIO_MOVE_PCT:
+                user_holdings = holdings_by_user.get(uid) or []
+                if not user_holdings:
+                    continue
+                move = await _portfolio_move_pct_for_holdings(user_holdings, user.market or "TR")
+            else:
+                move = await _portfolio_move_pct(db, uid, user.market or "TR")
         except Exception:
             # One reader's missing price data must not end the sweep for
             # everybody after them.
@@ -253,8 +274,9 @@ async def market_sweep(
         compose = drop_message if move < 0 else rise_message
         sent = await push_service.send_to_user(
             db, uid,
-            localize=lambda lang: (t("push.move_title", lang),
-                                   compose(user.loss_tolerance, lang=lang)),
+            localize=lambda lang, _c=compose, _lt=user.loss_tolerance: (
+                t("push.move_title", lang), _c(_lt, lang=lang)
+            ),
             url="/holdings",
             # One tag per reader per sweep: the service worker replaces
             # rather than stacks, so a second notification about the same
@@ -277,6 +299,24 @@ async def market_sweep(
     return {"checked": checked, "notified": notified}
 
 
+async def _portfolio_move_pct_for_holdings(
+    holdings: list, market: str = "TR"
+) -> Optional[float]:
+    from backend.markets import get_market_pack
+    from backend.services.portfolio_history import portfolio_value_history
+
+    if not holdings:
+        return None
+    ccy = get_market_pack(market).currency
+    history = await asyncio.to_thread(
+        portfolio_value_history, holdings, 30, ccy, market
+    )
+    series = history.get("series") or []
+    if len(series) < 2:
+        return None
+    return history.get("change_pct")
+
+
 async def _portfolio_move_pct(db: AsyncSession, user_id: int,
                               market: str = "TR") -> Optional[float]:
     """The reader's OWN portfolio move over the last month, in their own
@@ -284,13 +324,9 @@ async def _portfolio_move_pct(db: AsyncSession, user_id: int,
     month read as -2.4% once the lira's fall was netted in, on the one number
     that decides whether they are told about a drop."""
     from backend.repositories import holding_repository
-    from backend.services.portfolio_history import portfolio_value_history
 
     holdings = await holding_repository.list_for_user(db, user_id)
-    if not holdings:
-        return None
-    from backend.markets import get_market_pack
+    return await _portfolio_move_pct_for_holdings(holdings, market)
 
-    history = await asyncio.to_thread(
-        portfolio_value_history, holdings, 30, get_market_pack(market).currency, market)
-    return history.get("change_pct")
+
+_DEFAULT_PORTFOLIO_MOVE_PCT = _portfolio_move_pct

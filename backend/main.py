@@ -1,7 +1,8 @@
 from contextlib import asynccontextmanager
+from enum import Enum
 from typing import Callable, cast
 
-from fastapi import FastAPI, Request, Response
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
 
@@ -72,12 +73,18 @@ async def lifespan(app: FastAPI):
     # table grows for the life of the deployment. Cheap (one indexed DELETE),
     # synchronous-but-fast, and a failure is logged rather than fatal.
     try:
+        import asyncio as _sweep_asyncio
         from backend.services import cache_store
 
-        if cache_store.is_enabled():
+        def _do_sweep():
+            if cache_store.is_enabled():
+                return cache_store.sweep()
+            return None
+
+        removed = await _sweep_asyncio.to_thread(_do_sweep)
+        if removed is not None:
             import logging as _sweep_logging
 
-            removed = cache_store.sweep()
             _sweep_logging.getLogger("lumos.startup").info(
                 "durable cache: swept %s expired rows", removed)
     except Exception as exc:  # never let cache maintenance stop the app booting
@@ -194,6 +201,7 @@ class MaxBodySizeMiddleware:
 
         received = 0
         too_large = False
+        response_started = False
 
         async def guarded_receive():
             nonlocal received, too_large
@@ -206,10 +214,16 @@ class MaxBodySizeMiddleware:
                     raise _BodyTooLarge()
             return message
 
+        async def tracked_send(message):
+            nonlocal response_started
+            if message.get("type") == "http.response.start":
+                response_started = True
+            await send(message)
+
         try:
-            await self.app(scope, guarded_receive, send)
+            await self.app(scope, guarded_receive, tracked_send)
         except _BodyTooLarge:
-            if too_large:
+            if too_large and not response_started:
                 await self._reject(send)
 
     @staticmethod
@@ -226,7 +240,9 @@ class MaxBodySizeMiddleware:
         await send({"type": "http.response.body", "body": body})
 
 
-class _BodyTooLarge(Exception):
+class _BodyTooLarge(BaseException):
+    """Internal control-flow signal caught exclusively by MaxBodySizeMiddleware
+    so inner `except Exception` JSON-body handlers cannot turn 413 into 400/500."""
     pass
 
 
@@ -323,13 +339,18 @@ async def _validation_error(request: Request, exc: RequestValidationError) -> JS
     })
 
 
-app.add_exception_handler(RequestValidationError, _validation_error)
+app.add_exception_handler(
+    RequestValidationError,
+    cast(Callable[[Request, Exception], Response], _validation_error),
+)
 
-# ── Request ID (correlation) ──────────────────────────────────────────────────
-# Innermost: a crash becomes the 500 envelope before CORS and the request id
-# are applied, so the browser can read it. See UnhandledErrorMiddleware.
-app.add_middleware(UnhandledErrorMiddleware)
+# ── Middleware stack (Starlette applies add_middleware in reverse order) ──────
+# MaxBodySizeMiddleware sits INSIDE UnhandledErrorMiddleware so a chunked
+# _BodyTooLarge is converted directly into HTTP 413 instead of being caught as
+# an unhandled HTTP 500 + Sentry event. Both sit inside CORS so errors remain
+# readable cross-origin.
 app.add_middleware(MaxBodySizeMiddleware)
+app.add_middleware(UnhandledErrorMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(LanguageMiddleware)
@@ -363,7 +384,11 @@ NATIVE_APP_ORIGINS = ("capacitor://localhost", "https://localhost")
 
 
 def production_origins() -> list[str]:
-    return [settings.FRONTEND_URL, *NATIVE_APP_ORIGINS]
+    origins = settings.allowed_web_origins()
+    for native in NATIVE_APP_ORIGINS:
+        if native not in origins:
+            origins.append(native)
+    return origins
 
 
 app.add_middleware(
@@ -395,7 +420,7 @@ register_error_handlers(app)
 # paths — a week is generous, since the service worker updates on next load.
 API_V1 = "/api/v1"
 
-_ROUTERS = [
+_ROUTERS: list[tuple[APIRouter, str, list[str | Enum]]] = [
     (health.router, "", ["Health"]),
     (chat.router, "/chat", ["Chat"]),
     (profile.router, "/profile", ["Profile"]),

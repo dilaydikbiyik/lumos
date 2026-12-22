@@ -52,7 +52,9 @@ async def submit_feedback(
 
 
 @router.get("")
+@limiter.limit("30/minute")
 async def list_feedback(
+    request: Request,
     user_id: str = Depends(require_permission(perms.FEEDBACK_READ)),
     db: AsyncSession = Depends(get_db),
 ):

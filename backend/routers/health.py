@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from fastapi import APIRouter, Response
 from pydantic import BaseModel
@@ -117,7 +118,7 @@ async def health_check(response: Response):
         "db": db_status,
         "ai": ai_status,
         "has_admin": has_admin,
-        "durable_cache": _durable_cache_enabled(),
+        "durable_cache": await asyncio.to_thread(_durable_cache_enabled),
         "db_engine": _db_engine_name(),
         "data_sources": {
             "tcmb_evds": bool(settings.TCMB_EVDS_API_KEY),

@@ -3,6 +3,7 @@ The Clerk token check: what it accepts, what it refuses, and what it costs.
 """
 import asyncio
 import time
+from typing import cast
 from unittest.mock import patch
 
 import jwt
@@ -10,6 +11,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 from jwt.algorithms import RSAAlgorithm
+from starlette.requests import Request
 
 from backend.middleware import verify_clerk as vc
 
@@ -36,7 +38,7 @@ class _Req:
 def _run(token):
     async def go():
         with patch.object(vc, "_security", side_effect=lambda r: _creds(token)):
-            return await vc.get_current_user(_Req(token))
+            return await vc.get_current_user(cast(Request, _Req(token)))
     return asyncio.run(go())
 
 
@@ -64,7 +66,7 @@ def test_forged_or_stale_tokens_are_refused_without_detail(keys, forge):
         other = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         token = _token(other)
     elif forge == "none_alg":
-        token = jwt.encode({"sub": "user_abc", "exp": int(time.time()) + 600}, None,
+        token = jwt.encode({"sub": "user_abc", "exp": int(time.time()) + 600}, "",
                            algorithm="none", headers={"kid": "k1"})
     else:
         token = jwt.encode({"sub": "user_abc", "exp": int(time.time()) + 600},

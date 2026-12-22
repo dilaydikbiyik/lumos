@@ -19,17 +19,29 @@ in this app happens on screens holding income, debts and holdings, and a
 stack trace is quite enough to fix a bug without carrying any of that.
 """
 
+import hashlib
 import logging
+import re
+import secrets
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from backend.limiter import limiter
-from backend.middleware.verify_clerk import get_current_user
+from backend.limiter import ip_key, limiter
 
 logger = logging.getLogger("lumos.client")
 
 router = APIRouter()
+
+# Ephemeral per-process salt so logged client IP hashes correlate bursts within
+# a deployment without persisting raw IP addresses or creating cross-restart
+# tracking identifiers.
+_IP_HASH_SALT = secrets.token_hex(16)
+
+_EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+_JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*")
+_BEARER_RE = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{8,}")
+_KEY_RE = re.compile(r"\b(?:sk|pk)_(?:live|test)_[A-Za-z0-9_-]{8,}\b")
 
 
 class ClientError(BaseModel):
@@ -38,38 +50,52 @@ class ClientError(BaseModel):
     # the line that crashed, and refusing it would lose the only report.
     stack: str = Field(default="", max_length=4000)
     # Where it happened, so a crash on one screen is not chased across all of
-    # them. Path only — the query string can carry identifiers.
+    # them. Path only — query strings and fragments are stripped server-side.
     path: str = Field(default="", max_length=200)
     component: str = Field(default="", max_length=200)
 
 
-def _one_line(value: str) -> str:
-    """Collapse newlines/control chars so user input cannot forge log lines."""
-    return " ".join(value.replace("\r", " ").replace("\n", " ").split())
+def _sanitize(value: str) -> str:
+    """Collapse newlines/control chars and redact emails/tokens before logging."""
+    single = " ".join(value.replace("\r", " ").replace("\n", " ").split())
+    single = _JWT_RE.sub("[redacted-jwt]", single)
+    single = _BEARER_RE.sub("Bearer [redacted]", single)
+    single = _KEY_RE.sub("[redacted-key]", single)
+    single = _EMAIL_RE.sub("[redacted-email]", single)
+    return single
+
+
+def _clean_path(value: str) -> str:
+    bare = value.split("?", 1)[0].split("#", 1)[0]
+    return _sanitize(bare)
+
+
+def _client_ip_hash(request: Request) -> str:
+    raw = ip_key(request)
+    return hashlib.sha256(f"{_IP_HASH_SALT}:{raw}".encode()).hexdigest()[:12]
 
 
 @router.post("", status_code=204)
-@limiter.limit("10/minute")
+@limiter.limit("5/minute")
 async def report_client_error(
     request: Request,
     body: ClientError,
-    user_id: str = Depends(get_current_user),
 ):
     """
-    Record a crash the error boundary caught.
+    Record a crash the error boundary caught (signed-in or anonymous).
 
-    Rate limited hard: a crash inside a render loop can fire continuously,
-    and a client that melts down must not be able to melt the log with it.
-
-    Returns 204 and never an error. A failure to report a crash cannot be
-    allowed to cause one — the reader is already looking at a broken screen.
+    Accepts unauthenticated reports so crashes on public routes (/, /privacy,
+    /terms) or before Clerk initializes are still visible. Keyed strictly by
+    proxy-aware client IP (see backend/limiter.py _IP_ONLY_PREFIXES) at
+    5/minute, scrubs tokens/emails/query strings, hashes client IP before
+    logging, and returns empty 204 so no error detail echoes back.
     """
     logger.error(
-        "client crash on %s [%s]: %s | stack=%s",
-        _one_line(body.path) or "?",
-        _one_line(body.component) or "?",
-        _one_line(body.message),
-        _one_line(body.stack),
-        extra={"clerk_user_id": user_id},
+        "client crash on %s [%s] ip_hash=%s: %s | stack=%s",
+        _clean_path(body.path) or "?",
+        _sanitize(body.component) or "?",
+        _client_ip_hash(request),
+        _sanitize(body.message),
+        _sanitize(body.stack),
     )
     return None

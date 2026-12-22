@@ -174,8 +174,8 @@ def cancel_web_subscription(subscription_id: str) -> bool:
                 status = (check.json().get("data") or {}).get("attributes", {}).get("status")
                 if status in ("cancelled", "expired"):
                     return True
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("subscription status recheck failed (%s)", type(exc).__name__)
         logger.warning("subscription cancel refused (%s)", res.status_code)
         return False
     if res.status_code >= 400:
@@ -265,8 +265,9 @@ def revenuecat_changes(payload: dict) -> list[dict]:
     event = payload.get("event") or {}
     if not isinstance(event, dict):
         return []
-    if _is_production_billing() and event.get("environment") == "SANDBOX":
-        logger.info("ignoring RevenueCat SANDBOX webhook in production")
+    if _is_production_billing() and str(event.get("environment") or "").upper() != "PRODUCTION":
+        logger.info("ignoring non-PRODUCTION RevenueCat webhook in production (env=%s)",
+                    event.get("environment"))
         return []
     kind = event.get("type")
     if not kind:
@@ -360,9 +361,13 @@ def apply_change(user, change: dict) -> bool:
     or it ends a subscription the reader is no longer on."""
     source = change["source"]
     marks = dict(user.billing_event_marks or {})
+    prev_mark = marks.get(source) or 0
     event_ms = change.get("event_ms")
-    if event_ms is not None and event_ms < (marks.get(source) or 0):
-        return False
+    if prev_mark:
+        if event_ms is None and not change.get("force_transfer"):
+            return False
+        if event_ms is not None and event_ms <= prev_mark:
+            return False
 
     target_plan = change["plan"]
     if target_plan == "__keep__":

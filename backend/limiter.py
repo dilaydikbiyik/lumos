@@ -31,18 +31,42 @@ def _subject(token: str) -> str | None:
         return None
 
 
-def reader_key(request: Request) -> str:
-    auth = request.headers.get("authorization", "")
-    if auth.lower().startswith("bearer "):
-        subject = _subject(auth[7:])
-        if subject:
-            return f"user:{subject}"
+# Unauthenticated / shared-secret paths where an Authorization header is NOT a
+# verified Clerk JWT (e.g. RevenueCat webhook auth, cron secret, public error
+# beacon). Keying by an unverified JWT `sub` on these paths would let an
+# attacker forge a fresh random `sub` per request and bypass rate limits.
+_IP_ONLY_PREFIXES = (
+    "/billing/webhook/",
+    "/api/v1/billing/webhook/",
+    "/push/market-sweep",
+    "/api/v1/push/market-sweep",
+    "/client-errors",
+    "/api/v1/client-errors",
+    "/health",
+    "/api/v1/health",
+)
+
+
+def ip_key(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
         # The RIGHTMOST entry: the one Render's proxy appended. The leftmost
         # is whatever the client chose to send.
         return f"ip:{forwarded.split(',')[-1].strip()}"
     return f"ip:{request.client.host if request.client else 'unknown'}"
+
+
+def reader_key(request: Request) -> str:
+    url = getattr(request, "url", None)
+    path = (getattr(url, "path", None) or "")
+    if any(path.startswith(prefix) for prefix in _IP_ONLY_PREFIXES):
+        return ip_key(request)
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        subject = _subject(auth[7:])
+        if subject:
+            return f"user:{subject}"
+    return ip_key(request)
 
 
 limiter = Limiter(key_func=reader_key)

@@ -77,7 +77,7 @@ async def panic_button(
     lang: str = Depends(language),
 ):
     """
-    Panic Button 🫨 — pressed when the market gets scary. No dark patterns:
+    Panic Button — pressed when the market gets scary. No dark patterns:
     we never block selling, we only calm the user according to their OWN
     profile and recall honest facts. Press and outcome are logged — raw
     data for the behaviour mirror.
