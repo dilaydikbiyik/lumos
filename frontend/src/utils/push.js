@@ -32,15 +32,91 @@ export function urlBase64ToUint8Array(base64String) {
 }
 
 /**
- * Can this browser receive WEB push at all? False inside the native shell,
- * whose WebView has no Push API — the store build uses APNs/FCM instead.
+ * Can this device receive push notifications (Web Push on browsers/PWAs, or
+ * native APNs/FCM inside the Capacitor mobile app)?
  */
 export function pushSupported() {
-  if (isNativeApp()) return false
+  if (isNativeApp()) return true
   return typeof window !== 'undefined'
     && 'serviceWorker' in window.navigator
     && 'PushManager' in window
     && 'Notification' in window
+}
+
+/**
+ * Native Capacitor push registration (APNs on iOS, FCM on Android).
+ * Dynamically imports Capacitor plugins so web bundles never pay for them.
+ */
+async function subscribeNativePush() {
+  const { data } = await api.get('/push/public-key')
+  if (!data?.native_available) return false
+
+  const [{ Capacitor }, { PushNotifications }] = await Promise.all([
+    import('@capacitor/core'),
+    import('@capacitor/push-notifications'),
+  ])
+
+  let perm = await PushNotifications.checkPermissions()
+  if (perm.receive === 'prompt') {
+    perm = await PushNotifications.requestPermissions()
+  }
+  if (perm.receive !== 'granted') return false
+
+  const platform = Capacitor.getPlatform()
+  if (platform !== 'ios' && platform !== 'android') return false
+
+  const token = await new Promise((resolve, reject) => {
+    let settled = false
+    let regHandle = null
+    let errHandle = null
+
+    const cleanup = () => {
+      if (regHandle?.remove) regHandle.remove()
+      if (errHandle?.remove) errHandle.remove()
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!settled) {
+        settled = true
+        cleanup()
+        reject(new Error('Native push registration timed out'))
+      }
+    }, 10000)
+
+    Promise.all([
+      PushNotifications.addListener('registration', t => {
+        if (!settled) {
+          settled = true
+          window.clearTimeout(timer)
+          cleanup()
+          resolve(t?.value || '')
+        }
+      }),
+      PushNotifications.addListener('registrationError', err => {
+        if (!settled) {
+          settled = true
+          window.clearTimeout(timer)
+          cleanup()
+          reject(err)
+        }
+      }),
+    ]).then(([rH, eH]) => {
+      regHandle = rH
+      errHandle = eH
+      return PushNotifications.register()
+    }).catch(err => {
+      if (!settled) {
+        settled = true
+        window.clearTimeout(timer)
+        cleanup()
+        reject(err)
+      }
+    })
+  })
+
+  if (!token) return false
+  await api.post('/push/device-token', { platform, token })
+  return true
 }
 
 /**
@@ -55,6 +131,7 @@ export function pushSupported() {
  */
 export async function subscribeToPush() {
   if (!pushSupported()) return false
+  if (isNativeApp()) return subscribeNativePush()
 
   // Whether the server can send BEFORE asking the reader for anything. A
   // deployment with no VAPID keys would otherwise spend a permission grant

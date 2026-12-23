@@ -213,8 +213,10 @@ async def delete_account(db: AsyncSession, clerk_user_id: str) -> bool:
     # Explicit, not left to the foreign key's CASCADE: SQLite enforces no
     # foreign keys by default, and a subscription that outlives its owner is
     # a device that can still be sent notifications for a deleted account.
+    from backend.models.device_push_token import DevicePushToken
     from backend.models.push_subscription import PushSubscription
     await db.execute(sql_delete(PushSubscription).where(PushSubscription.user_id == user.id))
+    await db.execute(sql_delete(DevicePushToken).where(DevicePushToken.user_id == user.id))
     await db.delete(user)
     await db.commit()
     return True

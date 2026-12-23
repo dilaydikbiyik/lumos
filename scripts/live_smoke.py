@@ -369,14 +369,18 @@ def journey(run: Run, client: TestClient, market: str, lang: str, ai_chat: bool)
     c("feedback list (user)", "GET", "/feedback", expect={403})
     c("client error", "POST", "/client-errors", json={"message": "smoke"})
     c("push key", "GET", "/push/public-key")
-    endpoint = f"https://push.example.com/smoke/{uid}"
+    endpoint = f"https://fcm.googleapis.com/fcm/send/smoke-{uid}"
     c("push subscribe", "POST", "/push/subscribe",
       json={"endpoint": endpoint, "keys": {"p256dh": "BSmoke", "auth": "smoke"}})
+    dev_token = f"smoke-device-token-{uid}"
+    c("push device token", "POST", "/push/device-token",
+      json={"platform": "ios", "token": dev_token})
     c("push sweep (no secret)", "POST", "/push/market-sweep", expect={404})
     if settings.CRON_SECRET:
         c("push sweep", "POST", "/push/market-sweep",
           headers={"X-Lumos-Cron": settings.CRON_SECRET})
     c("push unsubscribe", "DELETE", "/push/subscribe", params={"endpoint": endpoint})
+    c("push device delete", "DELETE", "/push/device-token", params={"token": dev_token})
 
     # ── admin: refused, then granted ────────────────────────────────────────
     c("admin stats (user)", "GET", "/admin/stats", expect={403})

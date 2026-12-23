@@ -24,6 +24,7 @@ import backend.models.user  # noqa: F401, E402
 import backend.models.holding  # noqa: F401, E402
 import backend.models.feedback  # noqa: F401, E402
 import backend.models.push_subscription  # noqa: F401, E402
+import backend.models.device_push_token  # noqa: F401, E402
 
 target_metadata = Base.metadata
 

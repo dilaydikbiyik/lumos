@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from typing import Literal
 
 from backend.config import settings
 from backend.i18n import t
@@ -24,10 +25,11 @@ from backend.services.behavior_coach import drop_message, rise_message
 from backend.db.database import get_db
 from backend.middleware.language import language
 from backend.middleware.verify_clerk import get_current_user
+from backend.models.device_push_token import DevicePushToken
 from backend.models.push_subscription import PushSubscription
 from backend.models.user import User
 from backend.repositories import user_repository
-from backend.services import push_service
+from backend.services import native_push_service, push_service
 
 router = APIRouter()
 logger = logging.getLogger("lumos.push")
@@ -53,6 +55,18 @@ class SubscribeRequest(BaseModel):
         return value
 
 
+class DeviceTokenRequest(BaseModel):
+    platform: Literal["ios", "android"]
+    token: str = Field(min_length=16, max_length=512)
+
+    @field_validator("token")
+    @classmethod
+    def _check_token(cls, value: str) -> str:
+        if not native_push_service.is_valid_device_token("ios", value):
+            raise ValueError("Invalid native push device token")
+        return value
+
+
 @router.get("/public-key")
 async def get_public_key():
     """
@@ -63,7 +77,11 @@ async def get_public_key():
     offering them and failing at the last step — which would spend the
     reader's permission on nothing.
     """
-    return {"available": push_service.is_configured(), "public_key": push_service.public_key()}
+    return {
+        "available": push_service.is_configured(),
+        "public_key": push_service.public_key(),
+        "native_available": native_push_service.is_configured(),
+    }
 
 
 @router.post("/subscribe")
@@ -169,6 +187,86 @@ async def unsubscribe(
     return {"subscribed": False}
 
 
+@router.post("/device-token")
+@limiter.limit("10/minute")
+async def register_device_token(
+    request: Request,
+    body: DeviceTokenRequest,
+    user_id: str = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    lang: str = Depends(language),
+):
+    """Register or refresh a native mobile push token (APNs on iOS, FCM on Android)."""
+    user = await user_repository.get_or_create(db, user_id)
+
+    existing = (await db.execute(
+        select(DevicePushToken).where(DevicePushToken.token == body.token)
+    )).scalar_one_or_none()
+
+    if existing:
+        existing.user_id = user.id
+        existing.platform = body.platform
+        existing.lang = lang
+        existing.failed_at = None
+    else:
+        active_ids = (await db.execute(
+            select(DevicePushToken.id)
+            .where(
+                DevicePushToken.user_id == user.id,
+                DevicePushToken.failed_at.is_(None),
+            )
+            .order_by(DevicePushToken.id.asc())
+        )).scalars().all()
+        if len(active_ids) >= MAX_SUBSCRIPTIONS_PER_USER:
+            evict = active_ids[: len(active_ids) - MAX_SUBSCRIPTIONS_PER_USER + 1]
+            await db.execute(
+                delete(DevicePushToken).where(DevicePushToken.id.in_(evict))
+            )
+
+        from sqlalchemy.exc import IntegrityError
+
+        try:
+            async with db.begin_nested():
+                db.add(DevicePushToken(
+                    user_id=user.id,
+                    platform=body.platform,
+                    token=body.token,
+                    lang=lang,
+                ))
+        except IntegrityError:
+            winner = (await db.execute(
+                select(DevicePushToken).where(DevicePushToken.token == body.token)
+            )).scalar_one_or_none()
+            if winner:
+                winner.user_id = user.id
+                winner.platform = body.platform
+                winner.lang = lang
+                winner.failed_at = None
+
+    await db.commit()
+    return {"registered": True}
+
+
+@router.delete("/device-token")
+@limiter.limit("10/minute")
+async def unregister_device_token(
+    request: Request,
+    token: str = Query(..., min_length=16, max_length=512),
+    user_id: str = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Remove a native mobile push token for the current user."""
+    user = await user_repository.get_or_create(db, user_id)
+    await db.execute(
+        delete(DevicePushToken).where(
+            DevicePushToken.token == token,
+            DevicePushToken.user_id == user.id,
+        )
+    )
+    await db.commit()
+    return {"registered": False}
+
+
 # The minimum move worth waking somebody for. Same threshold the chart uses
 # to decide whether to show a grounding note at all: below this the honest
 # response is silence, and an app that pings about a 0.4% wobble teaches the
@@ -211,29 +309,46 @@ async def market_sweep(
     if not secret or not hmac.compare_digest(request.headers.get("X-Lumos-Cron", ""), secret):
         raise HTTPException(status_code=404)
 
-    if not push_service.is_configured():
+    web_ready = push_service.is_configured()
+    native_ready = native_push_service.is_configured()
+    if not (web_ready or native_ready):
         return {"checked": 0, "notified": 0, "reason": "push not configured"}
 
     cutoff = datetime.now(timezone.utc) - timedelta(hours=NOTIFY_COOLDOWN_HOURS)
-    subs = (await db.execute(
-        select(PushSubscription).where(
-            PushSubscription.failed_at.is_(None),
-            or_(PushSubscription.last_notified_at.is_(None),
-                PushSubscription.last_notified_at < cutoff),
-        )
-    )).scalars().all()
+    subs: list[PushSubscription] = []
+    if web_ready:
+        subs = list((await db.execute(
+            select(PushSubscription).where(
+                PushSubscription.failed_at.is_(None),
+                or_(PushSubscription.last_notified_at.is_(None),
+                    PushSubscription.last_notified_at < cutoff),
+            )
+        )).scalars().all())
+
+    device_tokens: list[DevicePushToken] = []
+    if native_ready:
+        device_tokens = list((await db.execute(
+            select(DevicePushToken).where(
+                DevicePushToken.failed_at.is_(None),
+                or_(DevicePushToken.last_notified_at.is_(None),
+                    DevicePushToken.last_notified_at < cutoff),
+            )
+        )).scalars().all())
 
     checked = 0
     notified = 0
     # Grouped by user so a reader with a phone and a laptop costs one price
     # lookup rather than two.
-    by_user: dict[int, list[PushSubscription]] = {}
+    by_user_web: dict[int, list[PushSubscription]] = {}
     for sub in subs:
-        by_user.setdefault(sub.user_id, []).append(sub)
+        by_user_web.setdefault(sub.user_id, []).append(sub)
+    by_user_native: dict[int, list[DevicePushToken]] = {}
+    for dev in device_tokens:
+        by_user_native.setdefault(dev.user_id, []).append(dev)
 
     # Batch-load all candidate users and their holdings up front (2 queries
     # total instead of 2*N inside the sweep loop).
-    user_ids = list(by_user)
+    user_ids = list(dict.fromkeys([*by_user_web, *by_user_native]))
     users_by_id: dict[int, User] = {}
     holdings_by_user: dict[int, list] = {}
     if user_ids:
@@ -249,7 +364,9 @@ async def market_sweep(
         for h in holding_rows:
             holdings_by_user.setdefault(h.user_id, []).append(h)
 
-    for uid, rows in by_user.items():
+    for uid in user_ids:
+        web_rows = by_user_web.get(uid, [])
+        native_rows = by_user_native.get(uid, [])
         checked += 1
         user = users_by_id.get(uid)
         if user is None:
@@ -272,28 +389,49 @@ async def market_sweep(
             continue
 
         compose = drop_message if move < 0 else rise_message
-        sent = await push_service.send_to_user(
-            db, uid,
-            localize=lambda lang, _c=compose, _lt=user.loss_tolerance or "medium": (
-                t("push.move_title", lang), _c(_lt, lang=lang)
-            ),
-            url="/holdings",
-            # One tag per reader per sweep: the service worker replaces
-            # rather than stacks, so a second notification about the same
-            # move cannot pile up on their lock screen.
-            tag="lumos-market-move",
-            subscriptions=rows,
+        localize = lambda lang, _c=compose, _lt=user.loss_tolerance or "medium": (  # noqa: E731
+            t("push.move_title", lang), _c(_lt, lang=lang)
         )
-        if sent:
-            notified += 1
-            await db.execute(
-                update(PushSubscription)
-                .where(
-                    PushSubscription.id.in_([r.id for r in rows]),
-                    PushSubscription.failed_at.is_(None),
-                )
-                .values(last_notified_at=datetime.now(timezone.utc))
+        sent_web = 0
+        if web_rows:
+            sent_web = await push_service.send_to_user(
+                db, uid,
+                localize=localize,
+                url="/holdings",
+                tag="lumos-market-move",
+                subscriptions=web_rows,
             )
+        sent_native = 0
+        if native_rows:
+            sent_native = await native_push_service.send_to_user(
+                db, uid,
+                localize=localize,
+                url="/holdings",
+                tag="lumos-market-move",
+                tokens=native_rows,
+            )
+
+        if sent_web or sent_native:
+            notified += 1
+            now = datetime.now(timezone.utc)
+            if sent_web and web_rows:
+                await db.execute(
+                    update(PushSubscription)
+                    .where(
+                        PushSubscription.id.in_([r.id for r in web_rows]),
+                        PushSubscription.failed_at.is_(None),
+                    )
+                    .values(last_notified_at=now)
+                )
+            if sent_native and native_rows:
+                await db.execute(
+                    update(DevicePushToken)
+                    .where(
+                        DevicePushToken.id.in_([r.id for r in native_rows]),
+                        DevicePushToken.failed_at.is_(None),
+                    )
+                    .values(last_notified_at=now)
+                )
             await db.commit()
 
     return {"checked": checked, "notified": notified}

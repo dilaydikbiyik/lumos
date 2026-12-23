@@ -14,7 +14,7 @@ pydantic-settings==2.9.1
 # fixed release. Verification pins RS256, so its algorithm-confusion issue was
 # not exploitable here, but auth should not rest on an abandoned library.
 PyJWT[crypto]==2.15.1
-httpx==0.28.1
+httpx[http2]==0.28.1
 
 # ── AI — provider-agnostic (AI_PROVIDER env var selects one) ─────────────────
 anthropic==0.112.0

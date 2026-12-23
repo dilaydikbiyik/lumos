@@ -99,20 +99,18 @@ export default function InstallHint() {
     } catch { /* a dismissed OS dialog is not an error */ }
   }
 
-  // Inside the store build there is nothing to install and no Web Push to
-  // ask for. Native push arrives with the APNs/FCM work, which needs the
-  // store accounts — until then the honest card here is no card.
-  if (dismissed || isNativeApp()) return null
+  if (dismissed) return null
 
-  // Installed, and that is where the old version stopped — which left the
-  // feature one step short of working. Being on the home screen is what
-  // makes push POSSIBLE on iOS; it does not grant it. So the card changes
-  // its ask rather than disappearing: the reader who just installed is
-  // exactly the reader who will say yes.
-  if (isStandaloneDisplay(window.matchMedia, window.navigator)) {
+  const native = isNativeApp()
+  const standalone = native || isStandaloneDisplay(window.matchMedia, window.navigator)
+
+  // Inside the store build OR an installed home-screen PWA, offer the push
+  // opt-in card (never PWA install steps). Native builds use APNs/FCM; PWAs
+  // use Web Push. Both require a user gesture before asking the OS.
+  if (standalone) {
     const canAsk = pushSupported()
-      && window.Notification.permission === 'default'
       && !granted
+      && (native || window.Notification.permission === 'default')
     if (!canAsk) return null
     return (
       <div className="card" style={{ borderColor: 'var(--firefly-dim)' }}>

@@ -34,6 +34,14 @@ class Settings(BaseSettings):
 
     # AI provider: "gemini" (free tier) or "anthropic"
     AI_PROVIDER: str = "gemini"
+    # Hard wall-clock budget across the entire provider failover chain so a
+    # user never stalls through 16+ retries during an outage.
+    AI_REQUEST_DEADLINE_SECONDS: float = 25.0
+    # Circuit-breaker cooldown windows (seconds) for rate-limited, transient,
+    # and auth-failed provider/key slots.
+    AI_COOLDOWN_QUOTA_SECONDS: float = 120.0
+    AI_COOLDOWN_TRANSIENT_SECONDS: float = 30.0
+    AI_COOLDOWN_AUTH_SECONDS: float = 300.0
     ANTHROPIC_API_KEY: str = ""   # set in .env before using AI features
     GEMINI_API_KEY: str = ""      # https://aistudio.google.com/apikey — free tier
     GEMINI_API_KEY_2: str = ""    # Optional: extra quota from a 2nd Google account
@@ -67,6 +75,17 @@ class Settings(BaseSettings):
     # app notify every user at will.
     CRON_SECRET: str = ""
 
+    # ── Native Push (APNs + FCM HTTP v1) ──────────────────────────────────
+    # Pure JWT + HTTP/2 (APNs) and OAuth2 service-account (FCM v1) delivery
+    # for Capacitor iOS/Android builds. Empty values keep native push dormant.
+    APNS_KEY_P8: str = ""         # contents of AuthKey_XXXX.p8 (literal \n allowed)
+    APNS_KEY_ID: str = ""         # 10-char Apple Key ID
+    APNS_TEAM_ID: str = ""        # 10-char Apple Developer Team ID
+    APNS_BUNDLE_ID: str = "app.lumos.mobile"
+    APNS_USE_SANDBOX: bool = False
+    # Firebase service account JSON string (for FCM HTTP v1 on Android/iOS).
+    FCM_SERVICE_ACCOUNT_JSON: str = ""
+
     # ── Billing ───────────────────────────────────────────────────────────
     # Web: Lemon Squeezy, the merchant of record — it sells, charges and
     # remits VAT in all three markets, and accepts an individual seller in
@@ -97,6 +116,12 @@ class Settings(BaseSettings):
     CLERK_PUBLISHABLE_KEY: str = ""
     CLERK_SECRET_KEY: str = ""
     CLERK_JWT_ISSUER: str = ""
+
+    # Commercial market data providers (auto uses licensed provider when keyed,
+    # falling back to yfinance for any missing symbol or outage).
+    MARKET_DATA_PROVIDER: Literal["auto", "yfinance", "eodhd", "twelvedata"] = "auto"
+    EODHD_API_KEY: str = ""       # https://eodhd.com — US, BIST (.IS), XETRA (.DE), LSE (.L)
+    TWELVEDATA_API_KEY: str = ""  # https://twelvedata.com — global equities & ETFs
 
     # Exchange Rate (optional)
     EXCHANGE_RATE_API_KEY: str = ""
