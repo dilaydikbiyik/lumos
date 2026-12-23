@@ -1,30 +1,18 @@
 # Lumos: progress (handoff)
 
-Updated: 2026-12-22. Overwritten each session; history is in `todo.md` -> "Session log".
+Updated: 2026-12-23. Overwritten each session; history is in `todo.md` -> "Session log".
 
 ## Current state
 
-- `main` is synced with `origin/main` at `40602fa` (CI run `#51160476620` green across Docker, Frontend, Backend, and `pyright`).
-- **18 uncommitted frontend files** ready for review/commit (UI polish + missing `guide.steps.1..5.tip` fix):
-  - **Missing i18n keys fixed:** Added country-neutral `guide.steps.1..5.tip` in `tr.json`, `en.json`, `de.json`; guarded tip rendering with `i18n.exists(...)` in `BeginnerGuide.jsx`; added regression test in `locales.test.js`.
-  - **Mobile header & nav bleed-through fixed:** `.navbar` (`var(--bg)`) and `.bottom-nav` (`#0C0E18`) are now 100% opaque with clean edge shadows; `.lumos-brand` roaming firefly dots and top offset are scoped to `hero={true}` so the compact header wordmark aligns cleanly with the pickers and avatar.
-  - **Visual & layout cleanup:** Replaced muddy black card shadows with crisp subtle elevation (`--shadow`), tightened card radii (`16px`/`10px`), removed double mobile bottom void (`.page-content`), converted `BeginnerGuide` 5-step row into an equal-width 5-column segmented bar without loud amber outer border, added styled `.header-select` dropdowns, standardized all accordion chevrons (`Section`, `BeginnerGuide`, `RecommendPage`, `HomeRoutes`, `PurchaseChecks`, `NewsDigest`) onto `Icon` (`chevronDown`), and replaced dashed wireframe boxes (`PathInvitation`, `RealEstatePathNotice`, `PracticeMode`, `ExplorePage`) with elevated cards.
-- **Full verification gate (`./scripts/check.sh`) passed:** `git diff --check` clean, `ruff` clean, **1,390 passed / 1 skipped** pytest, `eslint` clean, **264 passed** (27 files) vitest, Vite build clean, **18 Alembic migrations** green.
+- `main` is synced with `origin/main` at `e31e49d` (clean mobile UI + wordmark fix).
+- **Uncommitted production-readiness package** ready for review/commit:
+  - **AI resilience (`backend/services/ai_service.py`):** Global wall-clock deadline (`AI_REQUEST_DEADLINE_SECONDS=25`, ContextVar-scoped), thread-safe per-provider & per-key-slot circuit-breaker cooldowns (quota/transient/auth), and pooled `httpx.Client` / `Anthropic` / `genai.Client` instances (`backend/tests/test_ai_resilience.py`).
+  - **Commercial market data (`backend/services/market_data_providers.py`, `market_data.py`):** Licensed EODHD and Twelve Data adapters with US/BIST/XETRA/LSE/FX symbol normalization, pooled HTTP, automatic fallback to `yfinance` for unsupported/missing symbols, and `/health` `data_sources.commercial_market_data` indicator (`backend/tests/test_market_data_providers.py`).
+  - **Native Push end-to-end (`backend/models/device_push_token.py`, `native_push_service.py`, `routers/push.py`, `frontend/src/utils/push.js`, `InstallHint.jsx`):** Alembic migration `a8d2f5c1e904`, `POST`/`DELETE /push/device-token`, pure PyJWT+httpx APNs HTTP/2 & FCM HTTP v1 delivery, dead-token retirement, unified web+native `/push/market-sweep`, account-deletion erasure, and Capacitor `@capacitor/push-notifications` registration (`backend/tests/test_native_push.py`).
+  - **Deploy & CSP hardening:** Enforced `Content-Security-Policy` in `frontend/vercel.json`, added `httpx[http2]` to `backend/requirements.txt`, documented all new env vars in `.env.example` and `render.yaml`, updated `scripts/live_smoke.py`.
+- **Full verification gate passed:** `ruff` clean, `pyright` **0 errors**, **1,410 passed / 1 skipped** pytest, `eslint` clean, **264 passed** vitest, Vite build clean, **19 Alembic migrations** green on empty DB.
 
 ## Next step
 
-1. Review the 18 uncommitted frontend changes, commit, and push to deploy on Vercel.
-2. Re-check `/profile`, `/dashboard`, `/holdings`, and `/recommend` on mobile Safari after deploy.
-3. Flip `Content-Security-Policy-Report-Only` -> `Content-Security-Policy` in `frontend/vercel.json` once verified clean on production.
-4. Start Phase 2/3 from `docs/LUMOS_GLOBAL_MASTER_PLAN.md`: AI infrastructure hardening (`ai_service.py` client pooling, cooldown, global deadline, SSE) and `Liabilities`/Net Worth + Progressive Disclosure.
-
-## Open decisions (owner)
-
-- Legal review (`docs/legal-review-brief.md` q11 + US SEC / UK FCA / EU MiFID II boundaries for global analytical tiers).
-- Confirm Clerk uses email **code** (OTP) rather than magic links for native store builds.
-- Confirm native push (APNs/FCM) scope for store v1 vs. deferring to Phase 4.
-- Commercial market-data provider selection to replace `yfinance` before paid global launch.
-
-## Owner-only steps
-
-`todo.md` -> "SENİN LİSTEN": custom domain, Clerk production instance + `capacitor://localhost` origin, Apple Developer + Xcode (`npx cap add ios`), Google Play Console, Render env (`VAPID_*`, `CRON_SECRET`, `SENTRY_DSN`, billing keys, `ALLOWED_ORIGINS`), cron-job.org market sweep, enforce CSP in `vercel.json`.
+1. Commit and push these production-readiness changes (wait for user confirmation).
+2. Owner-only dashboard/account actions before public launch: custom domain + Clerk Production instance, Render/Vercel env keys (`SENTRY_DSN`, `VAPID_*`, `CRON_SECRET`, `EODHD_API_KEY` or `TWELVEDATA_API_KEY`, `APNS_*`/`FCM_SERVICE_ACCOUNT_JSON`), cron-job.org market sweep, Apple Developer + Xcode/TestFlight + Play Console, and legal review (`docs/legal-review-brief.md`).

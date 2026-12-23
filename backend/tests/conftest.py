@@ -90,9 +90,12 @@ def _reset_rate_limiter():
     reordered.
     """
     from backend.limiter import limiter
+    from backend.services import ai_service
 
     limiter.reset()
+    ai_service.reset_runtime_state()
     yield
+    ai_service.reset_runtime_state()
 
 
 @pytest.fixture(autouse=True)

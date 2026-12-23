@@ -37,7 +37,7 @@ def test_health_reports_keyed_sources_without_leaking_values(client):
     something says so. This endpoint answers "is it set", never "what is it".
     """
     body = client.get("/health").json()
-    assert set(body["data_sources"]) == {"tcmb_evds", "fred"}
+    assert set(body["data_sources"]) == {"tcmb_evds", "fred", "commercial_market_data"}
     # A deployment with no admin cannot be managed from inside the app;
     # finding that out used to require signing in and being refused.
     assert isinstance(body["has_admin"], bool)
@@ -47,7 +47,14 @@ def test_health_reports_keyed_sources_without_leaking_values(client):
     from backend.config import settings
 
     rendered = client.get("/health").text
-    for secret in (settings.FRED_API_KEY, settings.TCMB_EVDS_API_KEY,
-                   settings.CLERK_SECRET_KEY):
+    for secret in (
+        settings.FRED_API_KEY,
+        settings.TCMB_EVDS_API_KEY,
+        settings.EODHD_API_KEY,
+        settings.TWELVEDATA_API_KEY,
+        settings.APNS_KEY_P8,
+        settings.FCM_SERVICE_ACCOUNT_JSON,
+        settings.CLERK_SECRET_KEY,
+    ):
         if secret:
             assert secret not in rendered

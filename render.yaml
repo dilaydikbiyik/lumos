@@ -48,6 +48,19 @@ services:
         sync: false
       - key: FRONTEND_URL
         sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Commercial market data (auto prefers EODHD / Twelve Data when keyed,
+      # falling back to yfinance for missing symbols or outages)
+      - key: MARKET_DATA_PROVIDER
+        value: auto
+      - key: EODHD_API_KEY
+        sync: false
+      - key: TWELVEDATA_API_KEY
+        sync: false
+      # AI wall-clock deadline across failover providers
+      - key: AI_REQUEST_DEADLINE_SECONDS
+        value: "25"
       # Free-tier cross-provider fallback keys (gemini -> groq -> openrouter);
       # optional — the chain skips providers whose key is missing
       - key: GROQ_API_KEY
@@ -81,6 +94,19 @@ services:
       # triggers because a free instance has no scheduler. Empty disables
       # the endpoint outright rather than leaving it open.
       - key: CRON_SECRET
+        sync: false
+      # ── Native Push (APNs + FCM HTTP v1) ──
+      - key: APNS_KEY_P8
+        sync: false
+      - key: APNS_KEY_ID
+        sync: false
+      - key: APNS_TEAM_ID
+        sync: false
+      - key: APNS_BUNDLE_ID
+        value: app.lumos.mobile
+      - key: APNS_USE_SANDBOX
+        value: "false"
+      - key: FCM_SERVICE_ACCOUNT_JSON
         sync: false
 
       - key: LEMONSQUEEZY_API_KEY

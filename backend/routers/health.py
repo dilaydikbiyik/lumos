@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from backend.db.database import engine as async_engine
 from backend.config import settings
-from backend.services import push_service
+from backend.services import market_data_providers, native_push_service, push_service
 from sqlalchemy import text
 
 logger = logging.getLogger("lumos.health")
@@ -123,9 +123,10 @@ async def health_check(response: Response):
         "data_sources": {
             "tcmb_evds": bool(settings.TCMB_EVDS_API_KEY),
             "fred": bool(settings.FRED_API_KEY),
+            "commercial_market_data": market_data_providers.is_commercial_configured(),
         },
         # A BOOLEAN, like every other keyed source here. Whether this
         # deployment can send notifications is operationally useful; the key
         # itself never leaves the environment.
-        "push": push_service.is_configured(),
+        "push": push_service.is_configured() or native_push_service.is_configured(),
     }

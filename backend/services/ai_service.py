@@ -5,11 +5,13 @@ Exposes chat() and generate_text() backed by the provider selected via
 settings.AI_PROVIDER ("gemini" or "anthropic"). Gemini's free tier is the
 development default; Anthropic can be enabled by switching the env var.
 """
+from contextvars import ContextVar
 import hashlib
 import logging
+import threading
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import HTTPException
 
@@ -75,6 +77,113 @@ class _EmptyResponseError(Exception):
     Using a domain-specific exception keeps HTTP concepts out of the service layer.
     """
 
+
+class _DeadlineExceeded(Exception):
+    """Total wall-clock budget for this AI request has been spent."""
+
+
+# ── Runtime resilience state: cooldowns + pooled HTTP/SDK clients ─────────────
+# Protected by locks because FastAPI runs sync AI adapters in a worker thread
+# pool via asyncio.to_thread. Call reset_runtime_state() in test teardown so
+# cooldowns never bleed across isolated unit tests.
+
+_state_lock = threading.Lock()
+_cooldowns: dict[str, float] = {}
+_openai_http_client: Any = None
+_anthropic_clients: dict[tuple[str, int], Any] = {}
+_gemini_clients: dict[tuple[str, int, int], Any] = {}
+_current_deadline: ContextVar[Optional[float]] = ContextVar("lumos_ai_deadline", default=None)
+
+
+def _active_deadline(deadline: Optional[float] = None) -> Optional[float]:
+    return deadline if deadline is not None else _current_deadline.get()
+
+
+def _is_cooled_down(key: str) -> bool:
+    now = time.monotonic()
+    with _state_lock:
+        expiry = _cooldowns.get(key)
+        if expiry is None:
+            return False
+        if now >= expiry:
+            _cooldowns.pop(key, None)
+            return False
+        return True
+
+
+def _cool_down(key: str, seconds: float) -> None:
+    if seconds <= 0:
+        return
+    with _state_lock:
+        _cooldowns[key] = time.monotonic() + seconds
+
+
+def _remaining_timeout(deadline: Optional[float], default_timeout: float) -> float:
+    """Clamp per-call timeout to the remaining request deadline."""
+    if deadline is None:
+        return default_timeout
+    remaining = deadline - time.monotonic()
+    if remaining <= 0.05:
+        raise _DeadlineExceeded("AI request deadline exceeded")
+    return min(default_timeout, remaining)
+
+
+def _get_openai_http_client():
+    import httpx
+
+    global _openai_http_client
+    with _state_lock:
+        if _openai_http_client is None or getattr(_openai_http_client, "is_closed", False):
+            _openai_http_client = httpx.Client(
+                limits=httpx.Limits(
+                    max_connections=32,
+                    max_keepalive_connections=16,
+                    keepalive_expiry=30.0,
+                )
+            )
+        return _openai_http_client
+
+
+def _get_anthropic_client(api_key: str):
+    from anthropic import Anthropic
+
+    cache_key = (api_key, id(Anthropic))
+    with _state_lock:
+        client = _anthropic_clients.get(cache_key)
+        if client is None:
+            client = Anthropic(api_key=api_key, timeout=60.0)
+            _anthropic_clients[cache_key] = client
+        return client
+
+
+def _get_gemini_client(api_key: str, timeout_ms: int):
+    from google import genai
+    from google.genai import types as genai_types
+
+    cache_key = (api_key, timeout_ms, id(genai.Client))
+    with _state_lock:
+        client = _gemini_clients.get(cache_key)
+        if client is None:
+            http_options = genai_types.HttpOptions(timeout=timeout_ms)
+            client = genai.Client(api_key=api_key, http_options=http_options)
+            _gemini_clients[cache_key] = client
+        return client
+
+
+def reset_runtime_state() -> None:
+    """Clear circuit-breaker cooldowns and pooled clients (used by tests)."""
+    global _openai_http_client
+    with _state_lock:
+        _cooldowns.clear()
+        _anthropic_clients.clear()
+        _gemini_clients.clear()
+        if _openai_http_client is not None:
+            try:
+                _openai_http_client.close()
+            except Exception:
+                pass
+            _openai_http_client = None
+
 # Free-quota strategy: every Gemini model has its OWN free-tier quota.
 # On 429 (quota) or 503 (overload) we fall to the next model — the user
 # gets an answer from a slightly lighter model instead of an error.
@@ -93,23 +202,30 @@ GEMINI_MODEL = GEMINI_MODEL_CHAIN[0]  # backwards compatibility (tests/logs)
 def _anthropic_chat(
     messages: list[dict], system: str, max_tokens: int,
     model_chain: Optional[list[str]] = None,
+    deadline: Optional[float] = None,
 ) -> str:
     import anthropic
-    from anthropic import Anthropic
     from anthropic.types import Message, MessageParam, TextBlock
     from typing import cast as tcast
 
     if not settings.ANTHROPIC_API_KEY:
         raise _ProviderUnavailable("anthropic: no API key configured")
+    if _is_cooled_down("provider:anthropic"):
+        raise _ProviderUnavailable("anthropic: in cooldown")
 
     chain = model_chain or [ANTHROPIC_MODEL]
-    client = Anthropic(api_key=settings.ANTHROPIC_API_KEY, timeout=60.0)
+    client = _get_anthropic_client(settings.ANTHROPIC_API_KEY)
     typed_messages: list[MessageParam] = [
         {"role": m["role"], "content": m["content"]} for m in messages
     ]
 
     last_exc: Optional[Exception] = None
+    eff_deadline = _active_deadline(deadline)
     for i, model in enumerate(chain):
+        slot_key = f"anthropic:{model}"
+        if _is_cooled_down(slot_key):
+            continue
+        req_timeout = _remaining_timeout(eff_deadline, 60.0)
         try:
             # cast: create() returns Message|Stream union; we never pass stream=True so it's always Message
             response = tcast(Message, client.messages.create(
@@ -117,6 +233,7 @@ def _anthropic_chat(
                 max_tokens=max_tokens,
                 system=system,
                 messages=typed_messages,
+                timeout=req_timeout,
             ))
             text = "".join(
                 block.text for block in (response.content or []) if isinstance(block, TextBlock) and block.text
@@ -126,6 +243,9 @@ def _anthropic_chat(
             if i > 0:
                 logger.info("anthropic_fallback served_by=%s", model)
             return text
+        except anthropic.AuthenticationError as exc:
+            _cool_down("provider:anthropic", settings.AI_COOLDOWN_AUTH_SECONDS)
+            raise _ProviderUnavailable(f"anthropic auth failed: {exc}") from exc
         except (
             anthropic.RateLimitError,
             anthropic.APITimeoutError,
@@ -133,11 +253,18 @@ def _anthropic_chat(
             anthropic.InternalServerError,
             _EmptyResponseError,
         ) as exc:
+            cd = (
+                settings.AI_COOLDOWN_QUOTA_SECONDS
+                if isinstance(exc, anthropic.RateLimitError)
+                else settings.AI_COOLDOWN_TRANSIENT_SECONDS
+            )
+            _cool_down(slot_key, cd)
             logger.warning("anthropic model=%s failed (%s) — trying next", model, type(exc).__name__)
             last_exc = exc
             continue
         except anthropic.BadRequestError as exc:
             if "credit balance" in str(exc):
+                _cool_down("provider:anthropic", settings.AI_COOLDOWN_QUOTA_SECONDS)
                 logger.warning("anthropic model=%s credit exhausted — trying next", model)
                 last_exc = exc
                 continue
@@ -176,12 +303,26 @@ def _gemini_call_model(client, model: str, contents, system: str, max_tokens: in
 GEMINI_TIMEOUT_SECONDS = 60
 
 
+def _gemini_timeout_ms(deadline: Optional[float]) -> int:
+    """Timeout in milliseconds for the Gemini SDK, bucketed for client reuse."""
+    if deadline is None:
+        return GEMINI_TIMEOUT_SECONDS * 1000
+    rem = _remaining_timeout(deadline, float(GEMINI_TIMEOUT_SECONDS))
+    # Quantise to 5-second buckets so pooled clients stay bounded per key
+    # while still respecting the remaining wall-clock deadline.
+    bucket_s = max(1, min(GEMINI_TIMEOUT_SECONDS, int((rem + 4.99) // 5 * 5)))
+    return min(bucket_s, max(1, int(rem))) * 1000
+
+
 def _gemini_chat(
     messages: list[dict], system: str, max_tokens: int,
     model_chain: Optional[list[str]] = None,
+    deadline: Optional[float] = None,
 ) -> str:
-    from google import genai
     from google.genai import types as genai_types
+
+    if _is_cooled_down("provider:gemini"):
+        raise _ProviderUnavailable("gemini: in cooldown")
 
     chain = model_chain or GEMINI_MODEL_CHAIN
 
@@ -192,6 +333,8 @@ def _gemini_chat(
         settings.GEMINI_API_KEY_3,
         settings.GEMINI_API_KEY_4,
     ] if k]
+    if not keys:
+        raise _ProviderUnavailable("gemini: no API keys configured")
 
     # Convert messages once
     contents = [
@@ -202,20 +345,19 @@ def _gemini_chat(
         for m in messages
     ]
 
-    # A wall-clock limit per call. Without it a hung request holds a
-    # thread-pool worker open indefinitely AND the failover chain never runs,
-    # because nothing ever fails — the app just stops answering. The
-    # OpenAI-compatible adapter has had 60s from the start; this is the same
-    # bound for the other provider. Milliseconds, per the SDK.
-    http_options = genai_types.HttpOptions(timeout=GEMINI_TIMEOUT_SECONDS * 1000)
-    clients = [genai.Client(api_key=k, http_options=http_options) for k in keys]
-
     # MODEL-major order: the best model is tried on ALL keys before
     # stepping down a model. When one key's quota runs out the user
     # sacrifices a key, not quality.
+    eff_deadline = _active_deadline(deadline)
     last_exc: Optional[Exception] = None
     for model_idx, model in enumerate(chain):
-        for key_idx, client in enumerate(clients):
+        for key_idx, api_key in enumerate(keys):
+            key_slot = f"gemini:k{key_idx + 1}"
+            model_slot = f"gemini:k{key_idx + 1}:{model}"
+            if _is_cooled_down(key_slot) or _is_cooled_down(model_slot):
+                continue
+            timeout_ms = _gemini_timeout_ms(eff_deadline)
+            client = _get_gemini_client(api_key, timeout_ms)
             try:
                 reply = _gemini_call_model(client, model, contents, system, max_tokens)
                 if key_idx > 0 or model_idx > 0:
@@ -223,13 +365,19 @@ def _gemini_chat(
                         "gemini_fallback served_by=%s key_slot=%d", model, key_idx + 1
                     )
                 return reply
+            except _DeadlineExceeded:
+                raise
             except Exception as exc:
                 # ANY failure (quota 429, overload 5xx, bad-request 400, invalid
-                # key, safety block, empty response) — try the next key/model,
-                # then hand off to the next PROVIDER. One provider's error must
-                # never crash the whole request; that was defeating the failover
-                # chain (Gemini erroring meant OpenRouter was never reached).
+                # key, safety block, empty response) — cool down this slot so
+                # subsequent requests skip it, then try the next key/model.
                 code = getattr(exc, "code", None)
+                if code in (401, 403) or "API_KEY_INVALID" in str(exc):
+                    _cool_down(key_slot, settings.AI_COOLDOWN_AUTH_SECONDS)
+                elif code == 429:
+                    _cool_down(model_slot, settings.AI_COOLDOWN_QUOTA_SECONDS)
+                else:
+                    _cool_down(model_slot, settings.AI_COOLDOWN_TRANSIENT_SECONDS)
                 logger.warning(
                     "gemini key=%d model=%s failed (code=%s type=%s) — trying next",
                     key_idx + 1, model, code, type(exc).__name__,
@@ -248,6 +396,7 @@ def _openai_compatible_chat(
     provider: str, base_url: str, api_key: str,
     messages: list[dict], system: str, max_tokens: int,
     model_chain: list[str], extra_headers: Optional[dict] = None,
+    deadline: Optional[float] = None,
 ) -> str:
     """
     Chat via any OpenAI-compatible /chat/completions endpoint. Groq and
@@ -262,6 +411,8 @@ def _openai_compatible_chat(
 
     if not api_key:
         raise _ProviderUnavailable(f"{provider}: no API key configured")
+    if _is_cooled_down(f"provider:{provider}"):
+        raise _ProviderUnavailable(f"{provider}: in cooldown")
 
     payload_messages = [{"role": "system", "content": system}] + [
         {"role": m["role"], "content": m["content"]} for m in messages
@@ -270,17 +421,24 @@ def _openai_compatible_chat(
     if extra_headers:
         headers.update(extra_headers)
 
+    http_client = _get_openai_http_client()
+    eff_deadline = _active_deadline(deadline)
     last_status: object = None
     for i, model in enumerate(model_chain):
-        for attempt in range(2):  # attempt 0 = first try; attempt 1 = after 5s RPM backoff
+        slot_key = f"{provider}:{model}"
+        if _is_cooled_down(slot_key):
+            continue
+        for attempt in range(2):  # attempt 0 = first try; attempt 1 = after brief RPM backoff
+            req_timeout = _remaining_timeout(eff_deadline, 60.0)
             try:
-                resp = httpx.post(
+                resp = http_client.post(
                     f"{base_url}/chat/completions",
                     headers=headers,
                     json={"model": model, "messages": payload_messages, "max_tokens": max_tokens},
-                    timeout=60.0,
+                    timeout=req_timeout,
                 )
             except httpx.RequestError as exc:
+                _cool_down(slot_key, settings.AI_COOLDOWN_TRANSIENT_SECONDS)
                 logger.warning("%s model=%s network error — trying next (%s)", provider, model, exc)
                 last_status = f"network:{exc}"
                 break  # network error — skip to next model immediately
@@ -303,26 +461,35 @@ def _openai_compatible_chat(
                 return content
 
             # 429: could be RPM (transient) or daily quota (permanent).
-            # On first hit: wait 5s and retry the same model — resolves RPM limits.
-            # On second hit: fall through to the next model (quota exhausted).
+            # Only sleep if we have comfortable budget left; otherwise skip
+            # straight to the next model/provider so we never waste the deadline.
             if resp.status_code == 429 and attempt == 0:
-                logger.info(
-                    "%s model=%s got 429 — waiting 5s (RPM backoff) before retry",
-                    provider, model,
-                )
-                import time as _time
-                _time.sleep(5)
-                continue  # retry same model
+                rem = (eff_deadline - time.monotonic()) if eff_deadline is not None else 60.0
+                if rem >= 7.0:
+                    logger.info(
+                        "%s model=%s got 429 — waiting 2s (RPM backoff) before retry",
+                        provider, model,
+                    )
+                    time.sleep(2.0)
+                    continue  # retry same model
 
-            # 429 (second attempt), 402 credits, 5xx overload → next model
+            # 429 (second attempt or tight deadline), 402 credits, 5xx overload → next model
             if resp.status_code in (429, 402, 500, 502, 503, 504):
+                cd = (
+                    settings.AI_COOLDOWN_QUOTA_SECONDS
+                    if resp.status_code in (429, 402)
+                    else settings.AI_COOLDOWN_TRANSIENT_SECONDS
+                )
+                _cool_down(slot_key, cd)
                 logger.warning("%s model=%s unavailable (code=%s) — trying next", provider, model, resp.status_code)
                 last_status = resp.status_code
                 break
-            # 401/403 = bad/absent key for this provider → skip whole provider
+            # 401/403 = bad/absent key for this provider → cool down whole provider
             if resp.status_code in (401, 403):
+                _cool_down(f"provider:{provider}", settings.AI_COOLDOWN_AUTH_SECONDS)
                 raise _ProviderUnavailable(f"{provider}: auth failed ({resp.status_code})")
             # Anything else (400, 404, safety) — skip this model
+            _cool_down(slot_key, settings.AI_COOLDOWN_TRANSIENT_SECONDS)
             logger.warning(
                 "%s model=%s failed (code=%s) %s — trying next",
                 provider, model, resp.status_code, resp.text[:120],
@@ -333,15 +500,16 @@ def _openai_compatible_chat(
     raise _ProviderUnavailable(f"{provider}: all models exhausted (last={last_status})")
 
 
-def _groq_chat(messages, system, max_tokens, model_chain=None) -> str:
+def _groq_chat(messages, system, max_tokens, model_chain=None, deadline=None) -> str:
     return _openai_compatible_chat(
         "groq", "https://api.groq.com/openai/v1", settings.GROQ_API_KEY,
         messages, system, max_tokens,
         model_chain or ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+        deadline=deadline,
     )
 
 
-def _openrouter_chat(messages, system, max_tokens, model_chain=None) -> str:
+def _openrouter_chat(messages, system, max_tokens, model_chain=None, deadline=None) -> str:
     # Optional attribution headers OpenRouter recommends (harmless if unused)
     return _openai_compatible_chat(
         "openrouter", "https://openrouter.ai/api/v1", settings.OPENROUTER_API_KEY,
@@ -355,26 +523,29 @@ def _openrouter_chat(messages, system, max_tokens, model_chain=None) -> str:
             "HTTP-Referer": settings.FRONTEND_URL,
             "X-Title": "Lumos",
         },
+        deadline=deadline,
     )
 
 
-def _openai_chat(messages, system, max_tokens, model_chain=None) -> str:
+def _openai_chat(messages, system, max_tokens, model_chain=None, deadline=None) -> str:
     return _openai_compatible_chat(
         "openai", settings.OPENAI_BASE_URL, settings.OPENAI_API_KEY,
         messages, system, max_tokens,
         model_chain or ["gpt-4o-mini", "gpt-4o"],
+        deadline=deadline,
     )
 
 
-def _mistral_chat(messages, system, max_tokens, model_chain=None) -> str:
+def _mistral_chat(messages, system, max_tokens, model_chain=None, deadline=None) -> str:
     return _openai_compatible_chat(
         "mistral", settings.MISTRAL_BASE_URL, settings.MISTRAL_API_KEY,
         messages, system, max_tokens,
         model_chain or ["mistral-small-latest", "open-mistral-7b"],
+        deadline=deadline,
     )
 
 
-def _ollama_chat(messages, system, max_tokens, model_chain=None) -> str:
+def _ollama_chat(messages, system, max_tokens, model_chain=None, deadline=None) -> str:
     """
     A local model, for running the whole app without any provider at all.
 
@@ -387,6 +558,7 @@ def _ollama_chat(messages, system, max_tokens, model_chain=None) -> str:
         "ollama", settings.OLLAMA_BASE_URL, settings.OLLAMA_API_KEY or "ollama",
         messages, system, max_tokens,
         model_chain or ["llama3.1", "qwen2.5"],
+        deadline=deadline,
     )
 
 
@@ -502,48 +674,67 @@ def _dispatch(
             steps = narrowed
 
     started = time.monotonic()
+    deadline = started + max(1.0, float(settings.AI_REQUEST_DEADLINE_SECONDS))
+    deadline_token = _current_deadline.set(deadline)
     last_unavailable: Optional[Exception] = None
-    for step in steps:
-        provider = step["provider"]
-        adapter = _ADAPTERS.get(provider)
-        if adapter is None:
-            logger.warning("unknown_provider=%s in tier=%s — skipping", provider, tier_name)
-            continue
-        try:
-            reply = adapter(messages, system, max_tokens, model_chain=step.get("model_chain"))
-        except _ProviderUnavailable as exc:
-            # This provider is spent/misconfigured — fall through to the next one
-            last_unavailable = exc
-            logger.warning("provider_unavailable provider=%s — trying next (%s)", provider, exc)
-            continue
-        except Exception as exc:
-            # ANY unexpected provider failure — degrade to the next provider
-            # rather than crashing the whole request. Only when EVERY provider
-            # fails does the user see the 503 below.
-            last_unavailable = exc
-            logger.warning(
-                "ai_call tier=%s provider=%s status=error error=%s — trying next provider",
-                tier_name, provider, type(exc).__name__,
-            )
-            continue
+    try:
+        for step in steps:
+            if time.monotonic() >= deadline:
+                last_unavailable = _DeadlineExceeded("AI request deadline exceeded")
+                logger.warning(
+                    "ai_call tier=%s status=deadline_exceeded elapsed_ms=%d",
+                    tier_name, (time.monotonic() - started) * 1000,
+                )
+                break
+            provider = step["provider"]
+            adapter = _ADAPTERS.get(provider)
+            if adapter is None:
+                logger.warning("unknown_provider=%s in tier=%s — skipping", provider, tier_name)
+                continue
+            try:
+                reply = adapter(messages, system, max_tokens, model_chain=step.get("model_chain"))
+            except _DeadlineExceeded as exc:
+                last_unavailable = exc
+                logger.warning(
+                    "ai_call tier=%s provider=%s status=deadline_exceeded elapsed_ms=%d",
+                    tier_name, provider, (time.monotonic() - started) * 1000,
+                )
+                break
+            except _ProviderUnavailable as exc:
+                # This provider is spent/misconfigured — fall through to the next one
+                last_unavailable = exc
+                logger.warning("provider_unavailable provider=%s — trying next (%s)", provider, exc)
+                continue
+            except Exception as exc:
+                # ANY unexpected provider failure — degrade to the next provider
+                # rather than crashing the whole request. Only when EVERY provider
+                # fails does the user see the 503 below.
+                last_unavailable = exc
+                logger.warning(
+                    "ai_call tier=%s provider=%s status=error error=%s — trying next provider",
+                    tier_name, provider, type(exc).__name__,
+                )
+                continue
 
-        if _looks_corrupted(reply):
-            # Token-corrupted output (foreign scripts in a Turkish reply) —
-            # treat like an unavailable provider and try the next one.
-            last_unavailable = _ProviderUnavailable(f"{provider}: corrupted-script reply")
-            logger.warning(
-                "ai_call tier=%s provider=%s status=corrupted_reply chars=%d — trying next provider",
-                tier_name, provider, len(reply),
-            )
-            continue
+            if _looks_corrupted(reply):
+                # Token-corrupted output (foreign scripts in a Turkish reply) —
+                # treat like an unavailable provider and try the next one.
+                last_unavailable = _ProviderUnavailable(f"{provider}: corrupted-script reply")
+                logger.warning(
+                    "ai_call tier=%s provider=%s status=corrupted_reply chars=%d — trying next provider",
+                    tier_name, provider, len(reply),
+                )
+                continue
 
-        logger.info(
-            "ai_call tier=%s provider=%s prompt_version=%s messages=%d max_tokens=%d "
-            "latency_ms=%d status=ok reply_chars=%d",
-            tier_name, provider, PROMPT_VERSION, len(messages), max_tokens,
-            (time.monotonic() - started) * 1000, len(reply),
-        )
-        return reply
+            logger.info(
+                "ai_call tier=%s provider=%s prompt_version=%s messages=%d max_tokens=%d "
+                "latency_ms=%d status=ok reply_chars=%d",
+                tier_name, provider, PROMPT_VERSION, len(messages), max_tokens,
+                (time.monotonic() - started) * 1000, len(reply),
+            )
+            return reply
+    finally:
+        _current_deadline.reset(deadline_token)
 
     # Every provider in the chain was unavailable
     logger.error(

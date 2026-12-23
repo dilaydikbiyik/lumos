@@ -18,6 +18,7 @@ from typing import Optional, cast
 
 from backend.exceptions import MarketDataError
 from backend.services import cache as cache_service
+from backend.services import market_data_providers
 
 logger = logging.getLogger("lumos.market_data")
 
@@ -75,27 +76,37 @@ def fetch_price_history(
         return cached
 
     try:
-        raw = yf.download(
-            tickers=tickers,
-            period=period,
-            auto_adjust=adjusted,
-            progress=False,
-            threads=True,
-        )
-        if raw is None or raw.empty:
-            raise MarketDataError(f"yfinance returned no data for {tickers}")
+        result: dict[str, pd.Series] = {}
 
-        # yfinance returns MultiIndex if multiple tickers
-        if isinstance(raw.columns, pd.MultiIndex):
-            closes = raw["Close"]
-        else:
-            closes = raw[["Close"]]
-            closes.columns = tickers
+        # Commercial licensed provider first when configured (EODHD / Twelve Data);
+        # any unsupported symbol (e.g. futures) or temporary gap falls through
+        # to yfinance so coverage never regresses during transition.
+        if market_data_providers.is_commercial_configured():
+            result = market_data_providers.fetch_commercial_history(
+                list(tickers), period=period, adjusted=adjusted,
+            )
 
-        result: dict[str, pd.Series] = {
-            str(ticker): cast(pd.Series, closes[ticker]).dropna() for ticker in closes.columns
-        }
-        result = {t: s for t, s in result.items() if not s.empty}
+        remaining = [t for t in tickers if t not in result]
+        if remaining:
+            raw = yf.download(
+                tickers=remaining,
+                period=period,
+                auto_adjust=adjusted,
+                progress=False,
+                threads=True,
+            )
+            if raw is not None and not raw.empty:
+                # yfinance returns MultiIndex if multiple tickers
+                if isinstance(raw.columns, pd.MultiIndex):
+                    closes = raw["Close"]
+                else:
+                    closes = raw[["Close"]]
+                    closes.columns = remaining
+
+                for ticker in closes.columns:
+                    s = cast(pd.Series, closes[ticker]).dropna()
+                    if not s.empty:
+                        result[str(ticker)] = s
 
         # A batch can come back missing a symbol while every other one lands.
         # That partial answer used to be cached — including into the
@@ -122,7 +133,7 @@ def fetch_price_history(
                 logger.warning("retry for %s failed — it stays absent", ticker)
 
         if not result:
-            raise MarketDataError(f"yfinance returned no usable data for {tickers}")
+            raise MarketDataError(f"market data returned no usable data for {tickers}")
     except Exception as exc:
         # Fallback 1: stale copy (≤7 days) — Fallback 2: last-known-good (no expiry)
         for label, key in (("stale", stale_key), ("last-known-good", lkg_key)):
